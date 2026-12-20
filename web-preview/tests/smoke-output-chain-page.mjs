@@ -9,8 +9,8 @@
 //   ③ 组胶囊不随「自动」徽标出现与消失而左右移动：徽标开 / 关两种情形下胶囊组的矩形逐像素相同，且在窗口正中；
 //   ④ 发送行无数据时不再只画一个「—」：没接入环路的七个状态都写「未接入环路」一类的话（三语），发送行压在配对卡底部、居中；
 //   ⑤ 消息位 42 高（提示关掉后 44），按钮横排：确认条的两个按钮、「+n」与动作按钮都在同一排；
-//   ⑥ 字体分工：位置提示、组、配对卡的文字标签用 Rinne Sans，Mono 只留给发送行、版本、缩放、声道徽标、插入链与页眉小字。
-// 末尾是坏样例：量尺必须抓得出（连线颜色错、徽标挪位、发送行只剩破折号、消息位高度不对、标签错用 Mono）。
+//   ⑥ 字体分工：三语的标签用 Rinne Sans；可见等宽文字只出现在登记位置，发送行必须有等宽的采样率与 kHz。
+// 量尺必须抓得出坏样例（连线颜色错、徽标挪位、发送行只剩破折号、消息位高度不对、标签错用 Mono、采样率没包进等宽）。
 // 浏览器缺失时整套跳过（退出码 2）。
 //
 // 用法：node web-preview/tests/smoke-output-chain-page.mjs [仓库根]
@@ -19,6 +19,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createRun, repoRoot } from "./lib/harness.mjs";
 import { findBrowser, launchBrowser } from "./lib/browser.mjs";
+import { collectMonoTexts, valueSpans } from "./lib/mono-words.mjs";
 import { startStaticServer } from "./lib/static-server.mjs";
 import { LANGS, loadDesign, openOutput, setModel } from "../fixtures/output/lib.mjs";
 
@@ -26,6 +27,8 @@ const ROOT = repoRoot();
 const run = createRun("Output 信号链路版式");
 const load = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
 const OUT_DICT = (await load("web/i18n/output.js")).default;
+const { format } = await load("web/shared/i18n.js");
+const { SCENES } = await load("web-preview/mock/scenarios.js");
 const { PAIR_STATES, PAIR_COLORS } = await load("web-preview/mock/contract.js");
 if (!findBrowser()) run.skip("没有 Chromium 系浏览器");
 
@@ -47,8 +50,42 @@ const CARD = '[data-gb="output.pair"]';
 const SEND = '[data-gb="output.send"]';
 const BAND = '[data-gb="output.band"]';
 const PLACE_OFF = "&placeHidden=1";
+/** 已连接这一屏上允许用等宽的位置：发送行的采样率、其余句子里的数值、页脚的版本号与缩放档。 */
+const MONO_POSITIONS = [
+    { sel: SEND + " .sc-val", kind: "send" },
+    { sel: ".sc-val", kind: "value" },
+    { sel: ".rn-footer__version", kind: "version" },
+    { sel: ".rn-footer__scale", kind: "scale" },
+];
+
+const connectedSend = SCENES.find((scene) => scene.id === "out-connected").state.send;
+const connectedRate = connectedSend.match(/(\d+(?:\.\d+)?)\s+kHz$/u)[1];
+const sendRateText = (lang) => {
+    const template = OUT_DICT[lang]["out.send.ok"].match(/\{sr\}[ \u00a0\u202f]kHz/u)[0];
+    return format(template, { sr: connectedRate });
+};
 
 // 判据写成纯函数，正例与坏样例调同一个：判据删掉或写错，坏样例就跟着变红
+const monoProblems = ({ mono, items, spans }, rate) => {
+    const problems = items.filter((item) => !item.kind);
+    if (mono !== "Rinne Mono" || items.length === 0) problems.push("没有采到 Rinne Mono 文字");
+    if (
+        !items.some((item) => item.kind === "send" && item.text === rate) ||
+        spans?.length !== 1 ||
+        spans[0].text !== rate ||
+        spans[0].font !== "Rinne Mono"
+    ) {
+        problems.push("发送行缺少等宽采样率：" + rate);
+    }
+    return problems;
+};
+const monoOf = (page) =>
+    page.eval(`(() => {
+        const probe = (${collectMonoTexts})(document, window, ${JSON.stringify(MONO_POSITIONS)});
+        const spans = (${valueSpans})(document, window, ${JSON.stringify(SEND)});
+        return { ...probe, spans };
+    })()`);
+
 /** 连线的线型与颜色是否等于期望（want 来自 LINE_WANT，rgb 是 token 的数值）。 */
 const lineOk = (ln, want, rgb) => ln.style === want.style && JSON.stringify(ln.rgb) === JSON.stringify(rgb);
 /** 发送行是否写的是空态词条（文字与 data-state 都要对）。 */
@@ -381,23 +418,38 @@ try {
             lang === "fr" ? "10.5px" : "11px",
             `${tag}：位置提示字号（法语这一句 10.5 px，其余 11 px）`,
         );
-        run.eq(await familyOf(page, SEND), "Rinne Mono", `${tag}：发送行仍用 Rinne Mono`);
-        // 页面上所有用 Mono 的文字节点都必须落在允许的几处：发送行、版本、缩放、声道徽标、插入链、页眉小字
-        const monoOut = await page.eval(`(() => {
-            const allowed = [".rn-send", '[data-gb="output.footer.version"]', '[data-gb="output.footer.scale"]', ".rn-ch", ".rn-chain", '[data-gb="output.header"]'];
-            const bad = [];
-            const w = document.createTreeWalker(document.querySelector(".rn-shell__content"), NodeFilter.SHOW_TEXT);
-            for (let n = w.nextNode(); n; n = w.nextNode()) {
-                if (!n.nodeValue.trim()) continue;
-                const e = n.parentElement;
-                const b = e.getBoundingClientRect();
-                if (b.width === 0 || b.height === 0) continue;
-                const fam = getComputedStyle(e).fontFamily.split(",")[0].replace(/["']/g, "").trim();
-                if (fam === "Rinne Mono" && !allowed.some((s) => e.closest(s))) bad.push((e.className || e.tagName) + ":" + n.nodeValue.trim().slice(0, 16));
-            }
-            return bad;
+        run.eq(await familyOf(page, SEND), "Rinne Sans", `${tag}：发送行的文字用 Rinne Sans`);
+        const rate = sendRateText(lang);
+        run.eq(monoProblems(await monoOf(page), rate), [], `${tag}：等宽只在登记位置，发送行有等宽采样率`);
+
+        const label = ".rn-paircard__eyebrow";
+        await page.eval(`document.querySelector(${JSON.stringify(label)}).style.fontFamily = "var(--ff-mono)"`);
+        const wrongLabel = monoProblems(await monoOf(page), rate);
+        run.eq(
+            wrongLabel.map((p) => String(p.where).split(" ").includes(label.slice(1))),
+            [true],
+            `${tag}：坏样例应只报未登记的等宽标签`,
+        );
+        await page.eval(`document.querySelector(${JSON.stringify(label)}).style.removeProperty("font-family")`);
+
+        const unwrapped = await page.eval(`(() => {
+            const row = document.querySelector(${JSON.stringify(SEND)});
+            const before = row.textContent;
+            const e = row.querySelector(".sc-val");
+            e.classList.remove("sc-val");
+            return { before, after: row.textContent, font: getComputedStyle(e).fontFamily };
         })()`);
-        run.eq(monoOut, [], `${tag}：Mono 只留给发送行、版本、缩放、声道徽标、插入链与页眉小字`);
+        run.eq(unwrapped.after, unwrapped.before, `${tag}：坏样例保留发送行文字`);
+        run.eq(
+            unwrapped.font.split(",")[0].replace(/["']/g, "").trim(),
+            "Rinne Sans",
+            `${tag}：坏样例采样率回到 Rinne Sans`,
+        );
+        run.eq(
+            monoProblems(await monoOf(page), rate),
+            ["发送行缺少等宽采样率：" + rate],
+            `${tag}：坏样例应只报发送行缺少等宽采样率`,
+        );
     }
 
     // ---- 坏样例：量尺必须抓得出 ----
@@ -482,10 +534,6 @@ try {
         );
         const band = await rectOf(page, BAND);
         run.check(!bandOk(band.h, 42), `坏样例：消息位被改成 58 高，判据应判不对（${band.h}）`);
-        await page.eval(
-            `(() => { const s = document.createElement("style"); s.textContent = '.rn-paircard__eyebrow{font-family: var(--ff-mono) !important}'; document.head.append(s); })()`,
-        );
-        run.eq(await familyOf(page, ".rn-paircard__eyebrow"), "Rinne Mono", "坏样例：标签被改回 Mono，量尺应看得出");
     }
 
     run.check(page.errors.length === 0, `页面不应有错误：${page.errors.slice(0, 3).join("；")}`);

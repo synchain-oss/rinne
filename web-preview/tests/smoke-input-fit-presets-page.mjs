@@ -11,6 +11,7 @@
 
 import { createRun, repoRoot } from "./lib/harness.mjs";
 import { findBrowser, launchBrowser } from "./lib/browser.mjs";
+import { MONO_KINDS, collectMonoTexts, checkMono } from "./lib/mono-words.mjs";
 import { startStaticServer } from "./lib/static-server.mjs";
 import {
     LANGS,
@@ -40,6 +41,7 @@ try {
             const tag = `预设面板 ${state}/${lang}`;
             await openInput(page, server, "in-playing", { lang });
             await openPresetState(page, state);
+            if (lang !== "zh") checkMono(run, tag, await inFrame(page, collectMonoTexts, MONO_KINDS));
             const probe = await inFrame(page, fitProbe);
             presetPages++;
             run.check(probe.texts > 30, `${tag}：页上应有足够多的可见文字（防空转），实得 ${probe.texts}`);

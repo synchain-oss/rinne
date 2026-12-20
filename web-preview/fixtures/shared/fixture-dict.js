@@ -86,9 +86,9 @@ export const PAGE_DICT = {
     },
     en: {
         "in.brand.title": "Rinne Input",
-        "in.brand.eyebrow": "SYNCHAIN · RINNE · CHAIN START",
+        "in.brand.eyebrow": "Synchain · Rinne · Chain start",
         "out.brand.title": "Rinne Output",
-        "out.brand.eyebrow": "SYNCHAIN · RINNE · CHAIN END",
+        "out.brand.eyebrow": "Synchain · Rinne · Chain end",
         "in.group.autoTip": "Picked automatically when inserted; click any group to choose by hand.",
         "in.group.peerDotTip": "Group {g}: an unpaired Rinne Output is online",
         "out.group.autoTip":
@@ -96,9 +96,9 @@ export const PAGE_DICT = {
         "out.group.autoFallback":
             "No unpaired Rinne Input yet; using group {g} for now and checking again every second.",
         "out.group.peerDotTip": "Group {g}: an unpaired Rinne Input is online",
-        "in.pair.searching": "NO OUTPUT",
-        "out.pair.searching": "NO INPUT",
-        "out.pair.bypassed": "BYPASSED",
+        "in.pair.searching": "No Output",
+        "out.pair.searching": "No Input",
+        "out.pair.bypassed": "Bypassed",
         "in.hint.ready": "Ready",
         "in.hint.unpaired": "Next: insert Rinne Output (simplest: the last pre-fader slot)",
         "in.hint.zero": "Connected. Feedback starts at 0 — raise it slowly",
@@ -167,9 +167,9 @@ export const PAGE_DICT = {
     },
     fr: {
         "in.brand.title": "Rinne Input",
-        "in.brand.eyebrow": "SYNCHAIN · RINNE · DÉBUT CHAÎNE",
+        "in.brand.eyebrow": "Synchain · Rinne · Début chaîne",
         "out.brand.title": "Rinne Output",
-        "out.brand.eyebrow": "SYNCHAIN · RINNE · FIN CHAÎNE",
+        "out.brand.eyebrow": "Synchain · Rinne · Fin chaîne",
         "in.group.autoTip": "Choisi automatiquement à l’insertion ; cliquez sur un groupe pour choisir à la main.",
         "in.group.peerDotTip": "Groupe {g} : un Rinne Output non appairé est en ligne",
         "out.group.autoTip":
@@ -177,9 +177,9 @@ export const PAGE_DICT = {
         "out.group.autoFallback":
             "Aucun Rinne Input non appairé pour l’instant ; groupe {g} utilisé provisoirement, nouvelle recherche chaque seconde.",
         "out.group.peerDotTip": "Groupe {g} : un Rinne Input non appairé est en ligne",
-        "in.pair.searching": "AUCUN OUTPUT",
-        "out.pair.searching": "AUCUN INPUT",
-        "out.pair.bypassed": "CONTOURNÉ",
+        "in.pair.searching": "Aucun Output",
+        "out.pair.searching": "Aucun Input",
+        "out.pair.bypassed": "Contourné",
         "in.hint.ready": "Prêt",
         "in.hint.unpaired": "Étape suivante : insérez Rinne Output (le plus simple : dernier slot pré-fader)",
         "in.hint.zero": "Connecté. La réinjection démarre à 0 — montez-la lentement",

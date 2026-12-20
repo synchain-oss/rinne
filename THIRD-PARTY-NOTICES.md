@@ -45,7 +45,7 @@ checked against the actual build logs before the first tag.
 | Unicode data tables | generated tables in HarfBuzz, SheenBidi and JUCE | `Unicode-3.0` | both plugins, all formats | `third_party/notices/unicode.license.txt` |
 | WebView2 loader | `WEBVIEW2_VERSION` in CMake (1.0.2957.106) | `BSD-3-Clause` | Windows only | `third_party/notices/webview2.LICENSE.txt`, `third_party/notices/webview2.NOTICE.txt` |
 | Space Grotesk | 2.000, subset | `OFL-1.1` | both plugins (embedded web UI) | `third_party/notices/space-grotesk.OFL.txt` |
-| Rinne Sans | Figtree 2.002, subset and renamed | `OFL-1.1` | both plugins (embedded web UI) | `third_party/notices/figtree.OFL.txt` |
+| Rinne Sans | Source Sans 3 3.052, subset and renamed | `OFL-1.1` | both plugins (embedded web UI) | `third_party/notices/source-sans-3.OFL.txt` |
 | Rinne Mono | DM Mono 1.000, subset and renamed | `OFL-1.1` | both plugins (embedded web UI) | `third_party/notices/dm-mono.OFL.txt` |
 | Noto Sans SC | 2.004, subset | `OFL-1.1` | both plugins (embedded web UI) | `third_party/notices/noto-sans-sc.OFL.txt` |
 
@@ -151,37 +151,43 @@ Not linked into the plugins and not distributed with them.
 
 - The embedded web UI uses four font families under the SIL Open Font License 1.1. They are subset from the upstream
   fonts and compiled into both plugins.
-- **Rinne Sans** is derived from Figtree (two files: weight 500 for body text, weight 600 for emphasis) and **Rinne
-  Mono** from DM Mono Medium. Neither family has a Reserved Font Name; the subsets are renamed only so that the CSS
-  family names do not depend on the upstream fonts. The font names in the `name` table (name IDs 1, 3, 4, 6, 16 and
-  17), the file names and the CSS family names say Rinne Sans / Rinne Mono, and other `name` entries that still name
-  the upstream family are dropped. The copyright and licence entries (name IDs 0, 13 and 14) are kept unchanged.
-- **Noto Sans SC** has the Reserved Font Name "Source", which the subset name does not use. **Space Grotesk** has no
-  Reserved Font Name.
-- Copyright lines, from the first line of each upstream `OFL.txt` (the Reserved Font Name statement is only there,
-  not in the subset files, which is why the upstream texts ship with the binaries):
+- **Rinne Sans** is derived from Source Sans 3 (one variable file, weight axis 400 to 600) and **Rinne Mono** from DM
+  Mono Medium. Source Sans 3 has the Reserved Font Name "Source", so its subset must not be distributed under a name
+  containing it; DM Mono has no Reserved Font Name and is renamed only so that the CSS family names do not depend on
+  the upstream fonts. The font names in the `name` table (name IDs 1, 3, 4, 6, 16, 17 and, in the variable file, 25),
+  the file names and the CSS family names say Rinne Sans / Rinne Mono, and other `name` entries that still name the
+  upstream family or contain "Source" are dropped. The copyright, trademark and licence entries (name IDs 0, 7, 13 and
+  14) are kept unchanged. Only name IDs 0 and 7 may contain "Source" (the copyright line states the Reserved Font Name,
+  the trademark line names the trademark); the generator and `check-font-names.py` fail if any other entry, including
+  name IDs 13 and 14, does.
+- **Noto Sans SC** also has the Reserved Font Name "Source", which the subset name does not use. **Space Grotesk** has
+  no Reserved Font Name.
+- Copyright lines, from the first line of each upstream `OFL.txt` (the Reserved Font Name statement is in the
+  upstream text and also in the copyright line, name ID 0, of the Source Sans 3 and Noto Sans SC subset files; the
+  upstream texts ship with the binaries):
 
   | Family | Copyright line |
   | --- | --- |
   | Space Grotesk | `Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)` |
-  | Figtree (Rinne Sans) | `Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)` |
+  | Source Sans 3 (Rinne Sans) | `Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.` |
   | DM Mono (Rinne Mono) | `Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono)` |
   | Noto Sans SC | `Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'` |
 
 - The font files are built by `scripts/fetch_fonts.py` from the upstream files in google/fonts at commit
   `bd8f81ddb5c74d5c8897b36ad88b440266245103` (the script checks each source file's SHA-256). Changes made to the
   upstream fonts: subsetting to the characters the interface uses plus common Chinese characters and the Latin-1 and
-  Latin Extended-A blocks; fixing the variable axes of Space Grotesk (weight 600) and Figtree (weight 500 and, in a
-  second file, weight 600) and narrowing the weight axis of Noto Sans SC to 300–700; renaming Figtree and DM Mono as
-  above; mapping U+202F (narrow no-break space) to the thin-space or no-break-space glyph in the fonts that lack it.
+  Latin Extended-A blocks; fixing the variable axis of Space Grotesk (weight 600), narrowing the weight axis of Source
+  Sans 3 to 400–600 and that of Noto Sans SC to 300–700; renaming Source Sans 3 and DM Mono as above; setting the
+  ascender, descender and line gap of Rinne Sans (`hhea` and `OS/2` typo metrics) to 950, −250 and 0 units, so that
+  lines mixing Latin and Chinese keep the line height they had with the previous Latin font; mapping U+202F (narrow
+  no-break space) to the thin-space or no-break-space glyph in the fonts that lack it.
 - The copyright line in each subset file's `name` table (name ID 0) is recorded in `REUSE.toml`, one block per file
   (`check-font-names.py` compares them):
 
   | File | Name ID 0 |
   | --- | --- |
   | `web/fonts/SpaceGrotesk.woff2` | `Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)` |
-  | `web/fonts/RinneSans.woff2` | `Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)` |
-  | `web/fonts/RinneSansSemiBold.woff2` | `Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)` |
+  | `web/fonts/RinneSans.woff2` | `© 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’` |
   | `web/fonts/RinneMono.woff2` | `Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono)` |
   | `web/fonts/NotoSansSC.woff2` | `(c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.` |
 

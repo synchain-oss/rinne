@@ -4,15 +4,15 @@
 
 只有本脚本联网；运行期的 web/ 一律使用本地 @font-face，全仓禁止在线字体服务的域名引用。
 
-四款字体、五个文件，源文件都取自 google/fonts 仓的同一个钉死的提交，并校验 sha256：
-  - Space Grotesk：可变字体，固定到 wght=600（标题与大数字只用这一档），输出 SpaceGrotesk.woff2；
-  - Figtree：可变字体，分别固定到 wght=500 与 wght=600，改名为 Rinne Sans，输出 RinneSans.woff2（正文）与
-    RinneSansSemiBold.woff2（强调）；
-  - DM Mono：静态 Medium，改名为 Rinne Mono，输出 RinneMono.woff2；
+四款字体、四个文件，源文件都取自 google/fonts 仓的同一个钉死的提交，并校验 sha256：
+  - Space Grotesk：可变字体，固定到 wght=600（品牌名与大读数只用这一档），输出 SpaceGrotesk.woff2；
+  - Source Sans 3：可变字体，字重轴收窄到 400 到 600，改名为 Rinne Sans，输出 RinneSans.woff2（界面里的词语与句子）；
+  - DM Mono：静态 Medium，改名为 Rinne Mono，输出 RinneMono.woff2（数值、单位、刻度与版本号）；
   - Noto Sans SC：可变字体，字重轴收窄到 300 到 700，输出 NotoSansSC.woff2。
-Figtree 与 DM Mono 都没有保留字体名，改名不是许可要求，是为了让 CSS 族名 Rinne Sans / Rinne Mono 不随上游字体变：
-name 表的族名记录与文件名都写 Rinne Sans / Rinne Mono，别的 name 记录里残留的上游族名一并清掉；
-版权与许可记录（nameID 0、7、13、14）原样保留。
+Source Sans 3 的保留字体名是 "Source"（OFL-1.1 第 3 条），子集化后的文件不得再用它：name 表的族名记录与文件名都写
+Rinne Sans，署名之外的 name 记录里残留的上游族名与保留字体名一并清掉。DM Mono 没有保留字体名，改名只为让 CSS 族名
+Rinne Mono 不随上游字体变，做法相同。版权与许可记录（nameID 0、7、13、14）原样保留。
+Rinne Sans 另把竖向度量改成改名前那款字体的值（见 VERTICAL_METRICS），让 line-height: normal 的行高不随换字体变。
 
 字符集宽覆盖，让页面卡不必因为缺字回头改字体：
   1. 扫描 web/ 下 js、html、css 去掉注释后的全部非 ASCII 字符（上屏文本的真实来源）；
@@ -20,7 +20,7 @@ name 表的族名记录与文件名都写 Rinne Sans / Rinne Mono，别的 name 
   3. GB 2312 一级汉字（3755 字），覆盖通用规范汉字一级 3500 字的绝大部分常用字；
   4. ASCII 可打印字符、Latin-1 补充、拉丁扩展 A；
   5. 兜底字符：常用标点与单位符号、箭头、数学符号、中日韩标点、全角形式。
-拉丁四个文件拿到全部非汉字字符，Noto Sans SC 拿到全集，作为三条字体栈共同的最后一道内嵌回退。
+拉丁三个文件拿到全部非汉字字符，Noto Sans SC 拿到全集，作为三条字体栈共同的最后一道内嵌回退。
 
 用法：
     python scripts/fetch_fonts.py [输出目录] [--source-dir 目录]
@@ -52,7 +52,7 @@ UPSTREAM_COMMIT = "bd8f81ddb5c74d5c8897b36ad88b440266245103"
 UPSTREAM_BASE = "https://raw.githubusercontent.com/google/fonts/%s/ofl/" % UPSTREAM_COMMIT
 # 本地文件名 -> (仓内路径, sha256)
 SOURCES = {
-    "Figtree.ttf": ("figtree/Figtree%5Bwght%5D.ttf", "26ad3db9b31ff7dde67a91ff515d022d2f495cd506590699cf264f0bfe6fb714"),
+    "SourceSans3.ttf": ("sourcesans3/SourceSans3%5Bwght%5D.ttf", "042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9"),
     "DMMono-Medium.ttf": ("dmmono/DMMono-Medium.ttf", "fd327daf461db87b44a87def475d251bf03b997f7c07d9680592d75dbbfaad0b"),
     "SpaceGrotesk.ttf": ("spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf", "acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72"),
     "NotoSansSC.ttf": ("notosanssc/NotoSansSC%5Bwght%5D.ttf", "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da"),
@@ -62,15 +62,22 @@ SOURCES = {
 # (输出文件名, 源文件, 轴设置, 命名 (族名, 样式名, PostScript 名, 上游族名或 None, 字重) 或 None, 字符集 "latin" 或 "all")
 # 轴设置：数字表示固定到该值，(低, 高) 表示收窄范围，None 表示静态字体。
 # 命名为 None 的字体保持上游的 name 表不动。上游族名不为 None 表示改了名：族名记录换成登记的名字，
-# 别的 name 记录里残留的上游族名清掉（见 rename_font）；为 None 表示沿用上游族名，只规范名字记录。
-# 样式名与字重按实际内嵌的字重写（Medium 500、SemiBold 600），不写成 Regular。
+# 别的 name 记录里残留的上游族名（及其保留字体名，见 RESERVED_FONT_NAMES）清掉（见 rename_font）；为 None 表示沿用上游族名，
+# 只规范名字记录。样式名与字重按默认实例的字重写（静态 500、600；可变字体写默认实例 Regular 400）。
 OUTPUTS = [
     ("SpaceGrotesk.woff2", "SpaceGrotesk.ttf", {"wght": 600}, ("Space Grotesk", "SemiBold", "SpaceGrotesk-SemiBold", None, 600), "latin"),
-    ("RinneSans.woff2", "Figtree.ttf", {"wght": 500}, ("Rinne Sans", "Medium", "RinneSans-Medium", "Figtree", 500), "latin"),
-    ("RinneSansSemiBold.woff2", "Figtree.ttf", {"wght": 600}, ("Rinne Sans", "SemiBold", "RinneSans-SemiBold", "Figtree", 600), "latin"),
+    ("RinneSans.woff2", "SourceSans3.ttf", {"wght": (400, 600)}, ("Rinne Sans", "Regular", "RinneSans-Regular", "Source Sans 3", 400), "latin"),
     ("RinneMono.woff2", "DMMono-Medium.ttf", None, ("Rinne Mono", "Medium", "RinneMono-Medium", "DM Mono", 500), "latin"),
     ("NotoSansSC.woff2", "NotoSansSC.ttf", {"wght": (300, 700)}, ("Noto Sans SC", "Light", "NotoSansSC-Light", None, 300), "all"),
 ]
+# 上游族名 -> 它的保留字体名（OFL-1.1 第 3 条）。改名时保留字体名与上游族名一样要从署名以外的 name 记录里清掉：
+# "SourceSans3" 这类不带空格的写法、可变字体的变体名前缀里都会出现它。
+RESERVED_FONT_NAMES = {"Source Sans 3": "Source", "Noto Sans SC": "Source"}
+# 改写竖向度量的输出：(上升, 下降, 行距)，单位与 unitsPerEm 相同，写进 hhea 与 OS/2 的 typo 三项（USE_TYPO_METRICS 已置位）。
+# Rinne Sans 沿用改名前那款字体的 950 / -250 / 0：line-height 为 normal 的元素行高按字体度量算，中文行里还要和 Noto Sans SC
+# 的度量取大，换成 Source Sans 3 原生的 1024 / -400 会让中文界面每行高出约 0.11 em，布局随换字体移动。
+# 只改行盒，不改字形与字宽；Windows 的 usWin 两项只管裁切，不动。
+VERTICAL_METRICS = {"RinneSans.woff2": (950, -250, 0)}
 LATIN_OUTPUTS = [o[0] for o in OUTPUTS if o[4] == "latin"]
 CJK_OUTPUT = [o[0] for o in OUTPUTS if o[4] == "all"][0]
 
@@ -81,9 +88,11 @@ OFL_LICENSE_DESC = (
 )
 # 改名时重写的 name 记录：族名、唯一 ID、全名、PostScript 名、排版族名与子族名
 NAME_IDS_FAMILY = (1, 3, 4, 6, 16, 17)
-# 署名记录：0 版权、7 商标、13 许可证声明、14 许可证网址。永不改写，随分发逐字保留；
-# 它们本身就会写着上游名字（版权行里的项目网址、商标声明、"with Reserved Font Name"），所以不参与残留名字复核。
+# 署名记录：0 版权、7 商标、13 许可证声明、14 许可证网址。永不改写，随分发逐字保留。
 NAME_IDS_ATTRIBUTION = (0, 7, 13, 14)
+# 署名记录里只有 0 与 7 可以写着上游名字与保留字体名（版权行里的项目网址与 "with Reserved Font Name"、商标声明），
+# 只有它们不参与残留名字复核。13、14 是许可证声明与网址，里面出现这些名字就是出了问题：它们不能改写，所以复核直接判失败。
+NAME_IDS_NAMED = (0, 7)
 
 # ---- 兜底字符集 -------------------------------------------------------------
 ASCII_PRINTABLE = "".join(chr(c) for c in range(0x20, 0x7F))
@@ -274,7 +283,7 @@ def load_source(name, source_dir):
 
 
 # ---- 子集化、固定轴与改名 ------------------------------------------------------
-def build_font(data, chars, axes, rename):
+def build_font(data, chars, axes, rename, vmetrics=None):
     from fontTools import subset
     from fontTools.ttLib import TTFont
     from fontTools.varLib import instancer
@@ -295,6 +304,8 @@ def build_font(data, chars, axes, rename):
         font = instancer.instantiateVariableFont(font, limits, inplace=False)
     if rename:
         rename_font(font, *rename)
+    if vmetrics:
+        set_vertical_metrics(font, *vmetrics)
     alias_nnbsp(font)
     font.flavor = "woff2"
     buf = io.BytesIO()
@@ -314,15 +325,27 @@ def mentions(value, upstream):
     return re.sub(r"\s+", "", upstream).casefold() in re.sub(r"\s+", "", value).casefold()
 
 
+def missing_name_refs(font):
+    """字体的其他表（fvar 的轴与命名实例、STAT、GSUB / GPOS 的特性名）按编号引用 name 表；返回引用了却没有记录的编号。
+    清掉残留名字时若连着删掉了被引用的记录，读命名实例或特性名的程序就拿不到名字。"""
+    from fontTools.ttLib.tables._n_a_m_e import NameRecordVisitor
+
+    visitor = NameRecordVisitor()
+    visitor.visit(font)
+    return sorted(visitor.seen - {r.nameID for r in font["name"].names} - {0, 0xFFFF})
+
+
 def rename_font(font, family, style, ps_name, upstream, weight):
-    """按输出表重写 name 表与字重。upstream 不为 None 表示改了名：去掉别的 name 记录里残留的上游族名并复核，
-    让装进系统或被开发者工具读出来的名字也是登记的族名。署名记录（NAME_IDS_ATTRIBUTION）原样保留，并补齐缺失的 13。"""
+    """按输出表重写 name 表与字重。upstream 不为 None 表示改了名：去掉别的 name 记录里残留的上游族名与它的保留字体名
+    并复核，让装进系统或被开发者工具读出来的名字也是登记的族名。署名记录（NAME_IDS_ATTRIBUTION）原样保留，并补齐缺失的 13。
+    可变字体另把 nameID 25（变体名前缀）写成 PostScript 名的族名段。"""
     name = font["name"]
     keep_before = {
         (r.nameID, r.platformID, r.platEncID, r.langID): r.toUnicode() for r in name.names if r.nameID in NAME_IDS_ATTRIBUTION
     }
     ribbi = style in ("Regular", "Bold", "Italic", "Bold Italic")
     full = "%s %s" % (family, style)
+    variable = "fvar" in font
     for slot in sorted({(r.platformID, r.platEncID, r.langID) for r in name.names}):
         values = {
             1: family if ribbi else full,
@@ -333,30 +356,54 @@ def rename_font(font, family, style, ps_name, upstream, weight):
             16: family,
             17: style,
         }
+        if variable:
+            values[25] = ps_name.split("-")[0]
         for nid, value in values.items():
-            if nid in (16, 17) and ribbi and name.getName(nid, *slot) is None:
+            if nid in (16, 17, 25) and (ribbi or nid == 25) and name.getName(nid, *slot) is None:
                 continue
             name.setName(value, nid, *slot)
         if name.getName(13, *slot) is None:
             name.setName(OFL_LICENSE_DESC, 13, *slot)
     font["OS/2"].usWeightClass = weight
-    if not upstream:
-        return
-    # 可变字体遗留的变体名前缀、命名实例的 PostScript 名等记录会带着上游名字，固定轴后它们没有用处，直接删除
+    scrub = [n for n in (upstream, RESERVED_FONT_NAMES.get(upstream or family)) if n]
+    # 其余记录（命名实例名、特性名等）带着上游名字的直接删除；删到仍被引用的编号时，下面的复核会拒绝产出
     name.names = [
         r
         for r in name.names
-        if r.nameID in NAME_IDS_ATTRIBUTION or r.nameID in NAME_IDS_FAMILY or not mentions(r.toUnicode(), upstream)
+        if not upstream or r.nameID in NAME_IDS_ATTRIBUTION
+        or r.nameID in NAME_IDS_FAMILY
+        or not any(mentions(r.toUnicode(), n) for n in scrub)
     ]
-    # 复核：署名以外的每一条 name 记录都不得残留上游族名（失败即不产出）
-    stray = sorted({r.toUnicode() for r in name.names if r.nameID not in NAME_IDS_ATTRIBUTION and mentions(r.toUnicode(), upstream)})
+    # 复核：除了版权与商标（NAME_IDS_NAMED）之外，每一条 name 记录（含不能改写的 13、14）都不得残留上游族名或保留字体名（失败即不产出）
+    stray = sorted(
+        {
+            r.toUnicode()
+            for r in name.names
+            if r.nameID not in NAME_IDS_NAMED and any(mentions(r.toUnicode(), n) for n in scrub)
+        }
+    )
     if stray:
-        raise SystemExit("!! name 表仍含上游族名 %r：%s" % (upstream, stray))
+        raise SystemExit("!! name 表仍含上游族名或保留字体名 %r：%s" % (scrub, stray))
+    dangling = missing_name_refs(font)
+    if dangling:
+        raise SystemExit("!! name 表缺仍被引用的记录：nameID %s" % dangling)
     keep_after = {
         (r.nameID, r.platformID, r.platEncID, r.langID): r.toUnicode() for r in name.names if r.nameID in NAME_IDS_ATTRIBUTION
     }
     if any(keep_after.get(k) != v for k, v in keep_before.items()):
         raise SystemExit("!! 署名记录（nameID %s）被改动" % (NAME_IDS_ATTRIBUTION,))
+
+
+def set_vertical_metrics(font, ascender, descender, line_gap):
+    """把 hhea 与 OS/2 typo 的上升、下降、行距写成同一组值，并置 USE_TYPO_METRICS（Windows 的排版读 typo，mac 读 hhea，
+    两边要一致）。可变字体的 MVAR 若带这几项的变化量会让别的字重偏离这组值，所以遇到就拒绝产出。"""
+    tags = {"hasc", "hdsc", "hlgp", "hcla", "hcld"}
+    if "MVAR" in font and tags & {r.ValueTag for r in font["MVAR"].table.ValueRecord}:
+        raise SystemExit("!! MVAR 里有竖向度量的变化量，改写竖向度量后别的字重会偏离")
+    hhea, os2 = font["hhea"], font["OS/2"]
+    hhea.ascent, hhea.descent, hhea.lineGap = ascender, descender, line_gap
+    os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap = ascender, descender, line_gap
+    os2.fsSelection |= 1 << 7
 
 
 def alias_nnbsp(font):
@@ -416,7 +463,7 @@ def main(argv):
     for fname, src, axes, rename, which in OUTPUTS:
         if src not in cache:
             cache[src] = load_source(src, source_dir)
-        data = build_font(cache[src], latin if which == "latin" else everything, axes, rename)
+        data = build_font(cache[src], latin if which == "latin" else everything, axes, rename, VERTICAL_METRICS.get(fname))
         with open(os.path.join(out, fname), "wb") as f:
             f.write(data)
         print("OK %-20s %8d 字节%s" % (fname, len(data), "（已改名）" if rename and rename[3] else ""))

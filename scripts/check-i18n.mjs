@@ -80,6 +80,20 @@ export function typographyProblems(lang, value) {
     return [...new Set(out)];
 }
 
+const BADGE_QUOTE_KEY = "tour.out.step2.body";
+const BADGE_QUOTE = /\((?:marked|marqué) ([^)]+)\)|（标「([^」]+)」）/u;
+
+/** 导览第 2 步在括号里引用了组旁边那个徽标的字样，必须与徽标自己的词条逐字相同；两条词条不全的（自测的小词条表）不查。 */
+function badgeQuoteProblems(lang, dict) {
+    const body = dict[BADGE_QUOTE_KEY];
+    const badge = dict["common.group.auto"];
+    if (typeof body !== "string" || typeof badge !== "string") return [];
+    const m = BADGE_QUOTE.exec(body);
+    const quoted = m && (m[1] || m[2]);
+    if (quoted === badge) return [];
+    return [`${BADGE_QUOTE_KEY}（${lang}）：括号里引用的徽标是「${quoted || "没找到"}」，徽标词条是「${badge}」`];
+}
+
 /** 对合并后的词条表做全部静态判据，返回问题字符串数组（不含引用扫描）。 */
 export function lintDict(T, { allowed = CJK_ALLOWED } = {}) {
     const problems = [];
@@ -116,6 +130,7 @@ export function lintDict(T, { allowed = CJK_ALLOWED } = {}) {
             }
         }
     }
+    for (const lang of LANGS) problems.push(...badgeQuoteProblems(lang, T[lang]));
     return problems;
 }
 
@@ -262,6 +277,15 @@ export async function selfTest() {
         const { T } = await loadDict(ROOT);
         const live = lintDict(T);
         cases.push({ label: "仓内词条表干净", bad: false, passed: live.length === 0 });
+        // 徽标的词条改了写法、导览没跟着改：三语各自都要变红
+        for (const lang of LANGS) {
+            const renamed = { ...T, [lang]: { ...T[lang], "common.group.auto": "X" } };
+            cases.push({
+                label: `导览引用的徽标写法与词条不一致（${lang}）`,
+                bad: true,
+                passed: lintDict(renamed).some((p) => p.startsWith(`${BADGE_QUOTE_KEY}（${lang}）`)),
+            });
+        }
         const cut = new Set(CJK_ALLOWED);
         cut.delete("common.langStart.zh");
         cases.push({ label: "仓内词条：删白名单项变红", bad: true, passed: lintDict(T, { allowed: cut }).length > 0 });

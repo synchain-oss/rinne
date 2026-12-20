@@ -16,6 +16,7 @@ import path from "node:path";
 import { createRun, repoRoot } from "./lib/harness.mjs";
 import { findBrowser, launchBrowser } from "./lib/browser.mjs";
 import { startStaticServer } from "./lib/static-server.mjs";
+import { valueSpans } from "./lib/mono-words.mjs";
 import { ROLES, SCENES, PAIR_TONES, loadDesign, openScene, sceneUrl } from "./shared-measure.mjs";
 
 const ROOT = repoRoot();
@@ -269,6 +270,19 @@ try {
         });
         run.eq(await calls(page, "setUiScale"), [[1.25]], `${role}：选 1.25 应调 setUiScale(1.25)`);
         run.eq(await shown(), true, `${role}：选档后弹出确认框`);
+        // 倒数的秒数是句子里的数值：包在一个 .sc-val 里，字体是 Rinne Mono，词语留在正文字体
+        {
+            const spans = await page.eval(`(${valueSpans})(document, window, ${JSON.stringify(dlg)})`);
+            run.check(
+                Array.isArray(spans) &&
+                    spans.length === 1 &&
+                    /^\d+$/.test(spans[0].text) &&
+                    Number(spans[0].text) >= 1 &&
+                    Number(spans[0].text) <= 10 &&
+                    spans[0].font === "Rinne Mono",
+                `${role}：确认框里倒数的数值 span（1 到 10、Rinne Mono），实得 ${JSON.stringify(spans)}`,
+            );
+        }
         // 位置按设计稿：Input 左两栏（x 122、y 210），Output 水平居中、顶边 (364 - 130) / 2
         const at = await page.eval(
             `(() => { const d = document.querySelector(${JSON.stringify(dlg)}).getBoundingClientRect(); const sh = document.querySelector('[data-gb$=".shell"]'); const s = sh.getBoundingClientRect(); return { x: Math.round(d.left - s.left - sh.clientLeft), y: Math.round(d.top - s.top - sh.clientTop), w: Math.round(d.width) }; })()`,

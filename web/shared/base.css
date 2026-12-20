@@ -38,7 +38,7 @@ body {
      两个角色的边界写在 tokens.css 的对应条目处。 */
     background: var(--page-backdrop);
     /* 排版精修：抗锯齿走灰阶（更清透，配玻璃拟态）；禁止伪粗、伪斜合成。Space Grotesk 与 Rinne Mono 各内嵌一个字重，
-     Rinne Sans 内嵌 500 与 600 两个，缺字重时宁可字体栈回退也不合成，避免 8.5 到 10px 的 mono 小字发糊。 */
+     Rinne Sans 是 400 到 600 的可变字体，缺字重时宁可字体栈回退也不合成，避免 8.5 到 10px 的小字发糊。 */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -145,7 +145,7 @@ input::placeholder {
 }
 
 /* --------------------------------------------------------------- 工具类 */
-/* 实时数值一律等宽衬线:dB/通道号/角度/计时跳动时列宽稳定、基线对齐,读起来像硬件仪表。 */
+/* 实时数值一律等宽:dB/通道号/角度/计时跳动时列宽稳定、基线对齐,读起来像硬件仪表。 */
 .sc-num {
     font-variant-numeric: tabular-nums lining-nums;
 }
@@ -156,9 +156,20 @@ input::placeholder {
     letter-spacing: var(--mono-ls);
 }
 
-/* mono eyebrow 小标:大写 + 宽字距,用于卡片/分区标题上方的一行小字。 */
-.sc-eyebrow {
+/* 句子里的数值:词语留在所在元素的 Rinne Sans,数值连同紧跟的单位由 shared/value-text.js 包进这个 span。
+   字号、字重、字距都跟着所在的行走,只换字体与数字样式,中文界面的行距与字距因此不变。
+   等宽字体的空格宽 0.6em、Rinne Sans 的只有 0.2em:照原样排,单位离数值比数值离前面的词还远。所以把数值与单位之间的空格
+   收到 0.3em,数值两侧各让 0.1em,三处间隔看起来一样宽。 */
+.sc-val {
+    margin: 0 0.1em;
     font-family: var(--ff-mono);
+    font-variant-numeric: tabular-nums lining-nums;
+    word-spacing: var(--mono-unit-ws);
+}
+
+/* eyebrow 小标:卡片/分区标题上方的一行小字。中文界面保持大写 + 宽字距;en / fr 的写法见文件末尾「en / fr 的词语排版」。 */
+.sc-eyebrow {
+    font-family: var(--ff-sans);
     font-size: var(--fs-85);
     letter-spacing: var(--eyebrow-ls);
     text-transform: uppercase;
@@ -327,7 +338,7 @@ input::placeholder {
 }
 
 .sc-modal__title {
-    font-family: var(--ff-grotesk);
+    font-family: var(--ff-sans);
     font-weight: 600;
     font-size: var(--fs-170);
     color: var(--txt-dark-1);
@@ -348,7 +359,7 @@ input::placeholder {
     gap: var(--sp-6);
     padding: var(--sp-4) var(--sp-10);
     border-radius: var(--r-pill);
-    font-family: var(--ff-mono);
+    font-family: var(--ff-sans);
     font-size: var(--fs-100);
     letter-spacing: var(--mono-ls-pill);
     white-space: nowrap;
@@ -477,7 +488,7 @@ input::placeholder {
     border-radius: var(--r-pill);
     cursor: pointer;
     white-space: nowrap;
-    font-family: var(--ff-grotesk);
+    font-family: var(--ff-sans);
     font-weight: 600;
     font-size: var(--fs-120);
     color: var(--txt-4);
@@ -624,7 +635,7 @@ input[type="range"] {
 .sc-btn--cta {
     background: var(--acc-cta);
     border-color: transparent;
-    font-family: var(--ff-grotesk);
+    font-family: var(--ff-sans);
     font-weight: 600;
     color: var(--acc-ink);
     box-shadow: 0 4px 12px var(--acc-cta-shadow);
@@ -792,7 +803,7 @@ input[type="range"] {
     flex: none;
     padding: 1px var(--sp-3);
     border-radius: var(--r-tag);
-    font-family: var(--ff-mono);
+    font-family: var(--ff-sans);
     font-size: var(--fs-75);
     letter-spacing: var(--mono-ls-tag);
     white-space: nowrap;
@@ -830,7 +841,7 @@ input[type="range"] {
     border-radius: var(--r-xs);
     background: rgba(var(--wh), 0.08);
     border: 1px solid var(--card-border);
-    font-family: var(--ff-mono);
+    font-family: var(--ff-sans);
     font-size: var(--fs-100);
     color: var(--txt-4);
 }
@@ -1100,4 +1111,20 @@ input[type="range"] {
 /* 表格行的跟随光:范围更大、更淡,直接铺在行底,不叠 ::after 以免压住卡箍。 */
 .sc-row-glow {
     background-image: var(--glow-row);
+}
+
+/* -------------------------------------------------------- en / fr 的词语排版 */
+/* 中文界面按上面各条规则排（大写 + 宽字距），版式不变。en / fr 的小标与标签词条本身写成句首大写：
+   小标用 Rinne Sans 600、--label-ls 字距，不做 text-transform；胶囊、角标这类标签上的词字距归零。
+   选择器统一写成 html:not([lang="zh"]) 加一个类，比上面各条规则（含带属性的变体）都高一级，不依赖先后顺序。 */
+html:not([lang="zh"]) .sc-eyebrow {
+    font-weight: 600;
+    letter-spacing: var(--label-ls);
+    text-transform: none;
+}
+
+html:not([lang="zh"]) .sc-pill,
+html:not([lang="zh"]) .sc-badge,
+html:not([lang="zh"]) .sc-chip {
+    letter-spacing: 0;
 }

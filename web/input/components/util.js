@@ -3,6 +3,8 @@
 // Input 页面件的小工具：只写有变化的 DOM（恒值段不产生任何变更记录）、SVG 弧线。
 // 所有 set* 都先读后写：宿主自动化回放里大量帧的值没变，这里是「不闪」的最后一道闸。
 
+import { setValueText } from "../../shared/value-text.js";
+
 // 汉字、CJK 标点与全角形式。汉字区间从常用区起，不含扩展 A 区。
 // 区间的端点用数值码位拼出来，不写 \u 转义：字体检查会把源码里转义形式的字符还原后都当必需字符，
 // 而端点（U+9FFF 这类）在不同 Unicode 版本里有的已分配、有的未分配，并不是界面真要显示的字，会让字体检查随 Python 版本摇摆
@@ -16,6 +18,19 @@ const CJK = new RegExp(`[${span(0x4e00, 0x9fff)}${span(0x3000, 0x303f)}${span(0x
 export function setLine(node, text) {
     const s = String(text);
     setText(node, s);
+    markCjk(node, s);
+}
+
+/**
+ * 同 setLine，但数值连同紧跟的单位包进 <span class="sc-val">（等宽），词语留在行自己的字体里。
+ * template 是没填占位符的词条 t(key)，vals 是占位符的值；keys 见 shared/value-text.js。
+ */
+export function setValueLine(node, template, vals, keys) {
+    markCjk(node, setValueText(node, template, vals, keys));
+}
+
+/** 按汉字占比标 data-cjk（见 setLine）。 */
+function markCjk(node, s) {
     const han = (s.match(CJK) || []).length;
     const heavy = han / Math.max(1, s.replace(/\s/g, "").length) > 0.3;
     if (heavy) {

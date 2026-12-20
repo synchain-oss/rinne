@@ -112,7 +112,7 @@ If macOS says it cannot verify the plugin, do not click "Move to Trash". LUNA li
 ## Quick start
 
 1. Put Rinne Input in the first insert slot of a channel and Rinne Output after the last plugin you want in the loop.
-2. Check that the lamp says CONNECTED on both. They pair when their groups (A–H) match; a new plugin picks a group for itself.
+2. Check that the lamp says Connected on both. They pair when their groups (A–H) match; a new plugin picks a group for itself.
 3. Turn your monitors down. Feedback starts at 0.
 4. Raise Feedback slowly and listen. Set the loop delay *D* and the Mix.
 5. If anything goes wrong, press Panic first, or bypass Rinne Input in the host.
@@ -123,7 +123,7 @@ Read these before you start:
 1. **Placement**: Put Rinne Input on the first insert slot of the channel. Put Rinne Output after the last plug-in you want in the loop and above the fader divider (simplest: the last pre-fader slot; if your host has no pre-fader section, the last insert slot). Every plug-in between them — including the host’s own insert effects — is inside the loop, and its own latency adds to the loop delay D; plug-ins after Output, the fader, pan and sends are not.
 2. **Start from 0**: A new instance starts at 0% feedback, and the return fades in from 0 when a project or preset loads. Turn your monitors down, then raise feedback slowly from 0: the more return, the easier the loop self-oscillates. With Mix at 50% or more and nothing attenuating in the loop, feedback above 100% always self-oscillates; gain-adding plug-ins in the loop (EQ boosts, compressor make-up, saturation) can make it happen lower. The limiter and runaway protection are on by default, but they can’t protect you from sustained loud levels.
 3. **Cut it first**: If you hear howling or anything odd, press Panic first: it cuts only the return, and the dry signal keeps playing; restore it with Restore return in the notice bar. With the window closed, the fastest way is to bypass Rinne Input in the host. The fader isn’t in the loop — pulling it down only hides the sound while the loop keeps growing, and stopping playback or muting won’t stop self-oscillation either.
-4. **One pair per group**: A group (A–H) holds one Rinne Input and one Rinne Output, and they connect only when their groups match. Duplicating a track copies its group too: the copy shows CONFLICT — click Move to free group on the copy’s Rinne Input, then Re-pair on the copy’s Rinne Output.
+4. **One pair per group**: A group (A–H) holds one Rinne Input and one Rinne Output, and they connect only when their groups match. Duplicating a track copies its group too: the copy shows Conflict — click Move to free group on the copy’s Rinne Input, then Re-pair on the copy’s Rinne Output.
 <!-- END gen:hard-rules:en -->
 
 ## Safety

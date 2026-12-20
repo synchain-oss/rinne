@@ -369,7 +369,11 @@ export function fitProbe(doc, win) {
             problems.push({ kind: "wrapped", detail: `input.band 的文字允许折行（white-space:${ws}）` });
         const range = doc.createRange();
         range.selectNodeContents(e);
-        const tops = new Set(Array.from(range.getClientRects()).map((r) => Math.round(r.top / 3)));
+        // 同行混排时各字体的顶边可能差一两个像素，按实际距离合并，避免在取整边界误判折行。
+        const tops = new Set();
+        for (const r of range.getClientRects()) {
+            if (![...tops].some((y) => Math.abs(y - r.top) < 3)) tops.add(r.top);
+        }
         if (tops.size > 1) problems.push({ kind: "wrapped", detail: `input.band 的文字折成了 ${tops.size} 行` });
     }
     let gb = 0;

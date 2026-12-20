@@ -26,6 +26,7 @@
 // 页面里不出现任何外部地址的赋值；地址表在 links.js。
 
 import { el } from "./dom.js";
+import { setValueText } from "./value-text.js";
 import { icon } from "./icons.js";
 import { createModal } from "./modal.js";
 import { BUTTON_KEYS } from "./common-keys.js";
@@ -419,13 +420,19 @@ export function createAbout(o) {
         lockup.textContent = t("about.lockup");
         title.textContent = t(isIn ? "about.title.in" : "about.title.out");
         product.textContent = t("about.product");
-        build.textContent = t("about.build", {
-            role: t(ROLE_NAME_KEY[role]),
-            v: b.version || "—",
-            sha: b.sha || "—",
-            fmt: b.fmt || "—",
-            arch: b.arch || "—",
-        });
+        // 版本号与构建号走等宽；角色名、插件格式、平台是词语，留在 Rinne Sans
+        setValueText(
+            build,
+            t("about.build"),
+            {
+                role: t(ROLE_NAME_KEY[role]),
+                v: b.version || "—",
+                sha: b.sha || "—",
+                fmt: b.fmt || "—",
+                arch: b.arch || "—",
+            },
+            ["v", "sha"],
+        );
         origin.textContent = t("about.origin");
         license.textContent = t("about.license");
         viewLicense.textContent = t("about.viewLicense");

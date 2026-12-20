@@ -21,6 +21,7 @@ import { findBrowser, launchBrowser } from "./lib/browser.mjs";
 import { startStaticServer } from "./lib/static-server.mjs";
 import { LANGS, ROLES, SCENES, loadDesign, openScene } from "./shared-measure.mjs";
 import { centerOf, inFrame, openInput, recordBridge, settle } from "./smoke-input-kit-page.mjs";
+import { MONO_KINDS, checkMono, collectMonoTexts, monoWordProblems } from "./lib/mono-words.mjs";
 
 const ROOT = repoRoot();
 const run = createRun("缩放下拉");
@@ -640,19 +641,44 @@ try {
                 );
                 const g = await inFrame(page, layoutProbe, wrapSel(role));
                 run.eq(layoutProblems(g, { expectNoScroll: true }), [], `${where}：展开的浮层版面`);
+                // 展开着的浮层里（含超屏注记）：en / fr 的等宽文字里不得有词语
+                if (lang !== "zh") checkMono(run, where, await inFrame(page, collectMonoTexts, MONO_KINDS));
                 layoutSeen[role]++;
                 if (lang === "fr" && z === design[role].presets[design[role].presets.length - 1]) {
-                    const notes = await inFrame(
+                    const noteInfo = await inFrame(
                         page,
                         (doc, win, sel) =>
                             [...doc.querySelectorAll(sel + " .rn-scale__note")]
                                 .filter((n) => !n.hidden)
-                                .map((n) => n.textContent),
+                                .map((n) => ({
+                                    text: n.textContent,
+                                    font: win.getComputedStyle(n).fontFamily.split(",")[0].replace(/["']/g, "").trim(),
+                                })),
                         wrapSel(role),
                     );
+                    const notes = noteInfo.map((n) => n.text);
                     run.check(
                         notes.length >= 1,
                         `${where}：真页面上应有超屏注记（防空转），实得 ${JSON.stringify(notes)}`,
+                    );
+                    run.eq(
+                        [...new Set(noteInfo.map((n) => n.font))],
+                        ["Rinne Sans"],
+                        `${where}：超屏注记是词语，用 Rinne Sans`,
+                    );
+                    // 坏样例：注记退回等宽，量尺必须报出来（量尺本身可信）
+                    await inFrame(
+                        page,
+                        (doc, win, sel) => {
+                            const n = [...doc.querySelectorAll(sel + " .rn-scale__note")].find((x) => !x.hidden);
+                            n.style.fontFamily = "var(--ff-mono)";
+                        },
+                        wrapSel(role),
+                    );
+                    const dropped = await inFrame(page, collectMonoTexts, MONO_KINDS);
+                    run.check(
+                        monoWordProblems(dropped.items).some((x) => x.where.includes("rn-scale__note")),
+                        `${where}：坏样例：注记退回等宽时量尺要报出来`,
                     );
                 }
             }

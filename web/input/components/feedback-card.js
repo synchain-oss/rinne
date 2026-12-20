@@ -11,6 +11,7 @@ import { createToggle } from "./toggle.js";
 import { createSeg } from "./seg.js";
 import { attachControl, attachReadoutEdit } from "./gesture.js";
 import { setAttr, setHidden, setText } from "./util.js";
+import { setValueText } from "../../shared/value-text.js";
 
 const GATE_PX = 12;
 
@@ -54,7 +55,8 @@ export function createFeedbackCard(ctx) {
     const dialHost = el("div", { class: "in-fb__dial" }, dial.el);
     const tour = el("div", { class: "in-fb__tour", "data-tour": "feedback" }, head, dialHost);
     const label = el("div", { class: "in-fb__label" });
-    const chip = el("span", { class: "in-chip", "data-part": "fb.chip" });
+    const chipText = el("span");
+    const chip = el("span", { class: "in-chip", "data-part": "fb.chip" }, chipText);
     const chipRow = el("div", { class: "in-fb__chip" }, chip);
     const seg = createSeg({
         part: "fb.unit",
@@ -196,12 +198,12 @@ export function createFeedbackCard(ctx) {
         setHidden(chip, !c);
         if (!c) {
             setAttr(chip, "data-state", null);
-            setText(chip, "");
+            setText(chipText, "");
             return;
         }
         setAttr(chip, "data-state", c.kind);
         setAttr(chip, "data-tone", c.tone);
-        setText(chip, view.t(c.key, c.vals));
+        setValueText(chipText, view.t(c.key), c.vals);
     }
 
     function renderMix() {

@@ -109,11 +109,24 @@ export const textOf = (page, sel) =>
         `(() => { const e = document.querySelector(${JSON.stringify(sel)}); return e ? (e.textContent || "").trim() : null; })()`,
     );
 
-/** 页内文字所占的行数：逐个文本节点取行矩形，顶边去重（只看文字，不看容器自己的盒）。 */
-export const lineCount = (page, sel) =>
-    page.eval(
-        `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return -1; const tops = new Set(); const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { if (!n.nodeValue.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); for (const x of r.getClientRects()) if (x.width > 0) tops.add(Math.round(x.top / 3)); } return tops.size; })()`,
-    );
+/** 逐个文本节点取行矩形。混排时两种字体的顶边有细微差别，按实际距离去重，避免跨取整边界。 */
+export function textLines(e, zoom = 1, visibleOnly = false) {
+    if (!e) return -1;
+    const tops = [];
+    const bottom = visibleOnly ? e.getBoundingClientRect().bottom - 1 : Infinity;
+    const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+        if (!n.nodeValue.trim()) continue;
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) {
+            if (r.width > 0 && r.top < bottom && !tops.some((y) => Math.abs(y - r.top) < 3 * zoom)) tops.push(r.top);
+        }
+    }
+    return tops.length;
+}
+
+export const lineCount = (page, sel) => page.eval(`(${textLines})(document.querySelector(${JSON.stringify(sel)}))`);
 
 /**
  * 把已摆出的规则页（out-rules，静态摆成「未放行」）放行：和用户一样把正文区滚到底，页面自己放行按钮。

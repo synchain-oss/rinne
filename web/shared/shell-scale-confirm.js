@@ -12,6 +12,7 @@ import { DESIGN } from "./design-box.js";
 import { createModal } from "./modal.js";
 import { BUTTON_KEYS } from "./common-keys.js";
 import { SCALE_KEYS } from "./scale-ui.js";
+import { setValueText } from "./value-text.js";
 
 const WIDTH = 300;
 /** Input 模态的中心 x 与顶边：落在左两栏正中。 */
@@ -59,7 +60,8 @@ export function createScaleConfirm(o) {
                 return;
             }
             modal.panel.setAttribute("data-state", `countdown-${left}`);
-            body.textContent = t(SCALE_KEYS.confirmBody, { s: left });
+            // 倒数的秒数连同单位走等宽（.sc-val），句子里的词语留在正文字体；每秒只改那个数值 span 的文字
+            setValueText(body, t(SCALE_KEYS.confirmBody), { s: left });
             cancel.textContent = t(BUTTON_KEYS.cancel);
             keep.textContent = t(SCALE_KEYS.keep);
             modal.show();

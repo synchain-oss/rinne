@@ -2,20 +2,23 @@
 # Derived from synchain-oss/scvb; see upstream/web.json
 """字体名称门禁：改名是否改干净、OFL-1.1 的保留字体名与署名义务。
 
-Rinne Sans 与 Rinne Mono 由 Figtree 与 DM Mono 子集化后改名。两款都没有保留字体名，改名是为了让 CSS 族名不随上游变，
-所以要改就改干净：name 表里除署名记录外不得再出现上游族名，否则装进系统或被开发者工具读出来的名字前后不一。
-Noto Sans SC 的保留字体名是 "Source"（写在它的版权行里），分发名不得使用它（OFL-1.1 第 3 条）。第 2 条要求每份拷贝
-都带版权声明与许可证，所以每个字体文件的 nameID 0（版权）、13（许可证声明）、14（许可证网址）都必须在，并且版权行
-要与 REUSE.toml 里该文件的登记逐字一致。
+Rinne Sans 由 Source Sans 3 子集化后改名，Rinne Mono 由 DM Mono 子集化后改名。Source Sans 3 与 Noto Sans SC 的保留字体名
+都是 "Source"（写在各自的版权行里），分发名不得使用它（OFL-1.1 第 3 条）；DM Mono 没有保留字体名，改名是为了让 CSS 族名
+不随上游变。改了名的就要改干净：name 表里除版权与商标记录外不得再出现上游族名与保留字体名，否则装进系统或被开发者工具读出来的
+名字前后不一，带保留字体名的还违反许可。第 2 条要求每份拷贝都带版权声明与许可证，所以每个字体文件的 nameID 0（版权）、
+13（许可证声明）、14（许可证网址）都必须在，并且版权行要与 REUSE.toml 里该文件的登记逐字一致。
 
 判据：
   1. fetch_fonts.OUTPUTS 的每个 woff2 都存在、能打开；
   2. 有登记名的字体（全部都有）：nameID 1、4、6、16、17 与 fetch_fonts.OUTPUTS 登记的名字一致（非 RIBBI 样式的 nameID 1 为「族名 样式」）；
-     改了名的（Rinne Sans 两个文件与 Rinne Mono）另要求署名之外的所有 name 记录（含 nameID 3）都不提上游族名
-     （忽略大小写与空白，"DMMono" 也算）；
-  3. 所有字体：nameID 0、13、14 存在且非空；族名记录（1、4、6、16）不含该家族的保留字体名；
+     改了名的（Rinne Sans 与 Rinne Mono）另要求版权与商标之外的所有 name 记录（含 nameID 3、25）都不提上游族名，
+     也不含该家族的保留字体名（都忽略大小写与空白，"DMMono"、"SourceSans3" 也算）；
+  3. 所有字体：nameID 0、13、14 存在且非空；除 0、7 外的每条记录都不含该家族的保留字体名；
   4. REUSE.toml 里每个字体文件都有一个块，版权行与 nameID 0 去掉 "Copyright"、"(c)"、"©" 前缀后逐字相同。
-  5. check-text-fit.py 里手抄的 U+202F 前进宽度与字体里的真实值一致（容差 0.005 em；Rinne Sans 两个字重都核）。
+  5. check-text-fit.py 里手抄的 U+202F 前进宽度与字体里的真实值一致（容差 0.005 em；Rinne Sans 是可变字体，
+     界面用到的 400、500、600 三档都核）。
+  6. Rinne Sans 是可变字体，只有 wght 一条轴，范围为 400 到 600。
+  7. 字体里其他表按编号引用的 name 记录（命名实例、STAT、特性名）都在 name 表里。
 用法：python scripts/check-font-names.py [--self-test]
 """
 
@@ -38,10 +41,9 @@ except ImportError:
 
 import fetch_fonts as ff
 
-# 各文件的保留字体名：Source 来自 Noto Sans SC 的版权行；Space Grotesk、Figtree、DM Mono 没有
+# 各文件的保留字体名：Source 来自 Source Sans 3 与 Noto Sans SC 的版权行；Space Grotesk、DM Mono 没有
 RESERVED = {
-    "RinneSans.woff2": None,
-    "RinneSansSemiBold.woff2": None,
+    "RinneSans.woff2": "Source",
     "RinneMono.woff2": None,
     "NotoSansSC.woff2": "Source",
     "SpaceGrotesk.woff2": None,
@@ -54,8 +56,6 @@ def registry_problems(reserved, outputs):
     return ["%s：fetch_fonts.OUTPUTS 产出它，RESERVED 没登记" % f for f in sorted(want - set(reserved))] + [
         "%s：RESERVED 登记了，fetch_fonts.OUTPUTS 不产出" % f for f in sorted(set(reserved) - want)
     ]
-
-FAMILY_IDS = (1, 4, 6, 16)
 
 
 def records(font):
@@ -95,14 +95,48 @@ def load_text_fit():
     return mod
 
 
+# 可变字体要核的字重：界面的 CSS 只请求 400、500、600（300 与 700 落到轴的两端，也是 400 与 600）
+SANS_WEIGHTS = (400, 500, 600)
+# 字重轴的两端就是界面用到的最细与最粗；换成静态字体或轴变窄，界面上的粗细层次会悄悄消失
+SANS_WEIGHT_MIN, SANS_WEIGHT_MAX = SANS_WEIGHTS[0], SANS_WEIGHTS[-1]
+
+
+def sans_axis_problem(font):
+    if "fvar" not in font:
+        return "RinneSans.woff2：必须是可变字体"
+    axes = font["fvar"].axes
+    if [axis.axisTag for axis in axes] != ["wght"]:
+        return "RinneSans.woff2：必须只有 wght 一条轴"
+    axis = axes[0]
+    if (axis.minValue, axis.maxValue) != (SANS_WEIGHT_MIN, SANS_WEIGHT_MAX):
+        return "RinneSans.woff2：wght 范围必须是 %d 到 %d" % (SANS_WEIGHT_MIN, SANS_WEIGHT_MAX)
+    return None
+
+
+def nnbsp_advances(font):
+    """返回 [(字重或 None, U+202F 的前进宽度 em)]；静态字体只有一项，可变字体按 SANS_WEIGHTS 逐档实例化后量。
+    没有这个字形返回 None。"""
+    glyph = font.getBestCmap().get(0x202F)
+    if glyph is None:
+        return None
+    upm = font["head"].unitsPerEm
+    if "fvar" not in font:
+        return [(None, font["hmtx"][glyph][0] / upm)]
+    from fontTools.varLib import instancer
+
+    return [
+        (w, instancer.instantiateVariableFont(font, {"wght": w}, inplace=False)["hmtx"][glyph][0] / upm)
+        for w in SANS_WEIGHTS
+    ]
+
+
 def nnbsp_problems(fonts_dir, expected, tolerance=0.005):
     """check-text-fit.py 里手抄的 U+202F 宽度（em）必须与字体里的真实前进宽度一致。
-    expected 形如 {"sans": 0.244, "grotesk": 0.185}；等宽字体固定 0.6 em。check-text-fit.py 对 Rinne Sans 只用一个值，
-    所以正文与强调两个文件都要对得上。"""
+    expected 形如 {"sans": 0.12, "grotesk": 0.185}；等宽字体固定 0.6 em。check-text-fit.py 对 Rinne Sans 只用一个值，
+    所以可变字体的每一档都要对得上。"""
     out = []
     files = [
         ("sans", "RinneSans.woff2"),
-        ("sans", "RinneSansSemiBold.woff2"),
         ("grotesk", "SpaceGrotesk.woff2"),
         ("mono", "RinneMono.woff2"),
     ]
@@ -112,13 +146,17 @@ def nnbsp_problems(fonts_dir, expected, tolerance=0.005):
         if not os.path.isfile(path):
             continue
         with TTFont(path) as font:  # 用完就关：Windows 上还开着的字体文件会让临时目录删不掉
-            glyph = font.getBestCmap().get(0x202F)
-            if glyph is None:
-                out.append("%s：没有 U+202F 的字形" % fname)
+            # 轴契约不满足时已由主门禁报错，无法按界面字重逐档量宽度。
+            if kind == "sans" and sans_axis_problem(font):
                 continue
-            got = font["hmtx"][glyph][0] / font["head"].unitsPerEm
-        if abs(got - want) > tolerance:
-            out.append("%s：U+202F 的前进宽度是 %.3f em，check-text-fit.py 里写的是 %.3f em" % (fname, got, want))
+            got = nnbsp_advances(font)
+        if got is None:
+            out.append("%s：没有 U+202F 的字形" % fname)
+            continue
+        for weight, adv in got:
+            if abs(adv - want) > tolerance:
+                at = "" if weight is None else "（wght=%d）" % weight
+                out.append("%s%s：U+202F 的前进宽度是 %.3f em，check-text-fit.py 里写的是 %.3f em" % (fname, at, adv, want))
     return out
 
 
@@ -134,6 +172,13 @@ def find_problems(fonts_dir, reuse, nnbsp_expected=None, reserved=None):
             continue
         with TTFont(path) as font:
             recs = records(font)
+            dangling = ff.missing_name_refs(font)
+            if dangling:
+                problems.append("%s：name 表缺仍被引用的记录：nameID %s" % (fname, dangling))
+            if fname == "RinneSans.woff2":
+                problem = sans_axis_problem(font)
+                if problem:
+                    problems.append(problem)
         by_id = {}
         for nid, val in recs:
             by_id.setdefault(nid, set()).add(val)
@@ -143,11 +188,7 @@ def find_problems(fonts_dir, reuse, nnbsp_expected=None, reserved=None):
         for nid, what in ((0, "版权"), (13, "许可证声明"), (14, "许可证网址")):
             if not any(v.strip() for v in by_id.get(nid, ())):
                 problems.append("%s：缺 nameID %d（%s），OFL-1.1 第 2 条要求随分发物保留" % (fname, nid, what))
-        if rfn:
-            for nid in FAMILY_IDS:
-                for v in by_id.get(nid, ()):
-                    if rfn.casefold() in v.casefold():
-                        problems.append("%s：nameID %d 含保留字体名 %r：%r" % (fname, nid, rfn, v))
+        upstream = None
         if naming:
             family, style, ps_name, upstream, _weight = naming
             ribbi = style in ("Regular", "Bold", "Italic", "Bold Italic")
@@ -159,10 +200,14 @@ def find_problems(fonts_dir, reuse, nnbsp_expected=None, reserved=None):
                     continue
                 if got != {expect}:
                     problems.append("%s：nameID %d 应为 %r，实际 %r" % (fname, nid, expect, sorted(got)))
-            for nid, val in recs if upstream else ():
-                # 判定自己写一份，不借生成侧的 mentions：两边共用一个谓词，它坏了两边会一起看不见
-                if nid not in ff.NAME_IDS_ATTRIBUTION and squash(upstream) in squash(val):
-                    problems.append("%s：nameID %d 残留上游族名 %r：%r" % (fname, nid, upstream, val))
+        # 独立于生成器复核豁免范围与名字，未改名的 Noto Sans SC 也要查所有记录。
+        for nid, val in recs:
+            if nid in (0, 7):
+                continue
+            if upstream and squash(upstream) in squash(val):
+                problems.append("%s：nameID %d 残留上游族名 %r：%r" % (fname, nid, upstream, val))
+            elif rfn and squash(rfn) in squash(val):
+                problems.append("%s：nameID %d 含保留字体名 %r：%r" % (fname, nid, rfn, val))
 
         key = "web/fonts/" + fname
         line = next(iter(by_id.get(0, {""})))
@@ -178,6 +223,8 @@ def self_test():
     """每条判据都做一份被改坏的拷贝，必须变红；原件必须干净。"""
     import shutil
     import tempfile
+
+    from fontTools.varLib import instancer
 
     fonts_dir = os.path.join(ROOT, "web", "fonts")
     reuse = reuse_copyrights()
@@ -223,32 +270,95 @@ def self_test():
         glyph = font.getBestCmap()[0x202F]
         font["hmtx"][glyph] = (font["head"].unitsPerEm // 2, font["hmtx"][glyph][1])
 
+    def pin_sans_weight(font):
+        instancer.instantiateVariableFont(font, {"wght": 400}, inplace=True)
+
+    def lower_sans_max(font):
+        font["fvar"].axes[0].maxValue = 500
+
+    axis_cases = [
+        (pin_sans_weight, "RinneSans.woff2：必须是可变字体"),
+        (lower_sans_max, "RinneSans.woff2：wght 范围必须是 400 到 600"),
+    ]
+    for edit, expected in axis_cases:
+        if expected not in mutated("RinneSans.woff2", edit):
+            fails.append("应报出字重轴契约错误：" + expected)
+
+    def drop_ref(table, pick):
+        """删掉某个表引用的那条 name 记录；返回 (改法, 期望的报错)。编号从字体里取，上游换版本改了编号也照样测得到。"""
+        with TTFont(os.path.join(fonts_dir, "RinneSans.woff2")) as font:
+            nid = pick(font[table])
+        return drop_name(nid), "RinneSans.woff2：name 表缺仍被引用的记录：nameID %s" % [nid]
+
+    ref_cases = [
+        drop_ref("fvar", lambda t: t.axes[0].axisNameID),
+        drop_ref("fvar", lambda t: t.instances[0].subfamilyNameID),
+        drop_ref("STAT", lambda t: t.table.DesignAxisRecord.Axis[0].AxisNameID),
+    ]
+    for edit, expected in ref_cases:
+        if expected not in mutated("RinneSans.woff2", edit):
+            fails.append("应报出悬空的 name 引用：" + expected)
+
     cases = [
-        ("族名被改回上游名", "RinneSans.woff2", set_name(1, "Figtree Medium")),
+        ("族名被改回上游名", "RinneSans.woff2", set_name(1, "Source Sans 3")),
         ("PostScript 名漂回上游名", "RinneMono.woff2", set_name(6, "DMMono-Medium")),
-        ("某条非署名记录残留上游族名", "RinneSans.woff2", set_name(25, "Figtree")),
+        ("变体名前缀 nameID 25 残留不带空格的上游名", "RinneSans.woff2", set_name(25, "SourceSans3")),
+        ("署名以外的记录只含保留字体名、不含上游全名", "RinneSans.woff2", set_name(9, "Source type team")),
+        ("Noto 的许可证网址含保留字体名", "NotoSansSC.woff2", set_name(14, "https://example.com/source")),
         ("Noto 的族名含保留字体名 Source", "NotoSansSC.woff2", set_name(1, "Source Sans")),
-        ("强调字重的全名 nameID 4 漂回上游名", "RinneSansSemiBold.woff2", set_name(4, "Figtree SemiBold")),
+        ("全名 nameID 4 漂回上游名", "RinneSans.woff2", set_name(4, "Source Sans 3 Regular")),
         ("排版族名 nameID 16 漂回上游名", "RinneMono.woff2", set_name(16, "DM Mono")),
-        ("正文字重的子族名 nameID 17 写成 Regular", "RinneSans.woff2", set_name(17, "Regular")),
-        ("强调字重的子族名 nameID 17 写成 Medium", "RinneSansSemiBold.woff2", set_name(17, "Medium")),
+        ("子族名 nameID 17 不是登记的 Regular", "RinneSans.woff2", set_name(17, "Medium")),
         ("唯一标识 nameID 3 残留不带空格的上游名", "RinneMono.woff2", set_name(3, "1.000;CF;DMMono-Medium")),
         ("Noto 的 PostScript 名漂回 Thin", "NotoSansSC.woff2", set_name(6, "NotoSansSC-Thin")),
+        ("许可证声明 nameID 13 里出现保留字体名", "RinneSans.woff2", set_name(13, "Licensed under the OFL; Source")),
+        ("许可证网址 nameID 14 里出现保留字体名", "RinneSans.woff2", set_name(14, "https://example.com/Source/OFL")),
+        ("许可证声明 nameID 13 里出现上游全名", "RinneMono.woff2", set_name(13, "OFL for DM Mono")),
         ("缺许可证声明", "SpaceGrotesk.woff2", drop_name(13)),
-        ("强调字重缺版权行", "RinneSansSemiBold.woff2", drop_name(0)),
+        ("Rinne Sans 缺版权行", "RinneSans.woff2", drop_name(0)),
         ("版权行与 REUSE 登记不一致", "NotoSansSC.woff2", set_name(0, "Copyright 1999 Nobody")),
-        ("强调字重的 U+202F 宽度与 check-text-fit.py 不符", "RinneSansSemiBold.woff2", widen_nnbsp),
+        ("Rinne Sans 的 U+202F 宽度与 check-text-fit.py 不符", "RinneSans.woff2", widen_nnbsp),
     ]
-    # 署名记录（nameID 0、7、13、14）不参与残留名字复核：它们按 OFL-1.1 第 2 条逐字保留，本来就会写着上游名字。这里以 nameID 7 的商标声明作正例，改动它不应变红
-    if mutated("RinneSans.woff2", set_name(7, "Figtree is a trademark of Erik Kennedy.")):
-        fails.append("nameID 7 里的商标声明不应触发残留上游族名判据")
+    # 版权与商标记录（nameID 0、7）不参与残留名字复核：它们按 OFL-1.1 第 2 条逐字保留，本来就会写着上游名字与保留字体名。
+    # 许可证声明与网址（13、14）也逐字保留，但里面出现这些名字必须判红（上面的坏样例）。
+    # 这里以 nameID 7 的商标声明作正例，改动它不应变红
+    if mutated("RinneSans.woff2", set_name(7, "Source and Source Sans 3 are trademarks of Adobe.")):
+        fails.append("nameID 7 里的商标声明不应触发残留上游族名或保留字体名判据")
     for label, fname, edit in cases:
         if not mutated(fname, edit):
             fails.append("%s：应当变红却没有" % label)
-    partial = {k: v for k, v in reuse.items() if k != "web/fonts/RinneSansSemiBold.woff2"}
+    # 直接喂给生成器，防止仅检查器能发现许可证记录里的保留名。
+    generator_bad = 0
+    for fname, _, _, naming, _ in ff.OUTPUTS:
+        if not RESERVED.get(fname):
+            continue
+        for nid in (13, 14):
+            with TTFont(os.path.join(fonts_dir, fname)) as font:
+                set_name(nid, "Source")(font)
+                try:
+                    ff.rename_font(font, *naming)
+                except SystemExit as err:
+                    if "保留字体名" in str(err):
+                        generator_bad += 1
+                        continue
+                fails.append("%s：生成器应拒绝 nameID %d 含保留字体名" % (fname, nid))
+    # 命名实例的名字带着上游名时，清理会删掉它；生成器要拒绝产出，不能留下悬空引用
+    with TTFont(os.path.join(fonts_dir, "RinneSans.woff2")) as font:
+        set_name(font["fvar"].instances[0].subfamilyNameID, "SourceSans3-Regular")(font)
+        naming = next(o[3] for o in ff.OUTPUTS if o[0] == "RinneSans.woff2")
+        try:
+            ff.rename_font(font, *naming)
+        except SystemExit as err:
+            if "仍被引用" in str(err):
+                generator_bad += 1
+            else:
+                fails.append("生成器拒绝悬空 name 引用的原因不对：%s" % err)
+        else:
+            fails.append("生成器应拒绝删掉仍被命名实例引用的 name 记录")
+    partial = {k: v for k, v in reuse.items() if k != "web/fonts/RinneSans.woff2"}
     if not find_problems(fonts_dir, partial):
         fails.append("REUSE.toml 少登记一个字体文件：应当变红却没有")
-    if not find_problems(fonts_dir, reuse, reserved={k: v for k, v in RESERVED.items() if k != "RinneSansSemiBold.woff2"}):
+    if not find_problems(fonts_dir, reuse, reserved={k: v for k, v in RESERVED.items() if k != "RinneSans.woff2"}):
         fails.append("RESERVED 漏登记 fetch_fonts.OUTPUTS 的一个文件：应当变红却没有")
     if not find_problems(fonts_dir, reuse, {"sans": 0.2, "grotesk": 0.185}):
         fails.append("经 find_problems 入口：U+202F 宽度与字体不符时应当变红却没有")
@@ -256,11 +366,16 @@ def self_test():
         fails.append("U+202F 宽度与字体不符时应当变红却没有")
     if nnbsp_problems(fonts_dir, load_text_fit().NNBSP_EM):
         fails.append("check-text-fit.py 里的 U+202F 宽度应当与字体一致")
+    # 可变字体逐档核：只有 600 那一档对不上时也要变红（量的是三档，不是只量默认实例）
+    with TTFont(os.path.join(fonts_dir, "RinneSans.woff2")) as font:
+        weights = [w for w, _adv in (nnbsp_advances(font) or [])]
+    if weights != list(SANS_WEIGHTS):
+        fails.append("Rinne Sans 的 U+202F 应按 %s 三档量，实际 %s" % (list(SANS_WEIGHTS), weights))
     if fails:
         for f in fails:
             print("[FAIL] 自测：" + f)
         return 1
-    print("[PASS] check-font-names 自测通过（坏样例 %d、正例 2）" % (len(cases) + 2))
+    print("[PASS] check-font-names 自测通过（坏样例 %d、正例 2）" % (len(cases) + len(axis_cases) + len(ref_cases) + 4 + generator_bad))
     return 0
 
 

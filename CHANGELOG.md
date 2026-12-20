@@ -26,22 +26,29 @@ All notable user-facing changes to Rinne are recorded here. The format follows
 
 ### Changed
 
-- New Latin interface fonts in both plug-ins. Rinne Sans is now Figtree at weight 500, with weight 600 for emphasis,
+- New Latin interface fonts in both plug-ins. Rinne Sans is now Source Sans 3 (one variable file, weights 400 to 600)
   and Rinne Mono is DM Mono at weight 500, replacing IBM Plex Sans and IBM Plex Mono at weight 400, which read too thin
-  and stiff. Text widths are nearly unchanged and the window layout does not move. Chinese text still uses Noto Sans SC,
-  and titles and large numbers still use Space Grotesk. The About panel and the third-party notices name the new
-  sources; both fonts are under the SIL Open Font License 1.1.
+  and stiff. Words and sentences, including headings, small labels, status pills, badges, buttons, dialog titles and the
+  PANIC button, now use Rinne Sans; Rinne Mono is kept for numbers and the unit, tick mark or version number right next
+  to them, so a line such as "Ceiling −6.0 dBFS" shows the word in Rinne Sans and the value in Rinne Mono. The product
+  name and the large readouts (feedback, mix and loop delay) still use Space Grotesk, and Chinese text still uses Noto
+  Sans SC. In English and French the small labels are written in sentence case ("Feedback", "Return tone",
+  "Runaway protection") instead of capitals, at weight 600; abbreviations such as DC, NaN, GR, ST, MS and SYNC and the
+  PANIC button keep their capitals. The Chinese interface keeps its layout and letter spacing; only Latin letters and
+  digits change shape. The window layout does not move. The About panel and the third-party notices name the new
+  sources; both fonts are under the SIL Open Font License 1.1, and "Source" is a Reserved Font Name of Source Sans 3,
+  which is why the font is distributed as Rinne Sans.
 - Rinne Output has a new "signal chain" layout. The pairing card now reads left to right as the Rinne Input track, a
   connecting line, and this track, and the whole window is symmetric about its centre axis. The line shows the pairing
   state at a glance: solid green when connected, solid amber when connected but worth a look (stale, crossed process or
   crossed track), dashed red when broken or unusable, dashed gray when still searching or bypassed. A track name wraps
   to two lines before it is shortened, with the full name kept in its tooltip. The group buttons no longer shift
-  sideways when the "AUTO" badge appears or disappears. The send line shows "NOT IN THE LOOP" (and its Chinese and
+  sideways when the "Auto" badge appears or disappears. The send line shows "Not in the loop" (and its Chinese and
   French equivalents) instead of a lone dash while this track is not connected to a loop. Labels use Rinne Sans, and
-  Rinne Mono is kept for the send row, the version, the zoom level, the channel badge, the insert chain and small header
-  text. The placement hint is Rinne Sans at weight 600 and its "Got it" button is shorter and sized to its label; the
-  notice slot is 44 px high (42 px while the hint is shown) with its buttons side by side. Step 3 of the tour now
-  highlights only the status row. The window size and every setting are unchanged.
+  Rinne Mono is kept for the sample rate on the send row, the version and the zoom level. The placement hint is Rinne
+  Sans at weight 600 and its "Got it" button is shorter and sized to its label; the notice slot is 44 px high (42 px
+  while the hint is shown) with its buttons side by side. Step 3 of the tour now highlights only the status row. The
+  window size and every setting are unchanged.
 - The zoom menu in the footer of both plug-ins is now drawn by the plug-in instead of the system. Clicking the zoom level
   opens a light panel above it, in the same style as the preset panel, instead of the white native list; the current
   level carries a check mark, and levels that do not fit the current screen are greyed out, labelled "Exceeds current

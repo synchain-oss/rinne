@@ -249,10 +249,10 @@ export default {
     },
     en: {
         // in.pair
-        "in.pair.searching": "NO OUTPUT",
+        "in.pair.searching": "No Output",
         // in.brand
         "in.brand.title": "Rinne Input",
-        "in.brand.eyebrow": "SYNCHAIN · RINNE · CHAIN START",
+        "in.brand.eyebrow": "Synchain · Rinne · Chain start",
         // in.group
         "in.group.autoTip": "Picked automatically when inserted; click any group to choose by hand.",
         "in.group.peerDotTip": "Group {g}: an unpaired Rinne Output is online",
@@ -261,39 +261,39 @@ export default {
         "in.peer.noName": "(no track name)",
         "in.peer.selfTip": "This track: {name}",
         // in.fb
-        "in.fb.eyebrow": "FEEDBACK",
+        "in.fb.eyebrow": "Feedback",
         "in.fb.label": "Feedback",
         "in.fb.unit.pct": "%",
         "in.fb.unit.db": "dB",
         "in.fb.tip": "Drag to adjust · Shift for fine · double-click to reset · Ctrl-click (Cmd on Mac) to type",
         "in.fb.amberTip":
             "The more return, the easier it self-oscillates: with Mix at 50% or more and no loss in the loop, above 100% it always does; gain inside the loop can make it happen lower.",
-        "in.fb.chip.selfOsc": "SELF-OSC",
-        "in.fb.chip.fadeIn": "FADING IN",
-        "in.fb.chip.cut": "CUT",
+        "in.fb.chip.selfOsc": "Self-osc",
+        "in.fb.chip.fadeIn": "Fading in",
+        "in.fb.chip.cut": "Cut",
         "in.fb.capNote": "Set {s}%, effective 100%",
         "in.fb.capTip": "Limiter off: feedback capped at 100%",
         "in.fb.offTip": "Loop off (automatable)",
         // in.loop
-        "in.loop.label": "LOOP",
+        "in.loop.label": "Loop",
         "in.loop.tip":
             "Off fades the return out without clearing the loop; it’s automatable and can be mapped to a controller as a hardware panic.",
         // in.mix
-        "in.mix.label": "MIX",
-        "in.mix.endDry": "DRY",
-        "in.mix.endReturn": "RETURN",
+        "in.mix.label": "Mix",
+        "in.mix.endDry": "Dry",
+        "in.mix.endReturn": "Return",
         // in.dly
-        "in.dly.eyebrow": "LOOP DELAY D",
+        "in.dly.eyebrow": "Loop delay D",
         "in.dly.eyebrowTip": "Latency of other plug-ins in the loop adds to D",
         "in.dly.unit.ms": "MS",
-        "in.dly.unit.samples": "SAMPLES",
+        "in.dly.unit.samples": "Samples",
         "in.dly.unit.sync": "SYNC",
         "in.dly.unitMs": "ms",
         "in.dly.unitSmp": "smp",
         "in.dly.sub.ms": "= {n} samples · {sr} kHz",
         "in.dly.sub.samples": "= {d} ms · {sr} kHz",
         "in.dly.sub.sync": "= {d} ms @ {bpm} BPM",
-        "in.dly.minMark": "MIN",
+        "in.dly.minMark": "Min",
         "in.dly.hatchTip": "Below the minimum — not usable",
         "in.dly.actual": "Actual {d} ms",
         "in.dly.min": "Min {m} ms",
@@ -326,14 +326,14 @@ export default {
         "in.dly.noteTipT": "Triplet: 2/3 of the note value",
         "in.dly.noteTipD": "Dotted: 1.5 × the note value",
         // in.tone
-        "in.tone.eyebrow": "RETURN TONE",
+        "in.tone.eyebrow": "Return tone",
         "in.tone.eyebrowTip": "Return only; the dry signal is untouched",
-        "in.tone.lowcut": "LOW CUT",
-        "in.tone.highcut": "HIGH CUT",
-        "in.tone.off": "OFF",
-        "in.tone.polarity": "Ø INVERT POLARITY",
+        "in.tone.lowcut": "Low cut",
+        "in.tone.highcut": "High cut",
+        "in.tone.off": "Off",
+        "in.tone.polarity": "Ø Invert polarity",
         // in.safety
-        "in.safety.eyebrow": "SAFETY",
+        "in.safety.eyebrow": "Safety",
         // in.panic
         "in.panic.label": "PANIC",
         "in.panic.tip":
@@ -347,7 +347,7 @@ export default {
         "in.panic.cause.runaway": "Cause: runaway",
         "in.panic.aria": "Panic: mute the return now",
         // in.lim
-        "in.lim.label": "LIMITER",
+        "in.lim.label": "Limiter",
         "in.lim.tip":
             "Return limiter, saved with the project; with it off only the soft clipper is left and feedback is capped at 100%.",
         "in.lim.ceiling": "Ceiling {c} dBFS",
@@ -357,20 +357,20 @@ export default {
             "With the limiter off only the soft clipper is left and feedback is capped at 100%; gain-adding plug-ins in the loop can still make it loud. Turn your monitors down first.",
         "in.lim.confirmOff": "Turn limiter off",
         // in.gr
-        "in.gr.label": "GAIN REDUCTION",
+        "in.gr.label": "Gain reduction",
         "in.gr.readout": "GR {v} dB",
         "in.gr.hiddenTip": "Limiter off",
         // in.lamp
         "in.lamp.dc": "DC",
         "in.lamp.nan": "NaN",
-        "in.lamp.run": "RUNAWAY",
+        "in.lamp.run": "Runaway",
         "in.lamp.ok": "OK",
-        "in.lamp.dc.blocked": "BLOCKED",
-        "in.lamp.nan.zeroed": "ZEROED ×{n}",
-        "in.lamp.nan.latched": "LATCHED",
-        "in.lamp.run.limiting": "LIMITING",
-        "in.lamp.run.reduced": "REDUCED {x} dB",
-        "in.lamp.run.cut": "CUT",
+        "in.lamp.dc.blocked": "Blocked",
+        "in.lamp.nan.zeroed": "Zeroed ×{n}",
+        "in.lamp.nan.latched": "Latched",
+        "in.lamp.run.limiting": "Limiting",
+        "in.lamp.run.reduced": "Reduced {x} dB",
+        "in.lamp.run.cut": "Cut",
         "in.lamp.dc.tip":
             "DC offset in the loop is filtered all the time; lit means a large offset was just removed, usually from a distortion or saturation plug-in in the loop.",
         "in.lamp.nan.tip":
@@ -378,18 +378,18 @@ export default {
         "in.lamp.run.tip":
             "Lit while the return keeps hitting the limiter. With runaway protection on, feedback is lowered automatically, and the return is cut if −24 dB isn’t enough.",
         // in.guard
-        "in.guard.label": "RUNAWAY PROTECTION",
+        "in.guard.label": "Runaway protection",
         "in.guard.tip":
             "When the return keeps overloading, feedback is lowered automatically (6 dB per second) and comes back after 3 s of calm. It stays out of the way at 90% feedback or less with no gain in the loop.",
         // in.meter
-        "in.meter.eyebrow": "LEVELS",
-        "in.meter.in": "IN",
-        "in.meter.ret": "RETURN",
-        "in.meter.out": "OUT",
+        "in.meter.eyebrow": "Levels",
+        "in.meter.in": "In",
+        "in.meter.ret": "Return",
+        "in.meter.out": "Out",
         "in.meter.retTip":
             "Return level before gain: it moves even at 0% feedback, so you can check the loop is closed.",
-        "in.meter.muted": "MUTED",
-        "in.meter.fadeIn": "FADING IN",
+        "in.meter.muted": "Muted",
+        "in.meter.fadeIn": "Fading in",
         "in.meter.clearTip": "Click to clear the peak hold",
         // in.num
         "in.num.range": "Out of range: {min}–{max}",
@@ -445,10 +445,10 @@ export default {
         "band.in.limiterCap100": "Limiter off: set {s}%, effective 100%.",
         "band.in.takeover": "Take over group {g} from an idle instance?",
         // in.preset
-        "in.preset.label": "PRESET",
+        "in.preset.label": "Preset",
         "in.preset.dirtyTip": "Unsaved changes",
-        "in.preset.factory": "FACTORY",
-        "in.preset.user": "MY PRESETS",
+        "in.preset.factory": "Factory",
+        "in.preset.user": "My presets",
         "in.preset.empty": "No presets of your own yet",
         "in.preset.saveAs": "Save as new preset…",
         "in.preset.overwrite": "Overwrite “{name}”",
@@ -489,10 +489,10 @@ export default {
     },
     fr: {
         // in.pair
-        "in.pair.searching": "AUCUN OUTPUT",
+        "in.pair.searching": "Aucun Output",
         // in.brand
         "in.brand.title": "Rinne Input",
-        "in.brand.eyebrow": "SYNCHAIN · RINNE · DÉBUT CHAÎNE",
+        "in.brand.eyebrow": "Synchain · Rinne · Début chaîne",
         // in.group
         "in.group.autoTip": "Choisi automatiquement à l’insertion ; cliquez sur un groupe pour choisir à la main.",
         "in.group.peerDotTip": "Groupe {g} : un Rinne Output non appairé est en ligne",
@@ -501,7 +501,7 @@ export default {
         "in.peer.noName": "(sans nom de piste)",
         "in.peer.selfTip": "Cette piste : {name}",
         // in.fb
-        "in.fb.eyebrow": "RÉINJECTION",
+        "in.fb.eyebrow": "Réinjection",
         "in.fb.label": "Réinjection",
         "in.fb.unit.pct": "%",
         "in.fb.unit.db": "dB",
@@ -509,32 +509,32 @@ export default {
             "Glisser pour régler · Maj pour affiner · double-clic pour réinitialiser · Ctrl+clic (Cmd sur Mac) pour saisir",
         "in.fb.amberTip":
             "Plus il y a de retour, plus l’auto-oscillation vient facilement : avec le mix à 50 % ou plus et sans atténuation dans la boucle, elle est certaine au-delà de 100 % ; un gain dans la boucle peut la provoquer plus bas.",
-        "in.fb.chip.selfOsc": "AUTO-OSC.",
-        "in.fb.chip.fadeIn": "FONDU ENTR.",
-        "in.fb.chip.cut": "COUPÉ",
+        "in.fb.chip.selfOsc": "Auto-osc.",
+        "in.fb.chip.fadeIn": "Fondu entr.",
+        "in.fb.chip.cut": "Coupé",
         "in.fb.capNote": "Réglage {s} %, effectif 100 %",
         "in.fb.capTip": "Limiteur désactivé : réinjection plafonnée à 100 %",
         "in.fb.offTip": "Boucle désactivée (automatisable)",
         // in.loop
-        "in.loop.label": "BOUCLE",
+        "in.loop.label": "Boucle",
         "in.loop.tip":
             "Désactivée, la boucle fait disparaître le retour en fondu sans vider son contenu ; automatisable, et assignable à un contrôleur comme coupure d’urgence matérielle.",
         // in.mix
-        "in.mix.label": "MIX",
-        "in.mix.endDry": "SEC",
-        "in.mix.endReturn": "RETOUR",
+        "in.mix.label": "Mix",
+        "in.mix.endDry": "Sec",
+        "in.mix.endReturn": "Retour",
         // in.dly
-        "in.dly.eyebrow": "DÉLAI DE BOUCLE D",
+        "in.dly.eyebrow": "Délai de boucle D",
         "in.dly.eyebrowTip": "La latence des autres plug-ins de la boucle s’ajoute à D",
         "in.dly.unit.ms": "MS",
-        "in.dly.unit.samples": "ÉCH.",
+        "in.dly.unit.samples": "Éch.",
         "in.dly.unit.sync": "SYNC",
         "in.dly.unitMs": "ms",
         "in.dly.unitSmp": "éch.",
         "in.dly.sub.ms": "= {n} échantillons · {sr} kHz",
         "in.dly.sub.samples": "= {d} ms · {sr} kHz",
         "in.dly.sub.sync": "= {d} ms @ {bpm} BPM",
-        "in.dly.minMark": "MIN",
+        "in.dly.minMark": "Min",
         "in.dly.hatchTip": "Inférieur au minimum — inutilisable",
         "in.dly.actual": "Réel {d} ms",
         "in.dly.min": "Min {m} ms",
@@ -567,14 +567,14 @@ export default {
         "in.dly.noteTipT": "Triolet : 2/3 de la valeur de note",
         "in.dly.noteTipD": "Pointée : 1.5 × la valeur de note",
         // in.tone
-        "in.tone.eyebrow": "TIMBRE DU RETOUR",
+        "in.tone.eyebrow": "Timbre du retour",
         "in.tone.eyebrowTip": "Retour uniquement ; le signal sec n’est pas affecté",
-        "in.tone.lowcut": "COUPE-BAS",
-        "in.tone.highcut": "COUPE-HAUT",
-        "in.tone.off": "OFF",
-        "in.tone.polarity": "Ø INV. POLARITÉ",
+        "in.tone.lowcut": "Coupe-bas",
+        "in.tone.highcut": "Coupe-haut",
+        "in.tone.off": "Off",
+        "in.tone.polarity": "Ø Inv. polarité",
         // in.safety
-        "in.safety.eyebrow": "SÉCURITÉ",
+        "in.safety.eyebrow": "Sécurité",
         // in.panic
         "in.panic.label": "COUPURE D’URGENCE",
         "in.panic.tip":
@@ -588,7 +588,7 @@ export default {
         "in.panic.cause.runaway": "Cause : emballement",
         "in.panic.aria": "Coupure d’urgence : couper le retour immédiatement",
         // in.lim
-        "in.lim.label": "LIMITEUR",
+        "in.lim.label": "Limiteur",
         "in.lim.tip":
             "Limiteur du retour, enregistré avec le projet ; désactivé, il ne reste que l’écrêtage doux et la réinjection est plafonnée à 100 %.",
         "in.lim.ceiling": "Plafond {c} dBFS",
@@ -599,20 +599,20 @@ export default {
             "Une fois le limiteur désactivé, il ne reste que l’écrêtage doux et la réinjection est plafonnée à 100 % ; des plug-ins ajoutant du gain dans la boucle peuvent encore produire un son très fort. Baissez d’abord le volume d’écoute.",
         "in.lim.confirmOff": "Désactiver limiteur",
         // in.gr
-        "in.gr.label": "RÉDUCTION DE GAIN",
+        "in.gr.label": "Réduction de gain",
         "in.gr.readout": "GR {v} dB",
         "in.gr.hiddenTip": "Limiteur désactivé",
         // in.lamp
         "in.lamp.dc": "DC",
         "in.lamp.nan": "NaN",
-        "in.lamp.run": "EMBALL.",
+        "in.lamp.run": "Emball.",
         "in.lamp.ok": "OK",
-        "in.lamp.dc.blocked": "BLOQUÉ",
-        "in.lamp.nan.zeroed": "MIS À 0 ×{n}",
-        "in.lamp.nan.latched": "VERROUILLÉ",
-        "in.lamp.run.limiting": "LIMITATION",
-        "in.lamp.run.reduced": "RÉDUIT DE {x} dB",
-        "in.lamp.run.cut": "COUPÉ",
+        "in.lamp.dc.blocked": "Bloqué",
+        "in.lamp.nan.zeroed": "Mis à 0 ×{n}",
+        "in.lamp.nan.latched": "Verrouillé",
+        "in.lamp.run.limiting": "Limitation",
+        "in.lamp.run.reduced": "Réduit de {x} dB",
+        "in.lamp.run.cut": "Coupé",
         "in.lamp.dc.tip":
             "Le décalage DC dans la boucle est filtré en permanence ; allumé, il signale qu’un décalage important vient d’être supprimé, généralement par un plug-in de distorsion ou de saturation dans la boucle.",
         "in.lamp.nan.tip":
@@ -620,18 +620,18 @@ export default {
         "in.lamp.run.tip":
             "Allumé tant que le retour reste contre le limiteur. Avec la protection anti-emballement activée, la réinjection est réduite automatiquement, et le retour est coupé si −24 dB ne suffisent pas.",
         // in.guard
-        "in.guard.label": "ANTI-EMBALLEMENT",
+        "in.guard.label": "Anti-emballement",
         "in.guard.tip":
             "Si le retour reste en surcharge, la réinjection est réduite automatiquement (6 dB par seconde) et remonte après 3 s de calme. Elle n’intervient pas à 90 % de réinjection ou moins sans gain dans la boucle.",
         // in.meter
-        "in.meter.eyebrow": "NIVEAUX",
-        "in.meter.in": "ENT.",
-        "in.meter.ret": "RET.",
-        "in.meter.out": "SORT.",
+        "in.meter.eyebrow": "Niveaux",
+        "in.meter.in": "Ent.",
+        "in.meter.ret": "Ret.",
+        "in.meter.out": "Sort.",
         "in.meter.retTip":
             "Niveau du retour avant gain : il bouge même à 0 % de réinjection, ce qui permet de vérifier que la boucle est fermée.",
-        "in.meter.muted": "MUET",
-        "in.meter.fadeIn": "FONDU ENTR.",
+        "in.meter.muted": "Muet",
+        "in.meter.fadeIn": "Fondu entr.",
         "in.meter.clearTip": "Cliquez pour effacer le maintien de crête",
         // in.num
         "in.num.range": "Hors plage : {min}–{max}",
@@ -687,10 +687,10 @@ export default {
         "band.in.limiterCap100": "Limiteur désactivé : réglage {s} %, effectif 100 %.",
         "band.in.takeover": "Groupe {g} : instance inactive. Reprendre ?",
         // in.preset
-        "in.preset.label": "PRÉRÉGLAGE",
+        "in.preset.label": "Préréglage",
         "in.preset.dirtyTip": "Modifications non enregistrées",
-        "in.preset.factory": "USINE",
-        "in.preset.user": "MES PRÉRÉGLAGES",
+        "in.preset.factory": "Usine",
+        "in.preset.user": "Mes préréglages",
         "in.preset.empty": "Aucun préréglage perso",
         "in.preset.saveAs": "Enregistrer comme nouveau préréglage…",
         "in.preset.overwrite": "Écraser « {name} »",

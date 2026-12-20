@@ -142,6 +142,9 @@ export const FIT_PROBE = `(() => {
     }
     const layerOf = (e) => (e.closest(".rn-toast") ? "toast" : e.closest(".rn-scrim") ? "modal" : "base");
     const items = [];
+    // 按可见文字节点的 DOM 顺序还原整句。句内的 .sc-val 与正文之间保留原空白，跨组件才补分隔。
+    let joined = "";
+    let lastLine = null;
     const walker = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
         const text = norm(n.nodeValue);
@@ -175,6 +178,10 @@ export const FIT_PROBE = `(() => {
             ? { left: r.left - scr.left + sc.scrollLeft, right: r.right - scr.left + sc.scrollLeft, top: r.top - scr.top + sc.scrollTop, bottom: r.bottom - scr.top + sc.scrollTop }
             : r;
         items.push({ p, r, box, sc, text });
+        const line = p.classList.contains("sc-val") ? p.parentElement : p;
+        if (line !== lastLine) joined += " ";
+        joined += n.nodeValue;
+        lastLine = line;
         // 所在件：最近的 data-gb；没有就取目录里的底板
         const root = p.closest("[data-gb]") || p.closest(".fx-plate") || stage;
         const rr = root.getBoundingClientRect();
@@ -219,7 +226,11 @@ export const FIT_PROBE = `(() => {
         if (ws !== "nowrap") problems.push({ kind: "wrapped", detail: "input.band 的文字允许折行（white-space:" + ws + "）" });
         const range = document.createRange();
         range.selectNodeContents(e);
-        const tops = new Set(Array.from(range.getClientRects()).map((r) => Math.round(r.top / 3)));
+        // 同行混排时各字体的顶边可能差一两个像素，按实际距离合并，避免在取整边界误判折行。
+        const tops = new Set();
+        for (const r of range.getClientRects()) {
+            if (![...tops].some((y) => Math.abs(y - r.top) < 3)) tops.add(r.top);
+        }
         if (tops.size > 1) problems.push({ kind: "wrapped", detail: "input.band 的文字折成了 " + tops.size + " 行" });
     }
     // data-gb 件不得越出外壳（遮罩与面板都在外壳里）
@@ -250,7 +261,7 @@ export const FIT_PROBE = `(() => {
         attrs,
         texts: items.length,
         gb,
-        joined: norm(items.map((x) => x.text).join(" ")),
+        joined: norm(joined),
         glued: norm(items.map((x) => x.text).join("")),
     };
 })()`;

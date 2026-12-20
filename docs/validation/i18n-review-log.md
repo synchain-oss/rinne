@@ -258,14 +258,6 @@
 | `about.adv.placeHint` | 「关于」高级设置里的开关（只有 Output），开 = 显示 | 显示位置提示 | Show placement hint | Afficher le rappel de placement | 一行内（预算 260 px） |
 | `about.adv.placeHintTip` | 上一行的悬停提示 | 在窗口顶部常驻显示这个插件该放在哪的提示；点提示上的「知道了」会把它关掉，这里可以再打开。这是本机设置，所有 Output 共用。 | Keeps the reminder about where this plug-in goes at the top of the window. “Got it” on the reminder hides it; turn it back on here. This is a setting for this computer, shared by every Output. | Garde en haut de la fenêtre le rappel de l’emplacement de ce plug-in. « Compris » sur le rappel le masque ; réactivez-le ici. Réglage propre à cet ordinateur, commun à tous les Output. | 与 `about.adv.noteOut` 里「réglage propre à cet ordinateur」同一个说法 |
 
-## 追加：关于页的字体来源句（改动的 fr，待抽检）
-
-界面拉丁字体从 IBM Plex 换成 Figtree / DM Mono 之后，「关于」里写字体来源的一句三语同改，去掉了「按 SIL OFL 1.1 改名」的说法（两款新字体都没有保留字体名，改名不是许可要求）。改动的 fr 登记在 `web/i18n/fr-review/common.json`，状态「待抽检」。
-
-| key | 位置 | 中文 | English | Français | 说明 |
-|---|---|---|---|---|---|
-| `about.fonts`（改） | 「关于」面板的字体说明 | 界面字体：Space Grotesk；Rinne Sans 与 Rinne Mono（由 Figtree / DM Mono 子集化并改名）；Noto Sans SC。均以 SIL Open Font License 1.1 授权。 | UI fonts: Space Grotesk; Rinne Sans and Rinne Mono (subset from Figtree / DM Mono and renamed); Noto Sans SC — all under the SIL Open Font License 1.1. | Polices de l’interface : Space Grotesk ; Rinne Sans et Rinne Mono (sous-ensembles de Figtree / DM Mono, renommés) ; Noto Sans SC — toutes sous licence SIL Open Font License 1.1. | 句式沿用原译，只换字体名并删去「selon la SIL OFL 1.1」；法语标点前仍是不换行空格 |
-
 ## 追加：Output 信号链路版式（新增的 fr，待抽检）
 
 配对卡改成「Input 节点 — 连线 — 本轨节点」之后，发送状态行在没有接入环路时不再只画一个破折号，而是写一句话。`out.send.none` 原来的三语值都是「—」，现在改成下表。新增的 fr 登记在 `web/i18n/fr-review/output.json`（状态「待抽检」），抽检通过后从那里删掉。
@@ -273,3 +265,78 @@
 | key | 位置 | 中文 | English | Français | 说明 |
 |---|---|---|---|---|---|
 | `out.send.none`（改） | 发送状态行，没有接入环路时（找不到 Input、冲突、未分组、IPC 不可用、ABI 不符、采样率不符、验证器宿主） | 未接入环路 | NOT IN THE LOOP | HORS BOUCLE | 与同一行的其他三条同为大写等宽小字（9 px）。「hors boucle」是「不在环路里」，不说「déconnecté」：这一行只讲本轨有没有进环路，不判断断没断 |
+
+## 追加：拉丁小标与字体来源（改动的 fr，待抽检）
+
+en / fr 的小标、标签和状态词改为句首大写，保留缩写、专名和紧急切断的大小写。「关于」更新字体来源。下表取代此前的字体来源句和上表的发送状态用语。各条均已登记在 `web/i18n/fr-review/` 对应页面的 JSON 中，抽检通过后从待检表删除。
+
+| key | 位置 | 中文 | English | Français | 说明 |
+|---|---|---|---|---|---|
+| `about.fonts`（改） | common · fonts | 界面字体：Space Grotesk；Rinne Sans 与 Rinne Mono（由 Source Sans 3 / DM Mono 子集化并改名）；Noto Sans SC。均以 SIL Open Font License 1.1 授权。 | UI fonts: Space Grotesk; Rinne Sans and Rinne Mono (subset from Source Sans 3 / DM Mono and renamed); Noto Sans SC — all under the SIL Open Font License 1.1. | Polices de l’interface : Space Grotesk ; Rinne Sans et Rinne Mono (sous-ensembles de Source Sans 3 / DM Mono, renommés) ; Noto Sans SC — toutes sous licence SIL Open Font License 1.1. | 标明 Source Sans 3 与 DM Mono 子集来源 |
+| `common.group.label`（改） | common · group | 组 | Group | Groupe | 句首大写，保留缩写 |
+| `common.group.auto`（改） | common · group | 自动 | Auto | Auto | 句首大写，保留缩写 |
+| `common.ch.mono`（改） | common · ch | MONO | Mono | Mono | 句首大写，保留缩写 |
+| `common.pair.validator`（改） | common · pair | 验证模式 | Validation mode | Mode validation | 句首大写，保留缩写 |
+| `common.pair.ipcUnavailable`（改） | common · pair | 无法连接 | Cannot connect | Connexion impossible | 句首大写，保留缩写 |
+| `common.pair.abiMismatch`（改） | common · pair | 版本不匹配 | Version mismatch | Version incompatible | 句首大写，保留缩写 |
+| `common.pair.srMismatch`（改） | common · pair | 采样率不一致 | Sample rate mismatch | Échantillonnage différent | 句首大写，保留缩写 |
+| `common.pair.conflict`（改） | common · pair | 冲突 | Conflict | Conflit | 句首大写，保留缩写 |
+| `common.pair.unassigned`（改） | common · pair | 未分组 | No group | Sans groupe | 句首大写，保留缩写 |
+| `common.pair.stale`（改） | common · pair | 失联 | Lost | Liaison perdue | 句首大写，保留缩写 |
+| `common.pair.crossProcess`（改） | common · pair | 跨进程 | Other process | Autre processus | 句首大写，保留缩写 |
+| `common.pair.crossTrack`（改） | common · pair | 不同轨道？ | Other track? | Autre piste ? | 句首大写，保留缩写 |
+| `common.pair.waitingAudio`（改） | common · pair | 等待音频 | Waiting for audio | En attente d’audio | 句首大写，保留缩写 |
+| `common.pair.connectedUnverified`（改） | common · pair | 已连接（未核验） | Connected (unverified) | Connecté (non vérifié) | 句首大写，保留缩写 |
+| `common.pair.connected`（改） | common · pair | 已连接 | Connected | Connecté | 句首大写，保留缩写 |
+| `common.chain.fader`（改） | common · chain | FADER | Fader | Fader | 句首大写，保留缩写 |
+| `about.diagPreview`（改） | common · diagPreview | 诊断预览 | Diagnostics preview | Aperçu des diagnostics | 句首大写，保留缩写 |
+| `about.adv.title`（改） | common · adv | 高级设置 | Advanced | Avancé | 句首大写，保留缩写 |
+| `in.pair.searching`（改） | input · pair | 未找到 Output | No Output | Aucun Output | 句首大写，保留缩写 |
+| `in.brand.eyebrow`（改） | input · brand | SYNCHAIN · 回环 · 链首 | Synchain · Rinne · Chain start | Synchain · Rinne · Début chaîne | 句首大写，保留缩写 |
+| `in.fb.eyebrow`（改） | input · fb | 反馈 | Feedback | Réinjection | 句首大写，保留缩写 |
+| `in.fb.chip.selfOsc`（改） | input · fb | 自激区 | Self-osc | Auto-osc. | 句首大写，保留缩写 |
+| `in.fb.chip.fadeIn`（改） | input · fb | 淡入中 | Fading in | Fondu entr. | 句首大写，保留缩写 |
+| `in.fb.chip.cut`（改） | input · fb | 已切断 | Cut | Coupé | 句首大写，保留缩写 |
+| `in.loop.label`（改） | input · loop | 环路 | Loop | Boucle | 句首大写，保留缩写 |
+| `in.mix.label`（改） | input · mix | 混合 | Mix | Mix | 句首大写，保留缩写 |
+| `in.mix.endDry`（改） | input · mix | 干 | Dry | Sec | 句首大写，保留缩写 |
+| `in.mix.endReturn`（改） | input · mix | 回送 | Return | Retour | 句首大写，保留缩写 |
+| `in.dly.eyebrow`（改） | input · dly | 环路延迟 D | Loop delay D | Délai de boucle D | 句首大写，保留缩写 |
+| `in.dly.unit.samples`（改） | input · dly | 采样 | Samples | Éch. | 句首大写，保留缩写 |
+| `in.dly.minMark`（改） | input · dly | 最小 | Min | Min | 句首大写，保留缩写 |
+| `in.tone.eyebrow`（改） | input · tone | 回送音色 | Return tone | Timbre du retour | 句首大写，保留缩写 |
+| `in.tone.lowcut`（改） | input · tone | 低切 | Low cut | Coupe-bas | 句首大写，保留缩写 |
+| `in.tone.highcut`（改） | input · tone | 高切 | High cut | Coupe-haut | 句首大写，保留缩写 |
+| `in.tone.off`（改） | input · tone | 关 | Off | Off | 句首大写，保留缩写 |
+| `in.tone.polarity`（改） | input · tone | Ø 极性反转 | Ø Invert polarity | Ø Inv. polarité | 句首大写，保留缩写 |
+| `in.safety.eyebrow`（改） | input · safety | 安全 | Safety | Sécurité | 句首大写，保留缩写 |
+| `in.lim.label`（改） | input · lim | 限制器 | Limiter | Limiteur | 句首大写，保留缩写 |
+| `in.gr.label`（改） | input · gr | 增益缩减 | Gain reduction | Réduction de gain | 句首大写，保留缩写 |
+| `in.lamp.run`（改） | input · lamp | 失控 | Runaway | Emball. | 句首大写，保留缩写 |
+| `in.lamp.dc.blocked`（改） | input · lamp | 已阻断 | Blocked | Bloqué | 句首大写，保留缩写 |
+| `in.lamp.nan.zeroed`（改） | input · lamp | 环内已置零 {n} 次 | Zeroed ×{n} | Mis à 0 ×{n} | 句首大写，保留缩写 |
+| `in.lamp.nan.latched`（改） | input · lamp | 已锁定 | Latched | Verrouillé | 句首大写，保留缩写 |
+| `in.lamp.run.limiting`（改） | input · lamp | 持续压限 | Limiting | Limitation | 句首大写，保留缩写 |
+| `in.lamp.run.reduced`（改） | input · lamp | 自动降低 {x} dB | Reduced {x} dB | Réduit de {x} dB | 句首大写，保留缩写 |
+| `in.lamp.run.cut`（改） | input · lamp | 已切断 | Cut | Coupé | 句首大写，保留缩写 |
+| `in.guard.label`（改） | input · guard | 失控保护 | Runaway protection | Anti-emballement | 句首大写，保留缩写 |
+| `in.meter.eyebrow`（改） | input · meter | 电平 | Levels | Niveaux | 句首大写，保留缩写 |
+| `in.meter.in`（改） | input · meter | 输入 | In | Ent. | 句首大写，保留缩写 |
+| `in.meter.ret`（改） | input · meter | 回送 | Return | Ret. | 句首大写，保留缩写 |
+| `in.meter.out`（改） | input · meter | 输出 | Out | Sort. | 句首大写，保留缩写 |
+| `in.meter.muted`（改） | input · meter | 已静音 | Muted | Muet | 句首大写，保留缩写 |
+| `in.meter.fadeIn`（改） | input · meter | 淡入中 | Fading in | Fondu entr. | 句首大写，保留缩写 |
+| `in.preset.label`（改） | input · preset | 预设 | Preset | Préréglage | 句首大写，保留缩写 |
+| `in.preset.factory`（改） | input · preset | 工厂预设 | Factory | Usine | 句首大写，保留缩写 |
+| `in.preset.user`（改） | input · preset | 我的预设 | My presets | Mes préréglages | 句首大写，保留缩写 |
+| `out.send.none`（改） | output · send | 未接入环路 | Not in the loop | Hors boucle | 句首大写，保留缩写 |
+| `out.brand.eyebrow`（改） | output · brand | SYNCHAIN · 回环 · 链尾 | Synchain · Rinne · Chain end | Synchain · Rinne · Fin chaîne | 句首大写，保留缩写 |
+| `out.pair.searching`（改） | output · pair | 未找到 Input | No Input | Aucun Input | 句首大写，保留缩写 |
+| `out.pair.bypassed`（改） | output · pair | 已旁路 | Bypassed | Contourné | 句首大写，保留缩写 |
+| `out.pair.eyebrow`（改） | output · pair | 配对 | Pairing | Appairage | 句首大写，保留缩写 |
+| `out.send.ok`（改） | output · send | 发送中 · {ch} · {sr} kHz | Sending · {ch} · {sr} kHz | Envoi · {ch} · {sr} kHz | 句首大写，保留缩写 |
+| `out.send.bypassed`（改） | output · send | 旁路：写入静音 | Bypassed: writing silence | Contourné : écrit du silence | 句首大写，保留缩写 |
+| `out.send.idle`（改） | output · send | 宿主未调用处理：暂停写入 | Host not processing: paused | Hôte inactif : en pause | 句首大写，保留缩写 |
+| `tour.out.step2.body`（改） | guide · tour | 中文不变 | …(marked Auto)… | …(marqué Auto)… | 括号里引用组旁边的徽标，跟着徽标的新写法改，其余文字不变 |
+
+`docs/hard-rules.i18n.json` 第 4 条规则（每组一对）引用了状态灯的「冲突」，en 与 fr 跟着界面改成 Conflict、Conflit，其余文字与中文都没动，`frReview` 的审校记录不变。

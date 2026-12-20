@@ -16,6 +16,7 @@
 import { el } from "./dom.js";
 import { icon } from "./icons.js";
 import { createScaleSelect } from "./scale-select.js";
+import { setValueText } from "./value-text.js";
 
 const HINT_MAX = Object.freeze({ input: 470, output: 240 });
 
@@ -100,7 +101,7 @@ export function createFooter(o) {
     function applyHint(p) {
         const pageHint = hintOverride ? hintOverride(p.hint || null, p.t) : p.hint;
         const h = p.locked === true ? { state: "locked", text: p.t("common.scale.lockedLegacy") } : pageHint;
-        hintText.textContent = h ? h.text : "";
+        setValueText(hintText, h ? h.text : "");
         hint.setAttribute("data-state", h ? h.state : "none");
         root.setAttribute("data-state", h ? h.state : "none");
         hintText.setAttribute("title", h ? h.text : "");

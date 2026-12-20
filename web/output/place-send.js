@@ -6,9 +6,10 @@
 //     右侧一颗「知道了」按钮（真 button，可聚焦、回车与空格可用）：用户确认读过之后关掉它，由页面经桥记成本机全局设置，
 //     以后新开的 Output 都不再显示；关掉后版式上移（output.css 里按外壳的 data-place 切换），
 //     「关于 → 高级设置」里的开关可以让它回来。真的放错了（错序、跨轨）的消息位提示与这个开关无关，照常显示。
-//   发送状态行（O-07）：一行 mono 小字，居中压在配对卡底部，写本实例此刻在往环路里写什么（发送中 · 声道 · 采样率 / 旁路 / 暂停 / 未接入环路）。
+//   发送状态行（O-07）：一行小字，居中压在配对卡底部，写本实例此刻在往环路里写什么（发送中 · 声道 · 采样率 / 旁路 / 暂停 / 未接入环路）。
 
 import { el } from "../shared/dom.js";
+import { setValueText } from "../shared/value-text.js";
 import { SEND_KEYS } from "./view-model.js";
 
 /**
@@ -41,7 +42,9 @@ export function createPlaceBlock(o = {}) {
 
 /** 发送状态行。 */
 export function createSendLine() {
-    const root = el("div", { class: "rn-send", data: { gb: "output.send", state: "none" } });
+    // flex 只定位整句，内联排版让正文和数值共用基线。
+    const text = el("span");
+    const root = el("div", { class: "rn-send", data: { gb: "output.send", state: "none" } }, text);
     return {
         el: root,
         /** @param {{send:{kind:string,ch:string,sr:string}, t:(k:string,v?:object)=>string}} p */
@@ -50,7 +53,8 @@ export function createSendLine() {
             if (send.kind === "bypassed" || send.kind === "idle") root.setAttribute("data-tone", "gray");
             else root.removeAttribute("data-tone");
             const chKey = send.ch === "MONO" ? "common.ch.mono" : "common.ch.st";
-            root.textContent = t(SEND_KEYS[send.kind], { ch: t(chKey), sr: send.sr });
+            // 采样率连同 kHz 走等宽；声道徽标（ST、Mono）是词语，留在 Rinne Sans
+            setValueText(text, t(SEND_KEYS[send.kind]), { ch: t(chKey), sr: send.sr }, ["sr"]);
         },
     };
 }

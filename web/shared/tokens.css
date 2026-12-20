@@ -18,9 +18,9 @@
 
 /* ---- 本地字体：子集 WOFF2，随插件离线打包（生成脚本见 scripts/fetch_fonts.py 与 web/fonts/README.md）。
        font-weight 的声明区间比实际内嵌的字重宽：Space Grotesk 只内嵌 600，Rinne Mono 只内嵌 500（DM Mono Medium），
-       Rinne Sans 内嵌两个字重（Figtree 500 与 600），Noto Sans SC 内嵌 300 到 700 的可变字重；声明区间是为了让
-       区间内的字重请求落到内嵌字形，而不是整族回退。Rinne Sans 两个文件的区间首尾相接：正文的 300 到 500 落到 500，
-       强调的 600 到 700 落到 600。配合 body 上的 font-synthesis:none，缺字重时宁可走字体栈，也不合成伪粗体。 ---- */
+       Rinne Sans 是可变字体（Source Sans 3，字重轴 400 到 600），Noto Sans SC 内嵌 300 到 700 的可变字重；声明区间是为了让
+       区间内的字重请求落到内嵌字形，而不是整族回退。Rinne Sans 声明 300 到 700：请求的字重直接落到字重轴上，
+       300 渲染成轴下端的 400，700 渲染成轴上端的 600。配合 body 上的 font-synthesis:none，缺字重时宁可走字体栈，也不合成伪粗体。 ---- */
 @font-face {
     font-family: "Space Grotesk";
     src: url("../fonts/SpaceGrotesk.woff2") format("woff2");
@@ -30,13 +30,7 @@
 @font-face {
     font-family: "Rinne Sans";
     src: url("../fonts/RinneSans.woff2") format("woff2");
-    font-weight: 300 500;
-    font-display: swap;
-}
-@font-face {
-    font-family: "Rinne Sans";
-    src: url("../fonts/RinneSansSemiBold.woff2") format("woff2");
-    font-weight: 600 700;
+    font-weight: 300 700;
     font-display: swap;
 }
 @font-face {
@@ -54,19 +48,19 @@
 
 :root {
     /* =========================================================================
-     1. 字体栈与字距（三分工：Space Grotesk 标题与大数字，Rinne Sans 正文，Rinne Mono 标签与读数；
-        数字一律等宽，禁止合成粗体）
+     1. 字体栈与字距（三分工：Space Grotesk 只给品牌名与大读数；Rinne Sans 给全部词语与句子，含标题、小标、标签、胶囊、
+        徽标与横幅；Rinne Mono 只给数值与紧跟的单位、刻度、版本号。禁止合成粗体）
      拉丁字体没有 CJK 字形，浏览器会逐字回退，所以 'Noto Sans SC' 必须排在拉丁字体之后、系统字体之前，
      保证离线时渲染结果确定。macOS 的回退栈在 system-ui 前补上 -apple-system 与 PingFang SC。
      ========================================================================= */
     --ff-grotesk:
         "Space Grotesk", "Noto Sans SC", -apple-system, "PingFang SC", system-ui, "Segoe UI", "Microsoft YaHei",
-        sans-serif; /* 标题/大数字,600 */
+        sans-serif; /* 品牌名/大读数,600 */
     --ff-sans:
-        "Rinne Sans", "Noto Sans SC", -apple-system, "PingFang SC", system-ui, "Segoe UI", "Microsoft YaHei", sans-serif; /* 正文 */
+        "Rinne Sans", "Noto Sans SC", -apple-system, "PingFang SC", system-ui, "Segoe UI", "Microsoft YaHei", sans-serif; /* 词语与句子 */
     --ff-mono:
-        "Rinne Mono", "Noto Sans SC", ui-monospace, "Cascadia Code", "Consolas", monospace; /* 标签/读数/eyebrow */
-    --mono-ls: 0.14em; /* mono 标签的常规字距，用于大写 eyebrow 与大写读数 */
+        "Rinne Mono", "Noto Sans SC", ui-monospace, "Cascadia Code", "Consolas", monospace; /* 数值/单位/刻度/版本号 */
+    --mono-ls: 0.14em; /* 中文界面的标签字距与等宽读数字距 */
     --eyebrow-ls: 0.22em; /* eyebrow 小标 */
     --eyebrow-ls-wide: 0.28em; /* 页眉级 eyebrow */
     /* 以下三档低于大写 eyebrow 的 .14em 到 .32em 字距带：那个字距带针对大写 eyebrow 和大写读数
@@ -75,6 +69,10 @@
     --mono-ls-pill: 0.1em; /* 状态胶囊 */
     --mono-ls-ui: 0.04em; /* 下拉/紧排 mono 控件 */
     --mono-ls-tag: 0.06em; /* 7.5px 只读角标 */
+    /* 上面几档是中文界面的字距（大写 eyebrow 与标签的字距带沿用至今，中文界面的版式不变）。en / fr 界面的小标与标签
+     词条本身写成句首大写、不做 text-transform：小标用 Rinne Sans 600 加 --label-ls，其余标签与状态词字距归零。 */
+    --label-ls: 0.025em; /* en / fr 小标 */
+    --mono-unit-ws: -0.3em; /* 等宽读数里数值与单位之间的空格:0.6em 收到 0.3em,单位紧跟数值 */
 
     /* =========================================================================
      2. 页面渐变与外壳

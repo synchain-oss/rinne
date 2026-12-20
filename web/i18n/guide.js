@@ -46,7 +46,7 @@ const RULE_TEXT = {
         },
         {
             lead: "One pair per group",
-            body: "A group (A–H) holds one Rinne Input and one Rinne Output, and they connect only when their groups match. Duplicating a track copies its group too: the copy shows CONFLICT — click Move to free group on the copy’s Rinne Input, then Re-pair on the copy’s Rinne Output.",
+            body: "A group (A–H) holds one Rinne Input and one Rinne Output, and they connect only when their groups match. Duplicating a track copies its group too: the copy shows Conflict — click Move to free group on the copy’s Rinne Input, then Re-pair on the copy’s Rinne Output.",
         },
     ],
     fr: [
@@ -64,7 +64,7 @@ const RULE_TEXT = {
         },
         {
             lead: "Une paire par groupe",
-            body: "Un groupe (A–H) contient un Rinne Input et un Rinne Output, et ils ne se connectent que si leurs groupes correspondent. Dupliquer une piste copie aussi son groupe : la copie affiche CONFLIT — cliquez sur « Vers un groupe libre » dans le Rinne Input de la copie, puis sur « Réappairer » dans son Rinne Output.",
+            body: "Un groupe (A–H) contient un Rinne Input et un Rinne Output, et ils ne se connectent que si leurs groupes correspondent. Dupliquer une piste copie aussi son groupe : la copie affiche Conflit — cliquez sur « Vers un groupe libre » dans le Rinne Input de la copie, puis sur « Réappairer » dans son Rinne Output.",
         },
     ],
 };
@@ -176,7 +176,7 @@ export default {
             "The send end of the loop. It sits after the last plug-in you want in the loop (simplest: the last pre-fader slot) and sends the end of the loop back to Rinne Input. It has no knobs — every control is in Rinne Input.",
         "tour.out.step2.title": "Group A–H",
         "tour.out.step2.body":
-            "A new Rinne Output joins the group of the most recent unpaired Rinne Input (marked AUTO), preferring one on a track with the same name. If that’s wrong, click any group to set it by hand.",
+            "A new Rinne Output joins the group of the most recent unpaired Rinne Input (marked Auto), preferring one on a track with the same name. If that’s wrong, click any group to set it by hand.",
         "tour.out.step3.title": "Pairing",
         "tour.out.step3.body":
             "A green lamp means connected. Matching track names mean both ends are most likely on one track; if the host gives no names you’ll see “Can’t verify”, which is fine.",
@@ -228,7 +228,7 @@ export default {
             "L’extrémité envoi de la boucle. Placée après le dernier plug-in voulu dans la boucle (le plus simple : dernier slot pré-fader), elle renvoie la fin de la boucle vers Rinne Input. Elle n’a aucun bouton — tous les réglages sont dans Rinne Input.",
         "tour.out.step2.title": "Groupe A–H",
         "tour.out.step2.body":
-            "Un nouveau Rinne Output rejoint le groupe du dernier Rinne Input non appairé (marqué AUTO), de préférence sur une piste de même nom. Si ce n’est pas le bon, cliquez sur un groupe pour le choisir à la main.",
+            "Un nouveau Rinne Output rejoint le groupe du dernier Rinne Input non appairé (marqué Auto), de préférence sur une piste de même nom. Si ce n’est pas le bon, cliquez sur un groupe pour le choisir à la main.",
         "tour.out.step3.title": "Appairage",
         "tour.out.step3.body":
             "Voyant vert = connecté. Mêmes noms de piste : très probablement la même piste ; si l’hôte n’en donne pas, « Non vérifiable » s’affiche, sans gravité.",

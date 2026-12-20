@@ -12,7 +12,7 @@
 
 ## KI-2: the two ends on different tracks or in different processes
 
-**EN** Rinne can pair two ends that sit on different tracks, or that a host loads into different processes. The loop delay may then vary, and the interface says so (OTHER TRACK?, OTHER PROCESS). Keep both ends on one track, and check the plugin hosting mode of hosts that can isolate plugins.
+**EN** Rinne can pair two ends that sit on different tracks, or that a host loads into different processes. The loop delay may then vary, and the interface says so ("Other track?", "Other process"). Keep both ends on one track, and check the plugin hosting mode of hosts that can isolate plugins.
 
 **中文** Rinne 能把放在不同轨道、或被宿主加载进不同进程的两端配成一对，但环路延迟可能因此变化，界面会提示（「不同轨道？」「跨进程」）。尽量把两端放在同一条轨上，对能隔离插件的宿主，检查它的插件托管模式。
 
@@ -24,7 +24,7 @@
 
 ## KI-4: two projects, or two instances, on the same group
 
-**EN** Groups A–H are shared by everything running in your login session. If a second project, or a second instance in the same project, uses a group that is taken, its Rinne Input shows CONFLICT and has no return. Use Move to free group, or pick another letter.
+**EN** Groups A–H are shared by everything running in your login session. If a second project, or a second instance in the same project, uses a group that is taken, its Rinne Input shows Conflict and has no return. Use Move to free group, or pick another letter.
 
 **中文** A–H 这几个组由你当前登录会话里运行的所有东西共用。第二个工程、或同一工程里的第二个实例用了已被占用的组，它的 Rinne Input 会显示「冲突」，没有回送。用「移到空闲组」，或者换一个字母。
 
@@ -54,7 +54,7 @@
 
 ## KI-9: a sample-rate mismatch silences the return
 
-**EN** If the two ends run at different sample rates, the return stops and the lamp reads SAMPLE RATE MISMATCH. Make both ends run at the same rate (one project, one sample rate).
+**EN** If the two ends run at different sample rates, the return stops and the lamp reads "Sample rate mismatch". Make both ends run at the same rate (one project, one sample rate).
 
 **中文** 两端的采样率不同时，回送会停止，指示灯显示「采样率不一致」。让两端用同一个采样率（一个工程用一个采样率）。
 

@@ -23,6 +23,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createRun, repoRoot } from "./lib/harness.mjs";
 import { findBrowser, launchBrowser } from "./lib/browser.mjs";
+import { MONO_KINDS, collectMonoTexts, checkMono, countdownSpan, valueSpans } from "./lib/mono-words.mjs";
 import { startStaticServer } from "./lib/static-server.mjs";
 import { EXPECTED_PROBE, missingExpected } from "./shared-measure.mjs";
 import {
@@ -56,7 +57,9 @@ const server = await startStaticServer(ROOT);
 const browser = await launchBrowser();
 
 /** 量一遍当前页：带标签地登记失败。返回探针结果。 */
-async function measure(page, tag, allow = null) {
+async function measure(page, lang, tag, allow = null) {
+    if (lang !== "zh")
+        checkMono(run, tag, await page.eval(`(${collectMonoTexts})(document, window, ${JSON.stringify(MONO_KINDS)})`));
     const probe = await page.eval(OUT_FIT_PROBE);
     // allow：设计上就该被省略号截断的那几处（超长轨道名），量尺会把它们报成 clipped / outside，这里按名字放行，其余照报
     if (allow) probe.problems = probe.problems.filter((p) => !allow.test(p.detail));
@@ -110,7 +113,16 @@ try {
             await openOutputFrame(page, server, box, lang, frame);
             run.eq(await overlayFailures(page, frame), [], `${tag}：首启叠层应摆出来`);
             if (isFirstRunScene(frame.scene)) firstRunPages++;
-            const probe = await measure(page, tag);
+            // 缩放确认框：倒数的秒数连同单位包在一个数值 span 里，字体是 Rinne Mono
+            if (frame.scene.id === "out-scale-confirm")
+                run.eq(
+                    await page.eval(
+                        `(${valueSpans})(document, window, ${JSON.stringify('[data-gb="output.scale.confirm"]')})`,
+                    ),
+                    countdownSpan(lang, 10),
+                    `${tag}：缩放确认框里倒数的数值 span`,
+                );
+            const probe = await measure(page, lang, tag);
             pages++;
             texts += probe.texts;
             await checkLines(page, tag);
@@ -124,7 +136,7 @@ try {
             const tag = `${frameTag(lang, frame)}/红字关着`;
             await openOutputFrame(page, server, box, lang, frame, "&placeHidden=1");
             run.eq(await overlayFailures(page, frame), [], `${tag}：首启叠层应摆出来`);
-            await measure(page, tag);
+            await measure(page, lang, tag);
             await checkLines(page, tag, true);
             hiddenPages++;
         }
@@ -158,7 +170,7 @@ try {
                     `band.out.${id}`,
                 `${tag}：消息位应显示这一条`,
             );
-            const probe = await measure(page, tag);
+            const probe = await measure(page, lang, tag);
             pages++;
             texts += probe.texts;
             await checkLines(page, tag);
@@ -175,7 +187,7 @@ try {
         });
         {
             const tag = `${lang}/超长轨道名`;
-            const probe = await measure(page, tag, /track.(this|input).name|Chœurs doublés/);
+            const probe = await measure(page, lang, tag, /track.(this|input).name|Chœurs doublés/);
             pages++;
             texts += probe.texts;
             await checkLines(page, tag);
@@ -222,7 +234,7 @@ try {
         });
         {
             const tag = `${lang}/多条同时在场`;
-            const probe = await measure(page, tag);
+            const probe = await measure(page, lang, tag);
             pages++;
             texts += probe.texts;
             await checkLines(page, tag);
@@ -240,7 +252,7 @@ try {
         });
         {
             const tag = `${lang}/声道不同`;
-            const probe = await measure(page, tag);
+            const probe = await measure(page, lang, tag);
             pages++;
             texts += probe.texts;
             await checkLines(page, tag);

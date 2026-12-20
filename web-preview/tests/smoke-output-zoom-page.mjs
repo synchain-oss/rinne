@@ -17,7 +17,15 @@ import { pathToFileURL } from "node:url";
 import { createRun, repoRoot } from "./lib/harness.mjs";
 import { findBrowser, launchBrowser } from "./lib/browser.mjs";
 import { startStaticServer } from "./lib/static-server.mjs";
-import { LANGS, MESSAGE_CASES, OUT_FIT_PROBE, loadDesign, openOutput, setModel } from "../fixtures/output/lib.mjs";
+import {
+    LANGS,
+    MESSAGE_CASES,
+    OUT_FIT_PROBE,
+    loadDesign,
+    openOutput,
+    setModel,
+    textLines,
+} from "../fixtures/output/lib.mjs";
 
 const ROOT = repoRoot();
 const run = createRun("Output 缩放档位");
@@ -68,18 +76,7 @@ const CASES = GROUPS.reduce((n, g) => n + g[2].length, 0);
 
 /** 各关键文字的行数（只数框内露出的行，被 line-clamp 截掉的不算；顶边按当前档位归一）。 */
 const SIG = `(() => {
-    const lines = (sel) => [...document.querySelectorAll(sel)].filter((e) => !e.hidden && e.getBoundingClientRect().width > 0).map((e) => {
-        const tops = new Set();
-        const bottom = e.getBoundingClientRect().bottom;
-        const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
-        for (let n = w.nextNode(); n; n = w.nextNode()) {
-            if (!n.nodeValue.trim()) continue;
-            const r = document.createRange();
-            r.selectNodeContents(n);
-            for (const x of r.getClientRects()) if (x.width > 0 && x.top < bottom - 1) tops.add(Math.round(x.top / (3 * window.__z)));
-        }
-        return tops.size;
-    });
+    const lines = (sel) => [...document.querySelectorAll(sel)].filter((e) => !e.hidden && e.getBoundingClientRect().width > 0).map((e) => (${textLines})(e, window.__z, true));
     return JSON.stringify({
         place: lines(".rn-place__text"),
         band: lines('[data-gb="output.band"] .rn-banner__text'),
