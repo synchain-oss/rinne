@@ -18,6 +18,7 @@ Rinne Sans 由 Source Sans 3 子集化后改名，Rinne Mono 由 DM Mono 子集�
   5. check-text-fit.py 里手抄的 U+202F 前进宽度与字体里的真实值一致（容差 0.005 em；Rinne Sans 是可变字体，
      界面用到的 400、500、600 三档都核）。
   6. Rinne Sans 是可变字体，只有 wght 一条轴，范围为 400 到 600。
+  7. 字体里其他表按编号引用的 name 记录（命名实例、STAT、特性名）都在 name 表里。
 用法：python scripts/check-font-names.py [--self-test]
 """
 
@@ -171,6 +172,9 @@ def find_problems(fonts_dir, reuse, nnbsp_expected=None, reserved=None):
             continue
         with TTFont(path) as font:
             recs = records(font)
+            dangling = ff.missing_name_refs(font)
+            if dangling:
+                problems.append("%s：name 表缺仍被引用的记录：nameID %s" % (fname, dangling))
             if fname == "RinneSans.woff2":
                 problem = sans_axis_problem(font)
                 if problem:
@@ -280,6 +284,21 @@ def self_test():
         if expected not in mutated("RinneSans.woff2", edit):
             fails.append("应报出字重轴契约错误：" + expected)
 
+    def drop_ref(table, pick):
+        """删掉某个表引用的那条 name 记录；返回 (改法, 期望的报错)。编号从字体里取，上游换版本改了编号也照样测得到。"""
+        with TTFont(os.path.join(fonts_dir, "RinneSans.woff2")) as font:
+            nid = pick(font[table])
+        return drop_name(nid), "RinneSans.woff2：name 表缺仍被引用的记录：nameID %s" % [nid]
+
+    ref_cases = [
+        drop_ref("fvar", lambda t: t.axes[0].axisNameID),
+        drop_ref("fvar", lambda t: t.instances[0].subfamilyNameID),
+        drop_ref("STAT", lambda t: t.table.DesignAxisRecord.Axis[0].AxisNameID),
+    ]
+    for edit, expected in ref_cases:
+        if expected not in mutated("RinneSans.woff2", edit):
+            fails.append("应报出悬空的 name 引用：" + expected)
+
     cases = [
         ("族名被改回上游名", "RinneSans.woff2", set_name(1, "Source Sans 3")),
         ("PostScript 名漂回上游名", "RinneMono.woff2", set_name(6, "DMMono-Medium")),
@@ -323,6 +342,19 @@ def self_test():
                         generator_bad += 1
                         continue
                 fails.append("%s：生成器应拒绝 nameID %d 含保留字体名" % (fname, nid))
+    # 命名实例的名字带着上游名时，清理会删掉它；生成器要拒绝产出，不能留下悬空引用
+    with TTFont(os.path.join(fonts_dir, "RinneSans.woff2")) as font:
+        set_name(font["fvar"].instances[0].subfamilyNameID, "SourceSans3-Regular")(font)
+        naming = next(o[3] for o in ff.OUTPUTS if o[0] == "RinneSans.woff2")
+        try:
+            ff.rename_font(font, *naming)
+        except SystemExit as err:
+            if "仍被引用" in str(err):
+                generator_bad += 1
+            else:
+                fails.append("生成器拒绝悬空 name 引用的原因不对：%s" % err)
+        else:
+            fails.append("生成器应拒绝删掉仍被命名实例引用的 name 记录")
     partial = {k: v for k, v in reuse.items() if k != "web/fonts/RinneSans.woff2"}
     if not find_problems(fonts_dir, partial):
         fails.append("REUSE.toml 少登记一个字体文件：应当变红却没有")
@@ -343,7 +375,7 @@ def self_test():
         for f in fails:
             print("[FAIL] 自测：" + f)
         return 1
-    print("[PASS] check-font-names 自测通过（坏样例 %d、正例 2）" % (len(cases) + len(axis_cases) + 4 + generator_bad))
+    print("[PASS] check-font-names 自测通过（坏样例 %d、正例 2）" % (len(cases) + len(axis_cases) + len(ref_cases) + 4 + generator_bad))
     return 0
 
 

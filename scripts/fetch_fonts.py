@@ -325,6 +325,16 @@ def mentions(value, upstream):
     return re.sub(r"\s+", "", upstream).casefold() in re.sub(r"\s+", "", value).casefold()
 
 
+def missing_name_refs(font):
+    """字体的其他表（fvar 的轴与命名实例、STAT、GSUB / GPOS 的特性名）按编号引用 name 表；返回引用了却没有记录的编号。
+    清掉残留名字时若连着删掉了被引用的记录，读命名实例或特性名的程序就拿不到名字。"""
+    from fontTools.ttLib.tables._n_a_m_e import NameRecordVisitor
+
+    visitor = NameRecordVisitor()
+    visitor.visit(font)
+    return sorted(visitor.seen - {r.nameID for r in font["name"].names} - {0, 0xFFFF})
+
+
 def rename_font(font, family, style, ps_name, upstream, weight):
     """按输出表重写 name 表与字重。upstream 不为 None 表示改了名：去掉别的 name 记录里残留的上游族名与它的保留字体名
     并复核，让装进系统或被开发者工具读出来的名字也是登记的族名。署名记录（NAME_IDS_ATTRIBUTION）原样保留，并补齐缺失的 13。
@@ -356,7 +366,7 @@ def rename_font(font, family, style, ps_name, upstream, weight):
             name.setName(OFL_LICENSE_DESC, 13, *slot)
     font["OS/2"].usWeightClass = weight
     scrub = [n for n in (upstream, RESERVED_FONT_NAMES.get(upstream or family)) if n]
-    # 可变字体遗留的命名实例名、特性名等记录会带着上游名字，固定或收窄轴后它们没有用处，直接删除
+    # 其余记录（命名实例名、特性名等）带着上游名字的直接删除；删到仍被引用的编号时，下面的复核会拒绝产出
     name.names = [
         r
         for r in name.names
@@ -374,6 +384,9 @@ def rename_font(font, family, style, ps_name, upstream, weight):
     )
     if stray:
         raise SystemExit("!! name 表仍含上游族名或保留字体名 %r：%s" % (scrub, stray))
+    dangling = missing_name_refs(font)
+    if dangling:
+        raise SystemExit("!! name 表缺仍被引用的记录：nameID %s" % dangling)
     keep_after = {
         (r.nameID, r.platformID, r.platEncID, r.langID): r.toUnicode() for r in name.names if r.nameID in NAME_IDS_ATTRIBUTION
     }
