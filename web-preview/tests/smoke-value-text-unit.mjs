@@ -4,7 +4,7 @@
 //   ① web/shared/value-text.js：valueSegments 把词条切成文字段与数值段（数值连同紧跟的单位一段）；
 //      setValueText 写进节点时只用文字节点与 span、不写 HTML，句式不变时只改数值 span 的文字、不重建子节点；
 //   ② 经 setValueText 上屏的每一条词条（三语、带样例值）：数值段在等宽量尺看来只有数值（见 ③），
-//      文字段里不剩独立的数字（数字都进了等宽）；
+//      文字段里不剩独立的数字（数字都进了等宽），各段拼起来与填值词条逐字相同；
 //   ③ web-preview/tests/lib/mono-words.mjs 的 wordsLeft：两个适配冒烟用它判「等宽里不得有词」，这里逐条跑它的正例与坏样例；
 //   ④ 坏样例：单位被拆出数值段、数字没包进数值段、词语包进了数值段、句式不变却重建子节点，都要被上面的断言抓出来。
 //
@@ -194,6 +194,7 @@ const SAMPLE = {
 };
 const VALUE_KEYS = {
     "common.scale.confirmBody": null,
+    "common.scale.lockedLegacy": null,
     "in.lim.ceiling": null,
     "in.gr.readout": null,
     "in.lamp.nan.zeroed": null,
@@ -224,7 +225,11 @@ const LONE_DIGIT = /(^|[^\p{L}\p{N}])\d/u;
 function keyProblems(template, keys, seg = valueSegments, kind = "") {
     const vals = { ...SAMPLE, v: keys && keys.includes("v") ? SAMPLE.ver : SAMPLE.v, ch: "Mono" };
     const out = [];
-    for (const s of seg(template, vals, keys || undefined)) {
+    const segments = seg(template, vals, keys || undefined);
+    if (segments.map((s) => s.text).join("") !== i18n.format(template, vals)) {
+        out.push("各段拼接后与填值词条不一致");
+    }
+    for (const s of segments) {
         if (s.value && wordsLeft(s.text, kind).length) out.push(`数值段里有词：${s.text}`);
         if (!s.value && LONE_DIGIT.test(s.text)) out.push(`文字段里有独立的数字：${s.text}`);
     }
@@ -240,7 +245,7 @@ for (const lang of i18n.LANGS) {
         run.eq(
             keyProblems(template, keys, valueSegments, KEY_KIND[key] || ""),
             [],
-            `${key}/${lang}：数值都进了等宽、等宽里没有词（${template}）`,
+            `${key}/${lang}：数值进等宽、等宽里没有词，且拼接后与词条逐字相同（${template}）`,
         );
         checked++;
     }
@@ -415,6 +420,13 @@ run.check(
             : [x],
     );
     run.check(show(unitOut) !== "Plafond [−6.0 dBFS]", "坏样例：单位被拆出数值段时，① 的逐字比对抓得出");
+    const dropUnitSpace = (tpl, vals, keys) =>
+        valueSegments(tpl, vals, keys).map((s) => ({ ...s, text: s.text.replace(" dBFS", "dBFS") }));
+    run.eq(
+        keyProblems("Plafond {c} dBFS", null, dropUnitSpace),
+        ["各段拼接后与填值词条不一致"],
+        "坏样例：数值与单位之间少一个空格，拼接断言要报",
+    );
     // 数字没包进数值段（把所有段都当文字）：② 的断言要报
     const allText = (tpl, vals, keys) => valueSegments(tpl, vals, keys).map((s) => ({ value: false, text: s.text }));
     run.check(

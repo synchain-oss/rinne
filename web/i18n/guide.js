@@ -176,7 +176,7 @@ export default {
             "The send end of the loop. It sits after the last plug-in you want in the loop (simplest: the last pre-fader slot) and sends the end of the loop back to Rinne Input. It has no knobs — every control is in Rinne Input.",
         "tour.out.step2.title": "Group A–H",
         "tour.out.step2.body":
-            "A new Rinne Output joins the group of the most recent unpaired Rinne Input (marked AUTO), preferring one on a track with the same name. If that’s wrong, click any group to set it by hand.",
+            "A new Rinne Output joins the group of the most recent unpaired Rinne Input (marked Auto), preferring one on a track with the same name. If that’s wrong, click any group to set it by hand.",
         "tour.out.step3.title": "Pairing",
         "tour.out.step3.body":
             "A green lamp means connected. Matching track names mean both ends are most likely on one track; if the host gives no names you’ll see “Can’t verify”, which is fine.",
@@ -228,7 +228,7 @@ export default {
             "L’extrémité envoi de la boucle. Placée après le dernier plug-in voulu dans la boucle (le plus simple : dernier slot pré-fader), elle renvoie la fin de la boucle vers Rinne Input. Elle n’a aucun bouton — tous les réglages sont dans Rinne Input.",
         "tour.out.step2.title": "Groupe A–H",
         "tour.out.step2.body":
-            "Un nouveau Rinne Output rejoint le groupe du dernier Rinne Input non appairé (marqué AUTO), de préférence sur une piste de même nom. Si ce n’est pas le bon, cliquez sur un groupe pour le choisir à la main.",
+            "Un nouveau Rinne Output rejoint le groupe du dernier Rinne Input non appairé (marqué Auto), de préférence sur une piste de même nom. Si ce n’est pas le bon, cliquez sur un groupe pour le choisir à la main.",
         "tour.out.step3.title": "Appairage",
         "tour.out.step3.body":
             "Voyant vert = connecté. Mêmes noms de piste : très probablement la même piste ; si l’hôte n’en donne pas, « Non vérifiable » s’affiche, sans gravité.",

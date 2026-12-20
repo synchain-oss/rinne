@@ -337,5 +337,6 @@ en / fr 的小标、标签和状态词改为句首大写，保留缩写、专名
 | `out.send.ok`（改） | output · send | 发送中 · {ch} · {sr} kHz | Sending · {ch} · {sr} kHz | Envoi · {ch} · {sr} kHz | 句首大写，保留缩写 |
 | `out.send.bypassed`（改） | output · send | 旁路：写入静音 | Bypassed: writing silence | Contourné : écrit du silence | 句首大写，保留缩写 |
 | `out.send.idle`（改） | output · send | 宿主未调用处理：暂停写入 | Host not processing: paused | Hôte inactif : en pause | 句首大写，保留缩写 |
+| `tour.out.step2.body`（改） | guide · tour | 中文不变 | …(marked Auto)… | …(marqué Auto)… | 括号里引用组旁边的徽标，跟着徽标的新写法改，其余文字不变 |
 
 `docs/hard-rules.i18n.json` 第 4 条规则（每组一对）引用了状态灯的「冲突」，en 与 fr 跟着界面改成 Conflict、Conflit，其余文字与中文都没动，`frReview` 的审校记录不变。

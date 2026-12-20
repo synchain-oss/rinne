@@ -12,7 +12,7 @@
 //   切断类五条         深底危险条，「恢复回送」按钮在最右；冷却期内按钮带细进度弧；
 //   其余红             --light-solid 叠红染 .12，字 --sem-red-ink；
 //   琥珀 / 灰 / 紫      各自的浅色条；
-//   中性               玻璃数据卡里的 mono 小字，Output 空闲时放 out.hint.idle；
+//   中性               Rinne Sans 小字，Output 空闲时放 out.hint.idle；
 //   可选 dismiss ✕     只给「建议类」消息（可以关掉的），红色且条件仍在的消息不带。
 //
 // 无障碍：槽是 role=status，当前显示红色时改为 role=alert。只有显示的条目或其文字变了才改写 DOM

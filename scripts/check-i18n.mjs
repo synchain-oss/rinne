@@ -260,6 +260,16 @@ export async function selfTest() {
     {
         // 真实仓：删掉白名单里的 common.langStart.zh 后，现有词条必须变红
         const { T } = await loadDict(ROOT);
+        // 导览第 2 步引用了组旁边那个徽标的字样：徽标改写法时，这句要跟着改
+        const badgeQuote = /\((?:marked|marqué) ([^)]+)\)|（标「([^」]+)」）/u;
+        for (const lang of LANGS) {
+            const quote = badgeQuote.exec(T[lang]["tour.out.step2.body"]);
+            cases.push({
+                label: `导览里的自动徽标与词条一致（${lang}）`,
+                bad: false,
+                passed: Boolean(quote && (quote[1] ?? quote[2]) === T[lang]["common.group.auto"]),
+            });
+        }
         const live = lintDict(T);
         cases.push({ label: "仓内词条表干净", bad: false, passed: live.length === 0 });
         const cut = new Set(CJK_ALLOWED);

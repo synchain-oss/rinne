@@ -17,6 +17,7 @@ Rinne Sans 由 Source Sans 3 子集化后改名，Rinne Mono 由 DM Mono 子集�
   4. REUSE.toml 里每个字体文件都有一个块，版权行与 nameID 0 去掉 "Copyright"、"(c)"、"©" 前缀后逐字相同。
   5. check-text-fit.py 里手抄的 U+202F 前进宽度与字体里的真实值一致（容差 0.005 em；Rinne Sans 是可变字体，
      界面用到的 400、500、600 三档都核）。
+  6. Rinne Sans 是可变字体，只有 wght 一条轴，范围为 400 到 600。
 用法：python scripts/check-font-names.py [--self-test]
 """
 
@@ -95,6 +96,20 @@ def load_text_fit():
 
 # 可变字体要核的字重：界面的 CSS 只请求 400、500、600（300 与 700 落到轴的两端，也是 400 与 600）
 SANS_WEIGHTS = (400, 500, 600)
+# 字重轴的两端就是界面用到的最细与最粗；换成静态字体或轴变窄，界面上的粗细层次会悄悄消失
+SANS_WEIGHT_MIN, SANS_WEIGHT_MAX = SANS_WEIGHTS[0], SANS_WEIGHTS[-1]
+
+
+def sans_axis_problem(font):
+    if "fvar" not in font:
+        return "RinneSans.woff2：必须是可变字体"
+    axes = font["fvar"].axes
+    if [axis.axisTag for axis in axes] != ["wght"]:
+        return "RinneSans.woff2：必须只有 wght 一条轴"
+    axis = axes[0]
+    if (axis.minValue, axis.maxValue) != (SANS_WEIGHT_MIN, SANS_WEIGHT_MAX):
+        return "RinneSans.woff2：wght 范围必须是 %d 到 %d" % (SANS_WEIGHT_MIN, SANS_WEIGHT_MAX)
+    return None
 
 
 def nnbsp_advances(font):
@@ -130,6 +145,9 @@ def nnbsp_problems(fonts_dir, expected, tolerance=0.005):
         if not os.path.isfile(path):
             continue
         with TTFont(path) as font:  # 用完就关：Windows 上还开着的字体文件会让临时目录删不掉
+            # 轴契约不满足时已由主门禁报错，无法按界面字重逐档量宽度。
+            if kind == "sans" and sans_axis_problem(font):
+                continue
             got = nnbsp_advances(font)
         if got is None:
             out.append("%s：没有 U+202F 的字形" % fname)
@@ -153,6 +171,10 @@ def find_problems(fonts_dir, reuse, nnbsp_expected=None, reserved=None):
             continue
         with TTFont(path) as font:
             recs = records(font)
+            if fname == "RinneSans.woff2":
+                problem = sans_axis_problem(font)
+                if problem:
+                    problems.append(problem)
         by_id = {}
         for nid, val in recs:
             by_id.setdefault(nid, set()).add(val)
@@ -198,6 +220,8 @@ def self_test():
     import shutil
     import tempfile
 
+    from fontTools.varLib import instancer
+
     fonts_dir = os.path.join(ROOT, "web", "fonts")
     reuse = reuse_copyrights()
     fails = []
@@ -241,6 +265,20 @@ def self_test():
     def widen_nnbsp(font):
         glyph = font.getBestCmap()[0x202F]
         font["hmtx"][glyph] = (font["head"].unitsPerEm // 2, font["hmtx"][glyph][1])
+
+    def pin_sans_weight(font):
+        instancer.instantiateVariableFont(font, {"wght": 400}, inplace=True)
+
+    def lower_sans_max(font):
+        font["fvar"].axes[0].maxValue = 500
+
+    axis_cases = [
+        (pin_sans_weight, "RinneSans.woff2：必须是可变字体"),
+        (lower_sans_max, "RinneSans.woff2：wght 范围必须是 400 到 600"),
+    ]
+    for edit, expected in axis_cases:
+        if expected not in mutated("RinneSans.woff2", edit):
+            fails.append("应报出字重轴契约错误：" + expected)
 
     cases = [
         ("族名被改回上游名", "RinneSans.woff2", set_name(1, "Source Sans 3")),
@@ -305,7 +343,7 @@ def self_test():
         for f in fails:
             print("[FAIL] 自测：" + f)
         return 1
-    print("[PASS] check-font-names 自测通过（坏样例 %d、正例 2）" % (len(cases) + 4 + generator_bad))
+    print("[PASS] check-font-names 自测通过（坏样例 %d、正例 2）" % (len(cases) + len(axis_cases) + 4 + generator_bad))
     return 0
 
 

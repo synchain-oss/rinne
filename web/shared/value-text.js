@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// 句子里的数值：词语跟着元素自己的字体（Rinne Sans），数值连同紧跟的单位各包一层 <span class="sc-val">（Rinne Mono，
-// 样式在 base.css）。词条保持整句，不为了换字体拆成几条；拼装只用文字节点与 span，不写 HTML，所以外部文本进来也不会被当成标记。
+// 单行状态文字与读数里的数值连同紧跟的单位包进 <span class="sc-val">（Rinne Mono，样式在 base.css）。
+// 成段说明与 toast（规则页、导览、确认说明这类会折行的整句）里的数字跟正文，完整的单位词（samples、échantillons）留在 Rinne Sans。
+// 词条保持整句，不为了换字体拆成几条；拼装只用文字节点与 span，不写 HTML，所以外部文本进来也不会被当成标记。
 //
 // 哪些算数值：
 //   - 占位符的值（缺省全部占位符；值里有词语的，例如角色名、插件格式，用 keys 只列数值那几个）；

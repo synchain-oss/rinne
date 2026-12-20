@@ -12,6 +12,8 @@
 
 字形数是 cmap 里的码位数；字节数是 `scripts/fetch_fonts.py` 当前产出的大小，重跑后在同一个 PR 里更新这张表。
 
+单行状态文字与读数里的数值经 `web/shared/value-text.js` 包等宽；成段说明与 toast 里的数字跟正文，完整的单位词（samples、échantillons）留在 Rinne Sans。
+
 ## 命名
 
 Rinne Sans 派生自 Source Sans 3，Rinne Mono 派生自 DM Mono。Source Sans 3 的保留字体名是「Source」，按 OFL-1.1 第 3 条，
@@ -24,7 +26,7 @@ Rinne Sans 与 Rinne Mono，样式名按默认实例写（Rinne Sans 是 Regular
 
 ## 字符集
 
-字符集宽覆盖，让页面实现时不必因为缺字回头改字体。拉丁字体的四个文件拿到全部非汉字字符，Noto Sans SC 拿到全集：
+字符集宽覆盖，让页面实现时不必因为缺字回头改字体。拉丁字体的三个文件拿到全部非汉字字符，Noto Sans SC 拿到全集：
 
 1. `web/` 下 js、mjs、html、css 去掉注释后出现的全部非 ASCII 字符（上屏文本的真实来源）；
 2. `charset-handoff.txt`：设计交接包三语词条用到的全部字符；

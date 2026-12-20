@@ -1,5 +1,10 @@
 {
   "page": "guide",
-  "note": "fr 已逐条复核，并经维护者抽检通过；改动与理由见 docs/validation/i18n-review-log.md。entries 已清空。 四条规则（rules.r<N>.lead / body）的 fr 由 docs/hard-rules.i18n.json 的 frReview 记录，不在这里。",
-  "entries": {}
+  "note": "fr 已逐条复核，并经维护者抽检通过；改动与理由见 docs/validation/i18n-review-log.md。entries 里只留改动后待抽检的条目，抽检通过后删掉。四条规则（rules.r<N>.lead / body）的 fr 由 docs/hard-rules.i18n.json 的 frReview 记录，不在这里。",
+  "entries": {
+    "tour.out.step2.body": {
+      "fr": "Un nouveau Rinne Output rejoint le groupe du dernier Rinne Input non appairé (marqué Auto), de préférence sur une piste de même nom. Si ce n’est pas le bon, cliquez sur un groupe pour le choisir à la main.",
+      "status": "待抽检"
+    }
+  }
 }
