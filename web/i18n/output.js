@@ -66,7 +66,7 @@ export default {
     en: {
         // 页眉与常驻位置提示
         "out.brand.title": "Rinne Output",
-        "out.brand.eyebrow": "SYNCHAIN · RINNE · CHAIN END",
+        "out.brand.eyebrow": "Synchain · Rinne · Chain end",
         "out.place":
             "Put this after the last plug-in you want in the loop and above the fader divider (simplest: the last pre-fader slot).",
         "out.place.ok": "Got it",
@@ -79,9 +79,9 @@ export default {
             "No unpaired Rinne Input yet; using group {g} for now and checking again every second.",
         "out.group.peerDotTip": "Group {g}: an unpaired Rinne Input is online",
         // 配对卡：状态灯、副行、两个轨道节点
-        "out.pair.searching": "NO INPUT",
-        "out.pair.bypassed": "BYPASSED",
-        "out.pair.eyebrow": "PAIRING",
+        "out.pair.searching": "No Input",
+        "out.pair.bypassed": "Bypassed",
+        "out.pair.eyebrow": "Pairing",
         "out.pair.sub.searching":
             "Insert Rinne Input on the first insert slot of this track and choose the same group.",
         "out.pair.sub.connected": "Sending the end of the loop back to Rinne Input on this track’s first insert slot.",
@@ -95,10 +95,10 @@ export default {
         "out.pair.inputTrack": "Input’s track",
         "out.pair.noName": "(no track name)",
         // 发送状态行
-        "out.send.ok": "SENDING · {ch} · {sr} kHz",
-        "out.send.bypassed": "BYPASSED: WRITING SILENCE",
-        "out.send.idle": "HOST NOT PROCESSING: PAUSED",
-        "out.send.none": "NOT IN THE LOOP",
+        "out.send.ok": "Sending · {ch} · {sr} kHz",
+        "out.send.bypassed": "Bypassed: writing silence",
+        "out.send.idle": "Host not processing: paused",
+        "out.send.none": "Not in the loop",
         // 页脚提示与消息位空闲灰字
         "out.hint.idle": "Feedback, delay, tone and safety settings all live in the Rinne Input on this track.",
         "out.hint.unpaired": "First insert Rinne Input on this track’s first insert slot",
@@ -124,7 +124,7 @@ export default {
     fr: {
         // 页眉与常驻位置提示
         "out.brand.title": "Rinne Output",
-        "out.brand.eyebrow": "SYNCHAIN · RINNE · FIN CHAÎNE",
+        "out.brand.eyebrow": "Synchain · Rinne · Fin chaîne",
         "out.place":
             "Placez-le après le dernier plug-in de la boucle, au-dessus de la séparation du fader (le plus simple : dernier slot pré-fader).",
         "out.place.ok": "Compris",
@@ -138,9 +138,9 @@ export default {
             "Aucun Rinne Input non appairé pour l’instant ; groupe {g} utilisé provisoirement, nouvelle recherche chaque seconde.",
         "out.group.peerDotTip": "Groupe {g} : un Rinne Input non appairé est en ligne",
         // 配对卡：状态灯、副行、两个轨道节点
-        "out.pair.searching": "AUCUN INPUT",
-        "out.pair.bypassed": "CONTOURNÉ",
-        "out.pair.eyebrow": "APPAIRAGE",
+        "out.pair.searching": "Aucun Input",
+        "out.pair.bypassed": "Contourné",
+        "out.pair.eyebrow": "Appairage",
         "out.pair.sub.searching":
             "Insérez Rinne Input dans le premier slot d’insert de cette piste et choisissez le même groupe.",
         "out.pair.sub.connected":
@@ -156,10 +156,10 @@ export default {
         "out.pair.inputTrack": "Piste d’Input",
         "out.pair.noName": "(sans nom de piste)",
         // 发送状态行
-        "out.send.ok": "ENVOI · {ch} · {sr} kHz",
-        "out.send.bypassed": "CONTOURNÉ : ÉCRIT DU SILENCE",
-        "out.send.idle": "HÔTE INACTIF : EN PAUSE",
-        "out.send.none": "HORS BOUCLE",
+        "out.send.ok": "Envoi · {ch} · {sr} kHz",
+        "out.send.bypassed": "Contourné : écrit du silence",
+        "out.send.idle": "Hôte inactif : en pause",
+        "out.send.none": "Hors boucle",
         // 页脚提示与消息位空闲灰字
         "out.hint.idle":
             "La réinjection, le délai, le timbre et la sécurité se règlent tous dans le Rinne Input de cette piste.",

@@ -425,17 +425,17 @@ body {
     margin: 0;
 }
 
-/* ------------------------------------------------------------ 发送状态行（O-07） */
+/* ------------------------------------------------------------ 发送状态行（O-07）：词语用 Sans，采样率与单位由 value-text.js 包成等宽 */
 .rn-send {
     box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
     height: 12px;
-    font-family: var(--ff-mono);
+    font-family: var(--ff-sans);
     font-size: var(--fs-90);
     letter-spacing: var(--mono-ls-ui);
-    white-space: nowrap;
+    white-space: pre;
     color: var(--txt-2);
 }
 
@@ -447,6 +447,16 @@ body {
     color: var(--sem-gray-ink);
 }
 
+html:not([lang="zh"]) .rn-track__label {
+    font-weight: 600;
+    letter-spacing: var(--label-ls);
+}
+
+/* en / fr 的状态词字距归零，写法同 base.css 末尾的「en / fr 的词语排版」；中文界面保持上面的字距 */
+html:not([lang="zh"]) .rn-send {
+    letter-spacing: 0;
+}
+
 /* ------------------------------------------------------------ 消息位：42 高，按钮横排 */
 .rn-msgline--block {
     height: 42px;
@@ -455,6 +465,17 @@ body {
 .rn-msgline--block .rn-banner__text {
     max-width: none;
     -webkit-line-clamp: 2;
+}
+
+/* 法语版本不匹配提示带两串等宽版本号和帮助按钮。收紧横向间距与内边距，给小数缩放下的单行文字留余量。 */
+html[lang="fr"] .rn-msgline--block[data-msg="band.out.abi"] .rn-banner {
+    gap: var(--sp-4);
+    padding-left: var(--sp-6);
+    padding-right: var(--sp-6);
+}
+
+html[lang="fr"] .rn-msgline--block[data-msg="band.out.abi"] .sc-val {
+    margin: 0;
 }
 
 .rn-msgline--block .rn-banner__right {

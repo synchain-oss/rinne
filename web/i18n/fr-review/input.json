@@ -1,5 +1,158 @@
 {
   "page": "input",
-  "note": "fr 已逐条复核，并经维护者抽检通过；改动与理由见 docs/validation/i18n-review-log.md。entries 已清空。",
-  "entries": {}
+  "note": "fr 已逐条复核，并经维护者抽检通过；改动与理由见 docs/validation/i18n-review-log.md。entries 里只留 en / fr 标签改句首大写之后改动、待抽检的条目，抽检通过后删掉。",
+  "entries": {
+    "in.pair.searching": {
+      "fr": "Aucun Output",
+      "status": "待抽检"
+    },
+    "in.brand.eyebrow": {
+      "fr": "Synchain · Rinne · Début chaîne",
+      "status": "待抽检"
+    },
+    "in.fb.eyebrow": {
+      "fr": "Réinjection",
+      "status": "待抽检"
+    },
+    "in.fb.chip.selfOsc": {
+      "fr": "Auto-osc.",
+      "status": "待抽检"
+    },
+    "in.fb.chip.fadeIn": {
+      "fr": "Fondu entr.",
+      "status": "待抽检"
+    },
+    "in.fb.chip.cut": {
+      "fr": "Coupé",
+      "status": "待抽检"
+    },
+    "in.loop.label": {
+      "fr": "Boucle",
+      "status": "待抽检"
+    },
+    "in.mix.label": {
+      "fr": "Mix",
+      "status": "待抽检"
+    },
+    "in.mix.endDry": {
+      "fr": "Sec",
+      "status": "待抽检"
+    },
+    "in.mix.endReturn": {
+      "fr": "Retour",
+      "status": "待抽检"
+    },
+    "in.dly.eyebrow": {
+      "fr": "Délai de boucle D",
+      "status": "待抽检"
+    },
+    "in.dly.unit.samples": {
+      "fr": "Éch.",
+      "status": "待抽检"
+    },
+    "in.dly.minMark": {
+      "fr": "Min",
+      "status": "待抽检"
+    },
+    "in.tone.eyebrow": {
+      "fr": "Timbre du retour",
+      "status": "待抽检"
+    },
+    "in.tone.lowcut": {
+      "fr": "Coupe-bas",
+      "status": "待抽检"
+    },
+    "in.tone.highcut": {
+      "fr": "Coupe-haut",
+      "status": "待抽检"
+    },
+    "in.tone.off": {
+      "fr": "Off",
+      "status": "待抽检"
+    },
+    "in.tone.polarity": {
+      "fr": "Ø Inv. polarité",
+      "status": "待抽检"
+    },
+    "in.safety.eyebrow": {
+      "fr": "Sécurité",
+      "status": "待抽检"
+    },
+    "in.lim.label": {
+      "fr": "Limiteur",
+      "status": "待抽检"
+    },
+    "in.gr.label": {
+      "fr": "Réduction de gain",
+      "status": "待抽检"
+    },
+    "in.lamp.run": {
+      "fr": "Emball.",
+      "status": "待抽检"
+    },
+    "in.lamp.dc.blocked": {
+      "fr": "Bloqué",
+      "status": "待抽检"
+    },
+    "in.lamp.nan.zeroed": {
+      "fr": "Mis à 0 ×{n}",
+      "status": "待抽检"
+    },
+    "in.lamp.nan.latched": {
+      "fr": "Verrouillé",
+      "status": "待抽检"
+    },
+    "in.lamp.run.limiting": {
+      "fr": "Limitation",
+      "status": "待抽检"
+    },
+    "in.lamp.run.reduced": {
+      "fr": "Réduit de {x} dB",
+      "status": "待抽检"
+    },
+    "in.lamp.run.cut": {
+      "fr": "Coupé",
+      "status": "待抽检"
+    },
+    "in.guard.label": {
+      "fr": "Anti-emballement",
+      "status": "待抽检"
+    },
+    "in.meter.eyebrow": {
+      "fr": "Niveaux",
+      "status": "待抽检"
+    },
+    "in.meter.in": {
+      "fr": "Ent.",
+      "status": "待抽检"
+    },
+    "in.meter.ret": {
+      "fr": "Ret.",
+      "status": "待抽检"
+    },
+    "in.meter.out": {
+      "fr": "Sort.",
+      "status": "待抽检"
+    },
+    "in.meter.muted": {
+      "fr": "Muet",
+      "status": "待抽检"
+    },
+    "in.meter.fadeIn": {
+      "fr": "Fondu entr.",
+      "status": "待抽检"
+    },
+    "in.preset.label": {
+      "fr": "Préréglage",
+      "status": "待抽检"
+    },
+    "in.preset.factory": {
+      "fr": "Usine",
+      "status": "待抽检"
+    },
+    "in.preset.user": {
+      "fr": "Mes préréglages",
+      "status": "待抽检"
+    }
+  }
 }

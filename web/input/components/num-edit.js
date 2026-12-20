@@ -6,7 +6,8 @@
 // 同一时刻只开一个输入框（单例），输入框里的指针、滚轮、键盘事件都不往外冒，免得被外层的表盘手势吃掉。
 
 import { el } from "../../shared/dom.js";
-import { setAttr, setHidden, setText } from "./util.js";
+import { setAttr, setHidden } from "./util.js";
+import { setValueText } from "../../shared/value-text.js";
 
 /**
  * @param {object} o
@@ -81,7 +82,7 @@ export function createNumEdit(o) {
                 return;
             }
             setAttr(root, "data-state", "range");
-            setText(message, o.t("in.num.range", { min: parsed.min, max: parsed.max }));
+            setValueText(message, o.t("in.num.range"), { min: parsed.min, max: parsed.max });
             setHidden(message, false);
             input.select();
         };

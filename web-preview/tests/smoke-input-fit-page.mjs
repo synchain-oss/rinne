@@ -20,6 +20,7 @@
 
 import { createRun, repoRoot } from "./lib/harness.mjs";
 import { findBrowser, launchBrowser } from "./lib/browser.mjs";
+import { MONO_KINDS, collectMonoTexts, checkMono, countdownSpan, valueSpans } from "./lib/mono-words.mjs";
 import { startStaticServer } from "./lib/static-server.mjs";
 import {
     FRAMES,
@@ -77,6 +78,32 @@ try {
             // 首启的画面：叠层确实摆出来了，量的才是叠层而不是空页面
             run.eq(await overlayProbeFailures(page, frame), [], `${tag}：首启叠层应摆出来`);
             if (isFirstRunScene(scene)) firstRunPages++;
+            if (lang !== "zh") checkMono(run, tag, await inFrame(page, collectMonoTexts, MONO_KINDS));
+            if (scene.id === "in-delay-beats" && lang === "fr")
+                run.eq(
+                    await inFrame(page, (doc, win) => {
+                        const s = doc.querySelector(".in-dly__select");
+                        return [
+                            s.getClientRects().length > 0,
+                            s.selectedOptions[0].label,
+                            win.getComputedStyle(s).fontFamily.split(",")[0].replace(/["']/g, "").trim(),
+                        ];
+                    }),
+                    [true, "1/8 pointée", "Rinne Sans"],
+                    `${tag}：收起的节拍下拉显示法语选中项`,
+                );
+            // Input 的预览会实际计时，和 span 在同一帧读取剩余秒数。
+            if (scene.id === "in-scale-confirm") {
+                const sel = '[data-gb="input.scale.confirm"]';
+                const { left, spans } = await page.eval(`(() => {
+                    const doc = document.querySelector("iframe").contentDocument;
+                    const sel = ${JSON.stringify(sel)};
+                    const state = doc.querySelector(sel).getAttribute("data-state");
+                    return { left: Number(state.replace(/^countdown-/, "")), spans: (${valueSpans})(doc, doc.defaultView, sel) };
+                })()`);
+                run.check(left >= 1 && left <= 10, `${tag}：确认框正在倒计时`);
+                run.eq(spans, countdownSpan(lang, left), `${tag}：缩放确认框里倒数的数值 span`);
+            }
             const probe = await inFrame(page, fitProbe);
             pages++;
             texts += probe.texts;
@@ -122,6 +149,7 @@ try {
                 `(() => { const e = document.querySelector("iframe").contentDocument.querySelector('[data-gb="input.band"]'); return !!e && e.getAttribute("data-msg") === "${c.key}"; })()`,
                 { label: `${tag}：消息位应显示这一句` },
             );
+            if (lang !== "zh") checkMono(run, tag, await inFrame(page, collectMonoTexts, MONO_KINDS));
             const m = await inFrame(page, (doc, win) => {
                 const band = doc.querySelector('[data-gb="input.band"]');
                 const t = band.querySelector(".rn-banner__text");
@@ -165,6 +193,7 @@ try {
                 `(() => { const e = document.querySelector("iframe").contentDocument.querySelector('[data-gb="input.band"]'); return !!e && e.getAttribute("data-msg") === "${n.key}"; })()`,
                 { label: `${tag}：消息位应显示这一句` },
             );
+            if (lang !== "zh") checkMono(run, tag, await inFrame(page, collectMonoTexts, MONO_KINDS));
             const m = await inFrame(page, (doc, win) => {
                 const band = doc.querySelector('[data-gb="input.band"]');
                 const t = band.querySelector(".rn-banner__text");

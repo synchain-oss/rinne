@@ -9,7 +9,7 @@
 //   ③ 组胶囊不随「自动」徽标出现与消失而左右移动：徽标开 / 关两种情形下胶囊组的矩形逐像素相同，且在窗口正中；
 //   ④ 发送行无数据时不再只画一个「—」：没接入环路的七个状态都写「未接入环路」一类的话（三语），发送行压在配对卡底部、居中；
 //   ⑤ 消息位 42 高（提示关掉后 44），按钮横排：确认条的两个按钮、「+n」与动作按钮都在同一排；
-//   ⑥ 字体分工：位置提示、组、配对卡的文字标签用 Rinne Sans，Mono 只留给发送行、版本、缩放、声道徽标、插入链与页眉小字。
+//   ⑥ 字体分工：位置提示、组、配对卡的文字标签用 Rinne Sans，发送行只有采样率与单位用 Mono。
 // 末尾是坏样例：量尺必须抓得出（连线颜色错、徽标挪位、发送行只剩破折号、消息位高度不对、标签错用 Mono）。
 // 浏览器缺失时整套跳过（退出码 2）。
 //
@@ -381,23 +381,8 @@ try {
             lang === "fr" ? "10.5px" : "11px",
             `${tag}：位置提示字号（法语这一句 10.5 px，其余 11 px）`,
         );
-        run.eq(await familyOf(page, SEND), "Rinne Mono", `${tag}：发送行仍用 Rinne Mono`);
-        // 页面上所有用 Mono 的文字节点都必须落在允许的几处：发送行、版本、缩放、声道徽标、插入链、页眉小字
-        const monoOut = await page.eval(`(() => {
-            const allowed = [".rn-send", '[data-gb="output.footer.version"]', '[data-gb="output.footer.scale"]', ".rn-ch", ".rn-chain", '[data-gb="output.header"]'];
-            const bad = [];
-            const w = document.createTreeWalker(document.querySelector(".rn-shell__content"), NodeFilter.SHOW_TEXT);
-            for (let n = w.nextNode(); n; n = w.nextNode()) {
-                if (!n.nodeValue.trim()) continue;
-                const e = n.parentElement;
-                const b = e.getBoundingClientRect();
-                if (b.width === 0 || b.height === 0) continue;
-                const fam = getComputedStyle(e).fontFamily.split(",")[0].replace(/["']/g, "").trim();
-                if (fam === "Rinne Mono" && !allowed.some((s) => e.closest(s))) bad.push((e.className || e.tagName) + ":" + n.nodeValue.trim().slice(0, 16));
-            }
-            return bad;
-        })()`);
-        run.eq(monoOut, [], `${tag}：Mono 只留给发送行、版本、缩放、声道徽标、插入链与页眉小字`);
+        run.eq(await familyOf(page, SEND), "Rinne Sans", `${tag}：发送行的文字用 Rinne Sans`);
+        run.eq(await familyOf(page, `${SEND} .sc-val`), "Rinne Mono", `${tag}：发送行的采样率用 Rinne Mono`);
     }
 
     // ---- 坏样例：量尺必须抓得出 ----

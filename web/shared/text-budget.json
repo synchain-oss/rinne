@@ -441,9 +441,9 @@
   },
   "band.in.highCutClamped": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 10,
       "weight": 400
     },
@@ -491,9 +491,9 @@
   },
   "band.in.limiterCap100": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 10,
       "weight": 400
     },
@@ -641,9 +641,9 @@
   },
   "band.in.summary": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 10,
       "weight": 400
     },
@@ -881,9 +881,9 @@
   },
   "common.ch.mono": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.14,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -891,9 +891,9 @@
   },
   "common.ch.st": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.14,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -1281,9 +1281,9 @@
   },
   "in.dly.actual": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0,
       "size": 10,
       "weight": 400
     },
@@ -1291,9 +1291,9 @@
   },
   "in.dly.badge.clipped": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.06,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -1301,9 +1301,9 @@
   },
   "in.dly.badge.noTempo": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.06,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -1311,9 +1311,9 @@
   },
   "in.dly.badge.overrun": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.06,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -1321,9 +1321,9 @@
   },
   "in.dly.badge.raised": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.06,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -1341,9 +1341,9 @@
   },
   "in.dly.maxBlock": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0,
       "size": 10,
       "weight": 400
     },
@@ -1351,9 +1351,9 @@
   },
   "in.dly.min": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0,
       "size": 10,
       "weight": 400
     },
@@ -1361,9 +1361,9 @@
   },
   "in.dly.minMark": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.14,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -1371,9 +1371,9 @@
   },
   "in.dly.minWait": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0,
       "size": 10,
       "weight": 400
     },
@@ -1381,9 +1381,9 @@
   },
   "in.dly.note.n1": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 11,
       "weight": 400
     },
@@ -1391,9 +1391,9 @@
   },
   "in.dly.note.n16": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 11,
       "weight": 400
     },
@@ -1401,9 +1401,9 @@
   },
   "in.dly.note.n16d": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 11,
       "weight": 400
     },
@@ -1411,9 +1411,9 @@
   },
   "in.dly.note.n16t": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 11,
       "weight": 400
     },
@@ -1421,9 +1421,9 @@
   },
   "in.dly.note.n2": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 11,
       "weight": 400
     },
@@ -1431,9 +1431,9 @@
   },
   "in.dly.note.n2d": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 11,
       "weight": 400
     },
@@ -1441,9 +1441,9 @@
   },
   "in.dly.note.n2t": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 11,
       "weight": 400
     },
@@ -1451,9 +1451,9 @@
   },
   "in.dly.note.n32": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 11,
       "weight": 400
     },
@@ -1461,9 +1461,9 @@
   },
   "in.dly.note.n32t": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 11,
       "weight": 400
     },
@@ -1471,9 +1471,9 @@
   },
   "in.dly.note.n4": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 11,
       "weight": 400
     },
@@ -1481,9 +1481,9 @@
   },
   "in.dly.note.n4d": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 11,
       "weight": 400
     },
@@ -1491,9 +1491,9 @@
   },
   "in.dly.note.n4t": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 11,
       "weight": 400
     },
@@ -1501,9 +1501,9 @@
   },
   "in.dly.note.n64": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 11,
       "weight": 400
     },
@@ -1511,9 +1511,9 @@
   },
   "in.dly.note.n8": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 11,
       "weight": 400
     },
@@ -1521,9 +1521,9 @@
   },
   "in.dly.note.n8d": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 11,
       "weight": 400
     },
@@ -1531,9 +1531,9 @@
   },
   "in.dly.note.n8t": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 11,
       "weight": 400
     },
@@ -1541,9 +1541,9 @@
   },
   "in.dly.sub.ms": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0,
       "size": 10,
       "weight": 400
     },
@@ -1551,9 +1551,9 @@
   },
   "in.dly.sub.samples": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0,
       "size": 10,
       "weight": 400
     },
@@ -1561,9 +1561,9 @@
   },
   "in.dly.sub.sync": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0,
       "size": 10,
       "weight": 400
     },
@@ -1611,9 +1611,9 @@
   },
   "in.fb.capNote": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.06,
+      "ls": 0,
       "size": 9.5,
       "weight": 400
     },
@@ -1621,9 +1621,9 @@
   },
   "in.fb.chip.cut": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.14,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -1631,9 +1631,9 @@
   },
   "in.fb.chip.fadeIn": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.14,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -1641,9 +1641,9 @@
   },
   "in.fb.chip.selfOsc": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.14,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -1701,9 +1701,9 @@
   },
   "in.gr.readout": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.06,
+      "ls": 0,
       "size": 10,
       "weight": 400
     },
@@ -1771,19 +1771,19 @@
   },
   "in.lamp.dc": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0.025,
       "size": 9,
-      "weight": 400
+      "weight": 600
     },
     "maxWidthPx": 64
   },
   "in.lamp.dc.blocked": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -1791,19 +1791,19 @@
   },
   "in.lamp.nan": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0.025,
       "size": 9,
-      "weight": 400
+      "weight": 600
     },
     "maxWidthPx": 64
   },
   "in.lamp.nan.latched": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -1811,9 +1811,9 @@
   },
   "in.lamp.nan.zeroed": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -1821,9 +1821,9 @@
   },
   "in.lamp.ok": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -1831,19 +1831,19 @@
   },
   "in.lamp.run": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0.025,
       "size": 9,
-      "weight": 400
+      "weight": 600
     },
     "maxWidthPx": 64
   },
   "in.lamp.run.cut": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -1851,9 +1851,9 @@
   },
   "in.lamp.run.limiting": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -1861,9 +1861,9 @@
   },
   "in.lamp.run.reduced": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -1871,9 +1871,9 @@
   },
   "in.lim.ceiling": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.06,
+      "ls": 0,
       "size": 10,
       "weight": 400
     },
@@ -2021,9 +2021,9 @@
   },
   "in.num.range": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.06,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -2101,11 +2101,11 @@
   },
   "in.peer.label": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.1,
+      "ls": 0.025,
       "size": 9,
-      "weight": 400
+      "weight": 600
     },
     "maxWidthPx": 76
   },
@@ -2591,9 +2591,9 @@
   },
   "out.send.bypassed": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -2601,9 +2601,9 @@
   },
   "out.send.idle": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -2611,9 +2611,9 @@
   },
   "out.send.none": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },
@@ -2621,9 +2621,9 @@
   },
   "out.send.ok": {
     "fit": {
-      "font": "mono",
+      "font": "sans",
       "lines": 1,
-      "ls": 0.04,
+      "ls": 0,
       "size": 9,
       "weight": 400
     },

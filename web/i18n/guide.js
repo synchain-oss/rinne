@@ -46,7 +46,7 @@ const RULE_TEXT = {
         },
         {
             lead: "One pair per group",
-            body: "A group (A–H) holds one Rinne Input and one Rinne Output, and they connect only when their groups match. Duplicating a track copies its group too: the copy shows CONFLICT — click Move to free group on the copy’s Rinne Input, then Re-pair on the copy’s Rinne Output.",
+            body: "A group (A–H) holds one Rinne Input and one Rinne Output, and they connect only when their groups match. Duplicating a track copies its group too: the copy shows Conflict — click Move to free group on the copy’s Rinne Input, then Re-pair on the copy’s Rinne Output.",
         },
     ],
     fr: [
@@ -64,7 +64,7 @@ const RULE_TEXT = {
         },
         {
             lead: "Une paire par groupe",
-            body: "Un groupe (A–H) contient un Rinne Input et un Rinne Output, et ils ne se connectent que si leurs groupes correspondent. Dupliquer une piste copie aussi son groupe : la copie affiche CONFLIT — cliquez sur « Vers un groupe libre » dans le Rinne Input de la copie, puis sur « Réappairer » dans son Rinne Output.",
+            body: "Un groupe (A–H) contient un Rinne Input et un Rinne Output, et ils ne se connectent que si leurs groupes correspondent. Dupliquer une piste copie aussi son groupe : la copie affiche Conflit — cliquez sur « Vers un groupe libre » dans le Rinne Input de la copie, puis sur « Réappairer » dans son Rinne Output.",
         },
     ],
 };

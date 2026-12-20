@@ -122,7 +122,7 @@
 
 - web 资源经 `juce_add_binary_data` 嵌入。插件完全离线：`web/` 不加载外部资源，外链经桥交给 C++ 用系统浏览器打开（offline 检查）。
 - 缩放走「固定设计盒 + CSS zoom + setSize 同步 + 10 秒确认回退」。
-- 字体与字重契约：Space Grotesk 600 + Rinne Sans 500/600（Figtree）+ Rinne Mono 500（DM Mono）+ Noto Sans SC 300–700。Rinne Sans / Rinne Mono 是子集化后改的名（两款上游都没有保留字体名，改名只为 CSS 族名不变）。改了 UI 文案要重跑字体子集流水线。
+- 字体与字重契约：Space Grotesk 600 + Rinne Sans 400–600 可变（Source Sans 3）+ Rinne Mono 500（DM Mono）+ Noto Sans SC 300–700。Rinne Sans / Rinne Mono 是子集化后改的名（Source Sans 3 的保留字体名是「Source」，改名是许可要求；DM Mono 没有保留字体名，改名只为 CSS 族名不变）。分工：Space Grotesk 只给品牌名与大读数；词语与句子一律 Rinne Sans；Rinne Mono 只给数值与紧跟的单位、刻度、版本号（句子里的数值经 `web/shared/value-text.js` 包成等宽，页面冒烟机查）。改了 UI 文案要重跑字体子集流水线。
 - 桥契约 `docs/UI_BRIDGE.md`、`*BridgeApi.h` 与 `web-preview/` 的 mock 同改。文案三语 zh/en/fr，fr 发布前要抽检。
 
 ## §10 文档、上游与第三方

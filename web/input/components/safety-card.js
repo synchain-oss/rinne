@@ -9,6 +9,7 @@ import { createMiniDial } from "./mini-dial.js";
 import { createToggle } from "./toggle.js";
 import { attachControl, attachReadoutEdit } from "./gesture.js";
 import { setAttr, setHidden, setText, setVar } from "./util.js";
+import { setValueText } from "../../shared/value-text.js";
 
 /** 切断原因 -> 原因词条的后缀。 */
 const CAUSE = Object.freeze({ panic: "manual", nan: "nan", huge: "huge", runaway: "runaway" });
@@ -190,7 +191,7 @@ export function createSafetyCard(ctx, o) {
         setHidden(offNote, on);
         setAttr(limiter, "data-state", on ? "on" : "off");
         if (c === null) return;
-        setText(ceilText, t("in.lim.ceiling", { c: fmtFixed(c, 1) }));
+        setValueText(ceilText, t("in.lim.ceiling"), { c: fmtFixed(c, 1) });
         setAttr(ceilRow, "data-state", on ? "normal" : "disabled");
         setAttr(ceilRow, "title", t("in.lim.ceilingTip"));
         ceilDial.update({
@@ -212,7 +213,8 @@ export function createSafetyCard(ctx, o) {
         setAttr(gr, "data-state", g.state);
         setAttr(gr, "title", g.state === "hidden" ? t("in.gr.hiddenTip") : null);
         if (g.state === "hidden") setText(grRead, "—");
-        else setText(grRead, t("in.gr.readout", { v: g.readout }));
+        // 每帧都可能变：句式不变时 setValueText 只改数值那个 span 的文字
+        else setValueText(grRead, t("in.gr.readout"), { v: g.readout });
         setHidden(grFill, g.state === "hidden");
         setVar(grFill, "--w", `${g.fillPct}%`);
     }
@@ -226,7 +228,7 @@ export function createSafetyCard(ctx, o) {
             const r = lampRows[id];
             const ok = l.state === "ok";
             setText(r.name, t(LAMP_META[id].label));
-            setText(r.state, t(l.key, l.vals));
+            setValueText(r.state, t(l.key), l.vals);
             setAttr(r.row, "data-state", l.state);
             setAttr(r.row, "data-tone", ok ? "gray" : l.tone);
             setAttr(r.dot, "data-tone", ok ? "gray" : l.tone);

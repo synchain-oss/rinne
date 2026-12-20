@@ -146,7 +146,7 @@
 }
 
 .rn-brand__eyebrow {
-    font-family: var(--ff-mono);
+    font-family: var(--ff-sans);
     font-weight: 400;
     font-size: var(--fs-85);
     letter-spacing: var(--eyebrow-ls);
@@ -188,7 +188,7 @@
 }
 
 .rn-group__label {
-    font-family: var(--ff-mono);
+    font-family: var(--ff-sans);
     font-size: var(--fs-90);
     letter-spacing: var(--mono-ls-pill);
     text-transform: uppercase;
@@ -220,7 +220,7 @@
     padding: 0 var(--sp-6);
     border-radius: var(--r-pill);
     cursor: pointer;
-    font-family: var(--ff-mono);
+    font-family: var(--ff-sans);
     font-size: var(--fs-105);
     letter-spacing: var(--mono-ls-tag);
     color: var(--txt-3);
@@ -298,7 +298,7 @@
     align-items: center;
     gap: var(--sp-3);
     flex: none;
-    font-family: var(--ff-mono);
+    font-family: var(--ff-sans);
     font-size: var(--fs-90);
     letter-spacing: var(--mono-ls-tag);
     white-space: nowrap;
@@ -381,13 +381,13 @@
 }
 
 .rn-chain__label {
-    font-family: var(--ff-mono);
+    font-family: var(--ff-sans);
     font-size: var(--fs-75);
     fill: var(--txt-1);
 }
 
 .rn-chain__faderLabel {
-    font-family: var(--ff-mono);
+    font-family: var(--ff-sans);
     font-size: var(--fs-85);
     letter-spacing: 0.08em;
     fill: var(--txt-1);
@@ -567,7 +567,7 @@
     stroke: var(--sem-gray-ink);
 }
 
-/* 中性：玻璃数据卡里的 mono 小字 */
+/* 中性：玻璃数据卡里的状态小字（词语用 Rinne Sans，数值与单位由 value-text.js 包成等宽） */
 .rn-banner--neutral {
     background: var(--card-bg);
     border-color: var(--card-border);
@@ -586,7 +586,7 @@
 }
 
 .rn-banner--neutral .rn-banner__text {
-    font-family: var(--ff-mono);
+    font-family: var(--ff-sans);
     font-size: var(--fs-100);
     font-weight: 400;
     letter-spacing: var(--mono-ls-ui);
@@ -1029,7 +1029,7 @@
 
 .rn-about__title {
     margin-top: var(--sp-10);
-    font-family: var(--ff-grotesk);
+    font-family: var(--ff-sans);
     font-weight: 600;
     font-size: var(--fs-170);
     color: var(--txt-dark-1);
@@ -1043,7 +1043,7 @@
 
 .rn-about__build {
     margin-top: var(--sp-4);
-    font-family: var(--ff-mono);
+    font-family: var(--ff-sans);
     font-size: var(--fs-95);
     letter-spacing: 0.02em;
     color: var(--txt-dark-mono);
@@ -1120,7 +1120,7 @@
 }
 
 .rn-about__eyebrow {
-    font-family: var(--ff-mono);
+    font-family: var(--ff-sans);
     font-size: var(--fs-85);
     letter-spacing: var(--eyebrow-ls);
     color: var(--txt-dark-3);
@@ -1139,7 +1139,7 @@
     border-radius: var(--r-xs);
     background: var(--dark-solid);
     border: 1px solid var(--dark-window-border);
-    font-family: var(--ff-mono);
+    font-family: var(--ff-sans);
     font-size: var(--fs-90);
     line-height: 1.55;
     color: var(--txt-dark-mono);
@@ -1167,7 +1167,7 @@
 }
 
 .rn-about__state {
-    font-family: var(--ff-mono);
+    font-family: var(--ff-sans);
     font-size: var(--fs-90);
     letter-spacing: var(--mono-ls);
     color: var(--txt-dark-3);
@@ -1243,7 +1243,7 @@
 
 .rn-about__fail {
     margin-right: auto;
-    font-family: var(--ff-grotesk);
+    font-family: var(--ff-sans);
     font-weight: 600;
     font-size: var(--fs-110);
     color: var(--sem-red-ink-dark);
@@ -1263,7 +1263,7 @@
 }
 
 .rn-langStart__title {
-    font-family: var(--ff-grotesk);
+    font-family: var(--ff-sans);
     font-weight: 600;
     font-size: var(--fs-130);
     line-height: 1.55;
@@ -1286,7 +1286,7 @@
     box-sizing: border-box;
     width: 100%;
     height: 34px;
-    font-family: var(--ff-grotesk);
+    font-family: var(--ff-sans);
     font-weight: 600;
     font-size: var(--fs-125);
     color: var(--txt-dark-1);
@@ -1312,7 +1312,7 @@
 .rn-rules__title {
     flex: none;
     padding-right: var(--sp-6);
-    font-family: var(--ff-grotesk);
+    font-family: var(--ff-sans);
     font-weight: 600;
     font-size: var(--fs-140);
     line-height: 1.5;
@@ -1334,7 +1334,7 @@
 .rn-rules__list {
     margin: 0;
     padding-left: var(--sp-18);
-    font-family: var(--ff-grotesk);
+    font-family: var(--ff-sans);
     font-weight: 600;
     font-size: var(--fs-120);
     color: var(--sem-red-ink-dark);
@@ -1354,14 +1354,14 @@
 }
 
 .rn-rules__lead {
-    font-family: var(--ff-grotesk);
+    font-family: var(--ff-sans);
     font-weight: 600;
     font-size: var(--fs-130);
     color: var(--sem-red-ink-dark);
 }
 
 .rn-rules__text {
-    font-family: var(--ff-grotesk);
+    font-family: var(--ff-sans);
     font-weight: 600;
     font-size: var(--fs-120);
     line-height: 1.62;
@@ -1459,7 +1459,7 @@
 }
 
 .rn-tour__title {
-    font-family: var(--ff-grotesk);
+    font-family: var(--ff-sans);
     font-weight: 600;
     font-size: var(--fs-160);
     line-height: 1.2;
@@ -1528,7 +1528,7 @@
 }
 
 .rn-tour__hint {
-    font-family: var(--ff-mono);
+    font-family: var(--ff-sans);
     font-size: 9px;
     font-weight: 400;
     letter-spacing: 0.04em;
@@ -1555,6 +1555,26 @@
     opacity: 0.4;
     cursor: not-allowed;
     scale: 1;
+}
+
+/* ------------------------------------------------------------ en / fr 的词语排版 */
+/* 写法同 base.css 末尾：中文界面按上面各条规则排，版式不变；en / fr 的小标用 Rinne Sans 600、--label-ls 字距、
+   不做 text-transform（词条写成句首大写），其余标签与状态词字距归零。 */
+html:not([lang="zh"]) .rn-brand__eyebrow,
+html:not([lang="zh"]) .rn-about__eyebrow,
+html:not([lang="zh"]) .rn-group__label {
+    font-weight: 600;
+    letter-spacing: var(--label-ls);
+    text-transform: none;
+}
+
+html:not([lang="zh"]) .rn-verify,
+html:not([lang="zh"]) .rn-chain__faderLabel,
+html:not([lang="zh"]) .rn-banner--neutral .rn-banner__text,
+html:not([lang="zh"]) .rn-about__build,
+html:not([lang="zh"]) .rn-about__state,
+html:not([lang="zh"]) .rn-tour__hint {
+    letter-spacing: 0;
 }
 
 /* ------------------------------------------------------------ 对 SCVB 件的局部覆盖 */

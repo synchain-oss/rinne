@@ -11,7 +11,7 @@
 1. **Placement**: Put Rinne Input on the first insert slot of the channel. Put Rinne Output after the last plug-in you want in the loop and above the fader divider (simplest: the last pre-fader slot; if your host has no pre-fader section, the last insert slot). Every plug-in between them — including the host’s own insert effects — is inside the loop, and its own latency adds to the loop delay D; plug-ins after Output, the fader, pan and sends are not.
 2. **Start from 0**: A new instance starts at 0% feedback, and the return fades in from 0 when a project or preset loads. Turn your monitors down, then raise feedback slowly from 0: the more return, the easier the loop self-oscillates. With Mix at 50% or more and nothing attenuating in the loop, feedback above 100% always self-oscillates; gain-adding plug-ins in the loop (EQ boosts, compressor make-up, saturation) can make it happen lower. The limiter and runaway protection are on by default, but they can’t protect you from sustained loud levels.
 3. **Cut it first**: If you hear howling or anything odd, press Panic first: it cuts only the return, and the dry signal keeps playing; restore it with Restore return in the notice bar. With the window closed, the fastest way is to bypass Rinne Input in the host. The fader isn’t in the loop — pulling it down only hides the sound while the loop keeps growing, and stopping playback or muting won’t stop self-oscillation either.
-4. **One pair per group**: A group (A–H) holds one Rinne Input and one Rinne Output, and they connect only when their groups match. Duplicating a track copies its group too: the copy shows CONFLICT — click Move to free group on the copy’s Rinne Input, then Re-pair on the copy’s Rinne Output.
+4. **One pair per group**: A group (A–H) holds one Rinne Input and one Rinne Output, and they connect only when their groups match. Duplicating a track copies its group too: the copy shows Conflict — click Move to free group on the copy’s Rinne Input, then Re-pair on the copy’s Rinne Output.
 <!-- END gen:hard-rules:en -->
 
 ## Install
@@ -22,9 +22,9 @@ Download and installation steps, including the extra unlock step on macOS, are i
 
 1. Pick a channel with some sound on it. Put Rinne Input in the first insert slot.
 2. Put the plugins you want in the loop after it (a delay, a filter, a distortion), then Rinne Output after the last of them, above the fader divider.
-3. Check the lamp on both plugins: it should say CONNECTED. If not, see "Pairing" below.
+3. Check the lamp on both plugins: it should say Connected. If not, see "Pairing" below.
 4. Turn your monitors down. Start playback and give it a moment: the loop is cleared when playback starts, and the return needs at least one loop delay D to come around.
-5. Raise Feedback slowly from 0 while you listen. Set LOOP DELAY D and MIX to taste.
+5. Raise Feedback slowly from 0 while you listen. Set Loop delay D and Mix to taste.
 6. If anything sounds wrong, press PANIC (it cuts only the return), or bypass Rinne Input in the host.
 
 ## Placement and the edge of the loop
@@ -45,7 +45,7 @@ Rinne Output also has to be after Rinne Input. If the order is reversed, the not
 
 ## Pairing
 
-The two plugins find each other through a group, A to H. They connect only when both are in the same group, and a group holds one Rinne Input and one Rinne Output. A new plugin picks a group for itself (a new Rinne Output follows the most recent unpaired Rinne Input, preferring one on a track with the same name) and marks it AUTO; click any group to choose by hand.
+The two plugins find each other through a group, A to H. They connect only when both are in the same group, and a group holds one Rinne Input and one Rinne Output. A new plugin picks a group for itself (a new Rinne Output follows the most recent unpaired Rinne Input, preferring one on a track with the same name) and marks it Auto; click any group to choose by hand.
 
 Below the group row Rinne shows the track names it can see: "Track names match", "Different track names" or "Can’t verify". Matching names are a good sign that both ends are on one track. A host that gives no names is fine; it only means Rinne cannot check.
 
@@ -53,36 +53,36 @@ The lamp tells you where pairing stands:
 
 | Lamp | Meaning | What to do |
 |---|---|---|
-| CONNECTED | Loop closed, both ends found | Nothing |
-| CONNECTED (UNVERIFIED) | Connected, but the host gives no track names | Nothing; use is not affected |
-| WAITING FOR AUDIO | The host has not sent audio yet | Start playback |
-| NO OUTPUT (on Input), NO INPUT (on Output) | The partner is not in this group | Insert it and choose the same group |
-| CONFLICT | The group already has another Input (or Output) | Click Move to free group on the Input, then Re-pair on the Output |
-| NO GROUP | All 8 groups are taken | Remove or regroup a pair |
-| LOST | No reply from the other end for 2 s; the return faded out | Check that the other plugin is not bypassed or removed |
-| OTHER PROCESS | The two ends run in different processes; the delay may vary | Put both on one track if you can |
-| OTHER TRACK? | Track names differ; the loop delay may vary | Check that both are where you meant |
-| VERSION MISMATCH | The two plugins are different versions | Install the same version of both |
-| SAMPLE RATE MISMATCH | The ends run at different sample rates; the return stopped | Make both ends run at the same sample rate |
-| CANNOT CONNECT | Shared memory is unavailable (for example in a sandboxed host); loop off, dry only | Hosts that sandbox plugins are not supported yet; otherwise report it with Copy diagnostics |
-| VALIDATION MODE | Running inside a plugin validator; loop off | Nothing; this is expected there |
-| BYPASSED (on Output) | The host bypassed Rinne Output; it sends silence | Switch bypass off |
+| Connected | Loop closed, both ends found | Nothing |
+| Connected (unverified) | Connected, but the host gives no track names | Nothing; use is not affected |
+| Waiting for audio | The host has not sent audio yet | Start playback |
+| No Output (on Input), No Input (on Output) | The partner is not in this group | Insert it and choose the same group |
+| Conflict | The group already has another Input (or Output) | Click Move to free group on the Input, then Re-pair on the Output |
+| No group | All 8 groups are taken | Remove or regroup a pair |
+| Lost | No reply from the other end for 2 s; the return faded out | Check that the other plugin is not bypassed or removed |
+| Other process | The two ends run in different processes; the delay may vary | Put both on one track if you can |
+| Other track? | Track names differ; the loop delay may vary | Check that both are where you meant |
+| Version mismatch | The two plugins are different versions | Install the same version of both |
+| Sample rate mismatch | The ends run at different sample rates; the return stopped | Make both ends run at the same sample rate |
+| Cannot connect | Shared memory is unavailable (for example in a sandboxed host); loop off, dry only | Hosts that sandbox plugins are not supported yet; otherwise report it with Copy diagnostics |
+| Validation mode | Running inside a plugin validator; loop off | Nothing; this is expected there |
+| Bypassed (on Output) | The host bypassed Rinne Output; it sends silence | Switch bypass off |
 
-Duplicating a track copies the group too. The copy shows CONFLICT: click Move to free group on the copy’s Rinne Input, then Re-pair on the copy’s Rinne Output. If the notice bar offers Take over, the group is held by an idle instance; taking over makes that instance lose the group.
+Duplicating a track copies the group too. The copy shows Conflict: click Move to free group on the copy’s Rinne Input, then Re-pair on the copy’s Rinne Output. If the notice bar offers Take over, the group is held by an idle instance; taking over makes that instance lose the group.
 
 ## Rinne Input controls
 
 All controls live in Rinne Input. From top to bottom:
 
-- **GROUP**: the group A–H described above.
-- **Feedback** (FEEDBACK): the gain of the return, 0 to 150 %, starting at 0. Drag to adjust, Shift for fine, double-click to reset, Ctrl-click (Cmd on Mac) to type a value. Above 100 % the dial turns amber and the chip reads SELF-OSC. FADING IN shows while the return fades in, CUT while it is cut. With the limiter off, feedback is capped at 100 % ("Set 120%, effective 100%").
-- **LOOP**: switches the loop on and off. Off fades the return out without clearing the loop. It is a host parameter, so it can be automated or mapped to a controller.
-- **MIX** (DRY to RETURN): the balance between the dry signal and the return. Towards DRY the return is turned down, towards RETURN the dry signal is turned down; at 50 % both are at full level. The default is 25 %.
-- **LOOP DELAY D**: the time for one trip around the loop, 1 to 4000 ms. Choose MS, SAMPLES or SYNC (a note value at the host tempo, with triplet and dotted values). The MIN mark shows the lowest usable D.
-- **RETURN TONE**: LOW CUT (OFF at the lowest setting), HIGH CUT (OFF at the highest) and Ø INVERT POLARITY. They act on the return only; the dry signal is untouched.
-- **SAFETY**: PANIC, LIMITER with its ceiling (−24 to 0 dBFS, default −6), the GAIN REDUCTION meter, the DC, NaN and RUNAWAY lamps, and RUNAWAY PROTECTION.
-- **LEVELS**: IN, RETURN and OUT meters. RETURN is measured before the feedback gain, so it moves even at 0 % feedback; use it to check that the loop is closed.
-- **PRESET**: factory presets and your own; see "Presets".
+- **Group**: the group A–H described above.
+- **Feedback**: the gain of the return, 0 to 150 %, starting at 0. Drag to adjust, Shift for fine, double-click to reset, Ctrl-click (Cmd on Mac) to type a value. Above 100 % the dial turns amber and the chip reads "Self-osc". "Fading in" shows while the return fades in, "Cut" while it is cut. With the limiter off, feedback is capped at 100 % ("Set 120%, effective 100%").
+- **Loop**: switches the loop on and off. Off fades the return out without clearing the loop. It is a host parameter, so it can be automated or mapped to a controller.
+- **Mix** (Dry to Return): the balance between the dry signal and the return. Towards Dry the return is turned down, towards Return the dry signal is turned down; at 50 % both are at full level. The default is 25 %.
+- **Loop delay D**: the time for one trip around the loop, 1 to 4000 ms. Choose MS, Samples or SYNC (a note value at the host tempo, with triplet and dotted values). The Min mark shows the lowest usable D.
+- **Return tone**: Low cut (Off at the lowest setting), High cut (Off at the highest) and Ø Invert polarity. They act on the return only; the dry signal is untouched.
+- **Safety**: PANIC, Limiter with its ceiling (−24 to 0 dBFS, default −6), the Gain reduction meter, the DC, NaN and Runaway lamps, and Runaway protection.
+- **Levels**: In, Return and Out meters. Return is measured before the feedback gain, so it moves even at 0 % feedback; use it to check that the loop is closed.
+- **Preset**: factory presets and your own; see "Presets".
 
 The host lists these controls as parameters; the table below gives their IDs, display names, ranges and defaults. Panic, Restore return, the group and Re-pair are actions in the interface, not host parameters.
 
@@ -104,9 +104,9 @@ The host lists these controls as parameters; the table below gives their IDs, di
 
 ## Rinne Output
 
-Rinne Output has no knobs. It shows the group, the pairing lamp, the track names, and a sending line such as "SENDING · ST · 48 kHz". While the host has it bypassed it reads "BYPASSED: WRITING SILENCE" and the return is silent. If the host is not processing audio it reads "HOST NOT PROCESSING: PAUSED".
+Rinne Output has no knobs. It shows the group, the pairing lamp, the track names, and a sending line such as "Sending · ST · 48 kHz". While the host has it bypassed it reads "Bypassed: writing silence" and the return is silent. If the host is not processing audio it reads "Host not processing: paused".
 
-A red reminder under the title says where Rinne Output belongs. Click Got it to hide it: the choice is kept on this computer for every Rinne Output and is not saved in the project. To bring it back, turn on Show placement hint under ADVANCED in About. Notices such as "Plug-in order reversed" appear either way.
+A red reminder under the title says where Rinne Output belongs. Click Got it to hide it: the choice is kept on this computer for every Rinne Output and is not saved in the project. To bring it back, turn on Show placement hint under Advanced in About. Notices such as "Plug-in order reversed" appear either way.
 
 It passes the host's audio through untouched, so putting it in a chain does not change the sound of the channel. Plugins in the loop that output NaN or Inf are cleaned on the way into the loop: the invalid values become 0 and are counted on the NaN lamp of Rinne Input.
 
@@ -114,7 +114,7 @@ It passes the host's audio through untouched, so putting it in a chain does not 
 
 D is a fixed number of samples. The loop delay does not change with buffer size or export mode (measured in Cubase Pro 15 on Windows and, for the Audio Unit build, in LUNA on macOS; see [host compatibility](DAW_COMPATIBILITY.md)), and both plugins report no latency to the host, so the host does not compensate for the loop.
 
-- **Minimum.** D cannot be lower than the larger of the host’s declared maximum block and the largest block seen in this session. The MIN mark shows it; it changes with your buffer settings, and Cubase’s ASIO-Guard can raise it. If you ask for less, Rinne runs at the minimum and shows "Actual".
+- **Minimum.** D cannot be lower than the larger of the host’s declared maximum block and the largest block seen in this session. The Min mark shows it; it changes with your buffer settings, and Cubase’s ASIO-Guard can raise it. If you ask for less, Rinne runs at the minimum and shows "Actual".
 - **Total.** The loop time is D plus the latency of every plugin in the loop (the interface says "Total = D + in-loop plug-in latency").
 - **SYNC.** Note values follow the host tempo; with no tempo available Rinne uses 120 BPM and says so.
 - **Changing D.** While audio plays, Rinne crossfades between the old and the new delay over 40 ms.
@@ -140,7 +140,7 @@ Turning Loop back on, or taking Rinne Input out of bypass, is not one of these: 
 
 ### Runaway protection
 
-When the return keeps overloading, RUNAWAY PROTECTION lowers feedback automatically (6 dB per second) and lets it come back after 3 s of calm. It stays out of the way at 90 % feedback or less with no gain in the loop. If it cannot stop the runaway at −24 dB, it cuts the return. A return level that stays above +12 dBFS for 100 ms cuts it and clears the loop. A NaN or Inf produced inside Rinne Input cuts it at once and clears the loop.
+When the return keeps overloading, Runaway protection lowers feedback automatically (6 dB per second) and lets it come back after 3 s of calm. It stays out of the way at 90 % feedback or less with no gain in the loop. If it cannot stop the runaway at −24 dB, it cuts the return. A return level that stays above +12 dBFS for 100 ms cuts it and clears the loop. A NaN or Inf produced inside Rinne Input cuts it at once and clears the loop.
 
 ### Limits you should know
 
@@ -149,7 +149,7 @@ Steady self-oscillation at a moderate loop gain is held at the limiter ceiling; 
 ## Export, render and Freeze
 
 - **Same loop time.** D is a fixed number of samples, so offline export and realtime playback use the same loop time. Rinne’s sound does not depend on whether the host is rendering offline; it only uses that fact to watch for export problems.
-- **Clean start.** By default the loop is cleared when playback starts ("Clear the loop when playback starts" under ADVANCED in About), so every playback or export begins from an empty loop.
+- **Clean start.** By default the loop is cleared when playback starts ("Clear the loop when playback starts" under Advanced in About), so every playback or export begins from an empty loop.
 - **Fade-in at the start.** An export that starts within about 0.5 s after the project loads or the pair connects has a faded-in return at its start, unlike later realtime playback. This is the price of the fade-in rule above. Wait a second after loading or re-pairing before you export.
 - **Export notices.** If the host breaks its own limits, the notice bar says "Last export may differ" with the cause: oversized blocks, D below the block size, the Output host broke its limit, or the loop resynced. Raise D and export again.
 - **Freeze and Render in Place.** In Cubase Pro 15 on Windows both were tested: the rendered echoes matched a normal export, and Cubase leaves the silent parts out of a frozen file, so it is shorter than the timeline. In other hosts, how Freeze or Render in Place treats the paired plugins has not been tested. Listen to the result, and compare it with a normal export.
@@ -158,7 +158,7 @@ Steady self-oscillation at a moderate loop gain is held at the limiter ceiling; 
 
 ### Cubase
 
-Put Rinne Input in the first insert slot. Rinne Output goes above the fader divider of the same channel (the last pre-fader slot is simplest). ASIO-Guard can raise the minimum D; the MIN mark shows by how much. Cubase Pro 15 on Windows has passed the written acceptance test on preview builds, and a Cubase insert effect between the two ends is part of the loop; see [host compatibility](DAW_COMPATIBILITY.md) for the details.
+Put Rinne Input in the first insert slot. Rinne Output goes above the fader divider of the same channel (the last pre-fader slot is simplest). ASIO-Guard can raise the minimum D; the Min mark shows by how much. Cubase Pro 15 on Windows has passed the written acceptance test on preview builds, and a Cubase insert effect between the two ends is part of the loop; see [host compatibility](DAW_COMPATIBILITY.md) for the details.
 
 ### LUNA
 
@@ -174,13 +174,13 @@ Other hosts are untested. The placement rules and the notices in the interface a
 - **Language.** Use the 中, EN and FR buttons.
 - **Rules and tour again.** Click the "?" button at the bottom right.
 - **Zoom.** Pick a zoom level; Rinne applies it and asks you to confirm within 10 s with Save, otherwise it reverts; Cancel reverts too. Under WebKit older than 26.4 the zoom is fixed at 100 %.
-- **About.** Click the version number for licences, ADVANCED settings (Clear the loop when playback starts, Tail mode: Auto, Infinite or 30 s, Record a diagnostics log; Rinne Output also has Show placement hint), Copy diagnostics and View the rules.
+- **About.** Click the version number for licences, Advanced settings (Clear the loop when playback starts, Tail mode: Auto, Infinite or 30 s, Record a diagnostics log; Rinne Output also has Show placement hint), Copy diagnostics and View the rules.
 
 Tail mode tells the host how long the tail is, so that it does not suspend the plugin during silence and break the loop. Auto means infinite for VST3 and 30 s for Audio Unit.
 
 ## Presets
 
-PRESET holds FACTORY presets and MY PRESETS. Save as new preset… stores the current settings; a preset can be overwritten or deleted from the same menu. Names cannot contain \ / : * ? " < > |. Presets do not include Loop, the group, or the limiter switch and ceiling. Loading a preset fades the return in from 0.
+Preset holds Factory presets and My presets. Save as new preset… stores the current settings; a preset can be overwritten or deleted from the same menu. Names cannot contain \ / : * ? " < > |. Presets do not include Loop, the group, or the limiter switch and ceiling. Loading a preset fades the return in from 0.
 
 ## Privacy and files on disk
 
@@ -199,15 +199,15 @@ Copy diagnostics puts text on the clipboard; nothing is sent. It contains versio
 
 ### No return heard: five steps
 
-1. **Look at the lamp.** Both plugins should say CONNECTED. If not, follow the table under "Pairing".
-2. **Read the notice bar.** It says why the return is silent: Panic on, Loop off, bypassed by the host, Rinne Output bypassed, host paused processing, or a cut. If the chip reads CUT, click Restore return.
-3. **Check Feedback and Mix.** Feedback starts at 0, and at 0 the return adds nothing. Raise it a little. Make sure MIX is not all the way at DRY. The RETURN meter moves even at 0 % feedback, so if it moves, the loop is closed.
+1. **Look at the lamp.** Both plugins should say Connected. If not, follow the table under "Pairing".
+2. **Read the notice bar.** It says why the return is silent: Panic on, Loop off, bypassed by the host, Rinne Output bypassed, host paused processing, or a cut. If the chip reads "Cut", click Restore return.
+3. **Check Feedback and Mix.** Feedback starts at 0, and at 0 the return adds nothing. Raise it a little. Make sure Mix is not all the way at Dry. The Return meter moves even at 0 % feedback, so if it moves, the loop is closed.
 4. **Check the order.** Rinne Input first, the plugins you want in the loop, then Rinne Output, above the fader divider. Look for "Plug-in order reversed" and the track-name notices.
 5. **Wait one loop.** Playback clears the loop, so the return needs at least D to come around. Then check the notices about sample rate, block size and sandboxing. If it is still silent, use Copy diagnostics and report it.
 
-### Map LOOP to a Quick Control
+### Map Loop to a Quick Control
 
-LOOP is a host parameter named "Loop", so most hosts let you assign it to a controller button; Cubase calls this Quick Controls, other hosts call it remote control or MIDI learn. Set the button so that it turns Loop off. Then one press fades the return out. Pressing it again brings the return back within about 10 ms, with no 500 ms fade-in, so lower Feedback first if it is high.
+Loop is a host parameter of the same name, so most hosts let you assign it to a controller button; Cubase calls this Quick Controls, other hosts call it remote control or MIDI learn. Set the button so that it turns Loop off. Then one press fades the return out. Pressing it again brings the return back within about 10 ms, with no 500 ms fade-in, so lower Feedback first if it is high.
 
 Know what it is and is not. Loop off fades the return out; it is not latched and it does not clear the loop, and turning Loop on again lets the return come back. For real trouble use PANIC: it cuts and clears, and it needs Restore return. Panic itself cannot be mapped.
 

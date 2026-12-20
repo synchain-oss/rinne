@@ -13,6 +13,7 @@
 import { createRun, repoRoot } from "./lib/harness.mjs";
 import { findBrowser, launchBrowser } from "./lib/browser.mjs";
 import { startStaticServer } from "./lib/static-server.mjs";
+import { countdownSpan, valueSpans } from "./lib/mono-words.mjs";
 import {
     ROLES,
     LANGS,
@@ -54,6 +55,15 @@ try {
                     probe.problems.length === 0,
                     `${tag}：${bad.join("；")}${probe.problems.length > 4 ? "…" : ""}`,
                 );
+                // 缩放确认框：倒数的秒数连同单位包在一个数值 span 里，字体是 Rinne Mono（夹具的倒数从 7 起）
+                if (scene.id === "scale-confirm")
+                    run.eq(
+                        await page.eval(
+                            `(${valueSpans})(document, window, ${JSON.stringify(`[data-gb="${role}.scale.confirm"]`)})`,
+                        ),
+                        countdownSpan(lang, 7),
+                        `${tag}：缩放确认框里倒数的数值 span`,
+                    );
                 const lost = missingExpected(expected, probe);
                 run.check(lost.length === 0, `${tag}：这些最坏串没上屏 ${JSON.stringify(lost.map((e) => e.text))}`);
                 run.check(expected.length > 0, `${tag}：夹具应登记要上屏的文字（防空转）`);

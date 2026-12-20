@@ -6,6 +6,7 @@
 //   节拍档把 delay_mode 切到 sync，时值由 delay_note 决定，由滑杆位置上的十六档下拉选（选项顺序即取值表的顺序，
 //   选中走 setParam 一套；三连音与附点档的悬停说明挂在下拉上）。
 //   D 低于最小值时滑杆左段画斜纹、把手变琥珀；实际值高于设定值时第一行变琥珀并带向上箭头。
+//   副行与四行说明里的词语用 Rinne Sans，数值与单位由 setValueLine 包进等宽的 span。
 
 import { el, svg } from "../../shared/dom.js";
 import { icon } from "../../shared/icons.js";
@@ -23,7 +24,8 @@ import {
 } from "../model.js";
 import { createSeg } from "./seg.js";
 import { attachControl, attachReadoutEdit } from "./gesture.js";
-import { setAttr, setHidden, setLine, setText, setVar } from "./util.js";
+import { setAttr, setHidden, setLine, setText, setValueLine, setVar } from "./util.js";
+import { setValueText } from "../../shared/value-text.js";
 
 /** @param {object} ctx 页面上下文 */
 export function createDelayCard(ctx) {
@@ -55,7 +57,7 @@ export function createDelayCard(ctx) {
     const big = el("span", { class: "in-dly__big", "data-part": "dly.readout" });
     const bigUnit = el("span", { class: "in-dly__unit" });
     const readoutSlot = el("span", { class: "in-dly__readout" }, big, bigUnit);
-    const sub = el("div", { class: "in-dly__sub" });
+    const sub = el("span");
 
     const hatch = el("div", { class: "in-dly__hatch", "data-part": "hatch" });
     const fill = el("div", { class: "in-dly__fill" });
@@ -131,7 +133,7 @@ export function createDelayCard(ctx) {
         el("div", { class: "in-dly__head" }, eyebrow),
         el("div", { class: "in-dly__seg" }, seg.el),
         el("div", { class: "in-dly__big-row" }, readoutSlot),
-        sub,
+        el("div", { class: "in-dly__sub" }, sub),
         control,
         actualRow,
         minRow,
@@ -210,14 +212,15 @@ export function createDelayCard(ctx) {
             label: t("in.dly.eyebrow"),
         });
         if (m.readout.kind === "note") {
-            setText(big, t(m.readout.noteKey));
+            // 分数仍是大读数，附点、三连音等说明用正文族。
+            setValueText(big, t(m.readout.noteKey));
             setHidden(bigUnit, true);
         } else {
-            setText(big, m.readout.text);
+            setValueText(big, "{d}", { d: m.readout.text });
             setText(bigUnit, t(m.readout.unitKey));
             setHidden(bigUnit, false);
         }
-        setLine(sub, t(m.sub.key, m.sub.vals));
+        setValueLine(sub, t(m.sub.key), m.sub.vals);
 
         // 滑杆（节拍档换成时值下拉的槽位）
         setHidden(slider, m.sync);
@@ -239,18 +242,18 @@ export function createDelayCard(ctx) {
         }
 
         // 四行说明
-        setLine(actual, t("in.dly.actual", m.actualVals));
+        setValueLine(actual, t("in.dly.actual"), m.actualVals);
         setHidden(up, !m.raised);
         setAttr(actualRow, "data-tone", m.raised ? "amber" : null);
-        if (m.minKnown) setLine(minText, t("in.dly.min", m.minVals));
+        if (m.minKnown) setValueLine(minText, t("in.dly.min"), m.minVals);
         else setLine(minText, t("in.dly.minWait"));
         const maxBlock = ctx.view.state.delay && ctx.view.state.delay.maxBlock;
         setAttr(minRow, "title", t("in.dly.minTip", { n: String(Number.isFinite(maxBlock) ? maxBlock : 0) }));
-        setLine(maxText, t("in.dly.maxBlock", m.maxBlockVals));
+        setValueLine(maxText, t("in.dly.maxBlock"), m.maxBlockVals);
         setAttr(maxRow, "title", t("in.dly.maxBlockTip"));
         setText(totalText, t("in.dly.total"));
         setHidden(badge, !m.badge);
-        if (m.badge) setText(badge, t("in.dly.badge." + m.badge));
+        if (m.badge) setValueText(badge, t("in.dly.badge." + m.badge));
         setAttr(root, "data-state", m.state);
     }
 
@@ -278,7 +281,7 @@ export function createDelayCard(ctx) {
             label: t("in.dly.eyebrow"),
             disabled: true,
         });
-        setText(big, "—");
+        setValueText(big, "{d}", { d: "—" });
         setHidden(bigUnit, true);
         setLine(sub, "");
         setHidden(slider, true);

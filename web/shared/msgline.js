@@ -22,6 +22,7 @@
 import { el, svg } from "./dom.js";
 import { icon } from "./icons.js";
 import { BUTTON_KEYS } from "./common-keys.js";
+import { setValueText } from "./value-text.js";
 
 /** 颜色优先级，数字越小越靠前。 */
 export const TONE_RANK = Object.freeze({ red: 0, amber: 1, gray: 2, violet: 3, neutral: 4 });
@@ -115,6 +116,7 @@ export function createMsgline(o) {
     let resetTimer = 0;
     let lastSig = "";
     let lastIds = "";
+    let lastValues = "";
     let current = null;
     let latest = null; // 最近一次 update 的参数，轮换点击与到点回位时重画用
 
@@ -255,7 +257,6 @@ export function createMsgline(o) {
             p.lang,
             msg.id,
             msg.key,
-            JSON.stringify(msg.vals || null),
             msg.tone,
             dark ? 1 : 0,
             n,
@@ -263,6 +264,14 @@ export function createMsgline(o) {
             msg.action ? `${msg.action.name}:${JSON.stringify(msg.action.vals || null)}:${cooling ? 1 : 0}` : "",
             msg.dismiss ? 1 : 0,
         ].join("|");
+        // 只有数值变化时复用整条横幅（包括按钮），由 setValueText 更新读数。
+        const values = JSON.stringify(msg.vals || null);
+        if (sig === lastSig && values === lastValues) return;
+        const text =
+            sig === lastSig ? root.querySelector(".rn-banner__text") : el("span", { class: "rn-banner__text" });
+        // 组字母和用户提供的轨道名（peer、self）整段作为文字节点。
+        setValueText(text, t(msg.key), msg.vals, ["a", "b", "n", "x", "d", "m", "f", "s", "c"]);
+        lastValues = values;
         if (sig === lastSig) return;
         lastSig = sig;
         current = { id: msg.id, tone: msg.tone, key: msg.key };
@@ -315,7 +324,7 @@ export function createMsgline(o) {
                 "div",
                 { class: cls.join(" ") },
                 iconEl,
-                el("span", { class: "rn-banner__text", text: t(msg.key, msg.vals) }),
+                text,
                 el("div", { class: "rn-banner__right" }, chip, act),
                 dismiss,
             ),
