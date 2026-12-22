@@ -419,8 +419,8 @@ function fetchPermission(repo, login) {
 
 /**
  * 评论作者对本仓有没有 write 及以上的权限（collaborators/<login>/permission，maintain 也报成 write）。按人缓存。
- * 接口失败一律判没有；404 是查无此人，其余失败（限流、5xx、token 权限不足等）记一行 login 与错误首行，
- * 否则维护者的处置汇总被丢掉时日志里看不出原因。
+ * 接口失败一律判没有，并记一行 login 与错误首行，否则维护者的处置汇总被丢掉时日志里看不出原因。
+ * 404 也记：查的是刚评论过的人，多半是 token 看不到，不是查无此人。
  */
 export function canWrite(repo, { fetch = fetchPermission, log = console.error } = {}) {
     const cache = new Map();
@@ -430,7 +430,7 @@ export function canWrite(repo, { fetch = fetchPermission, log = console.error } 
         if (!cache.has(login)) {
             const r = fetch(repo, login);
             const p = r.status === 0 ? r.stdout.trim() : "";
-            if (r.status !== 0 && !/\(HTTP 404\)/.test(r.stderr)) {
+            if (r.status !== 0) {
                 const why = r.stderr.trim().split(/[\r\n]/)[0] || `退出码 ${r.status}`;
                 log(`核对 ${login} 的仓库权限失败，按没有写权限处理，此人的处置汇总不会被采用：${why}`);
             }
@@ -860,7 +860,7 @@ export function selfTest() {
     const botMark = { ...real, user: { login: "github-actions[bot]", type: "Bot" } };
     t("bot 发的处置汇总不算", true, findPrevious([round1, botMark], "claude", () => true).disposition === null);
 
-    // 权限接口：404 就是没有权限，不出声；别的失败也判没有，但要在日志里留下 login 与错误首行
+    // 权限接口：失败一律判没有，并在日志里留下 login 与错误首行
     const permission = (r, times = 1) => {
         const logs = [];
         let calls = 0;
@@ -876,9 +876,8 @@ export function selfTest() {
     }
     const reader = permission({ status: 0, stdout: "read\n" });
     t("权限接口返回 read：没有写权限，不记日志", true, !reader.ok && reader.logs.length === 0);
-    const nobody = permission({ stderr: "gh: Not Found (HTTP 404)\n" });
-    t("权限接口 404：没有写权限，不记日志", true, !nobody.ok && nobody.logs.length === 0);
     for (const [label, stderr] of [
+        ["404", "gh: Not Found (HTTP 404)"],
         ["限流", "gh: API rate limit exceeded (HTTP 403)"],
         ["5xx", "gh: Bad Gateway (HTTP 502)"],
         ["token 权限不足", "gh: Resource not accessible by integration (HTTP 403)"],
