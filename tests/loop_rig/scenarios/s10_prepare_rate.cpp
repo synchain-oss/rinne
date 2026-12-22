@@ -21,6 +21,12 @@
 //     首个有效读样本起 500 ms 线性淡入，回送包络不超过淡入的斜坡；最后恢复为 Run；
 //   - 全程输出与参照安全链逐位相同。
 //
+// 采样率改了又改回（Output 48 → 96 → 48 kHz，其间 Input 一块没跑）：Input 下一块看到的采样率与自己一致，
+// 只是环头的 epoch 变了。这是一次格式变化重同步，不走上面的不一致路径：
+//   - 格式变化重同步恰好一次，没有别的重同步；配对位一直为 1、不一致位一直为 0，安全状态一直是 Run（不重新淡入）；
+//   - 旧读头 5 ms 淡出，之后到新读头的首个样本（D 之后）读头里逐位是 0，不读留在环里的旧帧；再之后回送回来；
+//   - 全程输出与参照安全链逐位相同。
+//
 // 暂缺（不是实现被改动）：
 //   - Input 一端单独换采样率造成的不一致：参照安全链按一个采样率构造，试验台的记录器不跟着换，这条路径
 //     只在 tests/core/timing/test_rate_mismatch.cpp 里验（环路层直接 prepare 到另一个采样率）。
@@ -29,6 +35,7 @@
 //   ⛔ 环路层不比较环头里的采样率（配对位只看写权）→ 不一致期间回送照读，输出不再等于干声；
 //   ⛔ 不一致时回送直接截成 0 而不淡出 → 淡出的阶跃判据变红；
 //   ⛔ 不一致期间仍算有对端（恢复一致不按新配对）→ 恢复时记一次格式变化重同步，新配对的断言变红；
+//   ⛔ 环路层不看环头的 epoch → 采样率改了又改回时不重同步，重同步计数与读头的静音段变红；
 //   ⛔ 同采样率重新 prepare 时也重建安全链 → 重新淡入，输出与对照运行不再逐位相同；
 //   ⛔ 同采样率重新 prepare 时也按「换采样率」重来域 → 流被打断，输出与对照运行不再逐位相同；
 //   ⛔ 换采样率时不重新分配延迟线 → D 仍是 4800，回声不在 9600。
@@ -136,6 +143,7 @@ public:
         sameRate(v);
         rateChange(v);
         rateMismatch(v);
+        rateRoundTrip(v);
         return v.ok();
     }
 
@@ -295,6 +303,59 @@ private:
         RIG_CHECK(v, !sameBits(rec.outLeft, rec.dryLeft, end - 24000, end));
         // 恢复一致是新配对，不是格式变化重同步（不一致期间不算有对端）
         RIG_EQ(v, host->inputStatus().resyncByReason[static_cast<std::size_t>(rinne::loop::SyncReason::kFormat)], 0u);
+        RIG_CHECK(v, rec.matchesReference());
+    }
+
+    // 同一个正在响的环路。Output 在 cycle 300 的周期边界上连着改到 96 kHz 又改回 48 kHz，中间不跑周期
+    static void rateRoundTrip(Verdict& v)
+    {
+        constexpr std::size_t kSwitchAt = 300;
+        constexpr std::size_t kEnd = 300 + 188; // 之后约 1 s
+        constexpr std::size_t kDelay = 4800;
+        constexpr std::size_t kResyncFade = 240; // 重同步时旧读头的 5 ms 淡出
+
+        auto host = makeHost(kSr, kBlock);
+        REQUIRE(host != nullptr);
+        host->setBlockScripts(fixedBlocks(kBlock), fixedBlocks(kBlock));
+        Recorder rec(*host, tones());
+        const rinne::engine::EngineParams p = loopParams(50.0f, 50.0f, 100.0f);
+        const auto state = [&] { return static_cast<SafetyState>(host->inputSafetyDiag().state); };
+
+        for (std::size_t i = 0; i < kSwitchAt; ++i)
+        {
+            rec.cycle(i, p);
+        }
+        const std::size_t at = rec.outLeft.size();
+        RIG_EQ(v, static_cast<int>(state()), static_cast<int>(SafetyState::Run));
+        RIG_EQ(v, host->inputStatus().resyncCount, 0u);
+        RIG_CHECK(v, !sameBits(rec.outLeft, rec.dryLeft, at - 24000, at)); // 回送在响
+
+        host->prepareOutput(96000.0, kBlock);
+        host->prepareOutput(48000.0, kBlock);
+        bool alwaysPaired = true;
+        bool alwaysRun = true;
+        for (std::size_t i = kSwitchAt; i < kEnd; ++i)
+        {
+            rec.cycle(i, p);
+            const auto& status = host->inputStatus();
+            alwaysPaired = alwaysPaired && status.paired == 1u && status.rateMismatch == 0u;
+            alwaysRun = alwaysRun && state() == SafetyState::Run;
+        }
+        const std::size_t end = rec.outLeft.size();
+        RIG_CHECK(v, alwaysPaired);
+        RIG_CHECK(v, alwaysRun);
+        RIG_EQ(v, host->inputStatus().peerSampleRate, 48000u);
+        RIG_EQ(v, host->inputStatus().resyncByReason[static_cast<std::size_t>(rinne::loop::SyncReason::kFormat)], 1u);
+        RIG_EQ(v, host->inputStatus().resyncCount, 1u);
+
+        // 旧读头从切换处起淡出（不是硬切），5 ms 后到 D 之前读头里逐位是 0：不读重新发布之前留在环里的帧
+        const auto& tap = rec.reference.tapLeft;
+        RIG_CHECK(v, peakOf(tap, at, at + kResyncFade) > 0.0f);
+        RIG_CHECK(v, allZero(tap, at + kResyncFade, at + kDelay));
+        RIG_CHECK(v, allZero(rec.reference.tapRight, at + kResyncFade, at + kDelay));
+        // 新读头 D 之后接上，回送回来
+        RIG_CHECK(v, peakOf(tap, at + kDelay, at + kDelay + 2 * kBlock) > 0.0f);
+        RIG_CHECK(v, !sameBits(rec.outLeft, rec.dryLeft, end - 24000, end));
         RIG_CHECK(v, rec.matchesReference());
     }
 
