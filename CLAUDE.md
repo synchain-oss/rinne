@@ -42,7 +42,7 @@
 - 一律从 `origin/feature/v1` 拉子支线；一个 PR 尽量不超过 800 行新写代码。
 - commit 与 PR 标题：`type(scope): 中文描述`，type 取 feat/fix/docs/test/refactor/perf/ci/build/chore/style/revert/harden/release/merge。
 - 已推送的分支不 rebase、不 force-push；不用 `--no-verify`，不跳过 hooks。坏 commit 的补救是新分支 cherry-pick 改正、关旧 PR 开新 PR。
-- GitHub 写操作（推送、开 PR、评论、合并、dispatch）只经 `scripts/maintainer/` 的包装脚本，不切换本机的 gh 登录账号。
+- GitHub 写操作（推送、开 PR、评论、合并、dispatch、开 issue、加减标签）只经 `scripts/maintainer/` 的包装脚本，不切换本机的 gh 登录账号。
 - 子 PR review 干净后由 `scripts/maintainer/pr-merge.ps1` squash 合入主支线；改到基础设施的不自合，交维护者批准。基础设施即合并判据本身（CI 与它调用的脚本、维护者脚本、hooks、gates、检查脚本、评审 bot 与共用库、合并时运行的构建与打包、格式、规范化与合规配置、工具钉版、本文件等），逐条路径以 `scripts/lib/infra-paths.mjs` 为唯一真源。
 - 本机记录文件里的豁免、批准与外部评论处理只把决定绑定到确切的 head 并留痕，不是认证（agent 也以 DLsnows 操作）：`by: "user"` 只在维护者明确指示后写，`-Check` / `-Merge` 打印所依据的每条记录。
 - 外部贡献走 fork → `dev`，见 CONTRIBUTING。
@@ -66,7 +66,7 @@
 - PR 同样恰好一个 `type/` 加一个 `prio/`，有关联 issue 时沿用它的。
 - `prio/P0`、`flag/release-blocker`、`type/security` 影响大，agent 只向维护者建议，不自己打；维护者已在关联 issue 上打过的可以沿用。建议其中任何一个时，都加 `status/needs-decision` 并在正文写明；建议 P0 时先不打 `prio/`（这是上面「恰好一个」的唯一例外），建议 `type/security` 时先打最接近的其他 `type/`。漏洞先走私有漏洞报告，不开公开 issue。
 - `flag/frozen-contract` 的范围以 §5 的冻结面为准；标签说明是各仓共用的，只举了例子。
-- 包装脚本目前不能开 issue、也不能打标签：在脚本支持之前，agent 把该打的标签写在交接里，由维护者打。
+- 开 issue、加减标签只经 `scripts/maintainer/issue.ps1`：先演练，看过会发出的请求，再用同样的参数加 `-Apply -Plan <指纹>` 执行。上面三个只能建议的标签它既不加也不减，沿用时也由维护者打；它不能关闭 issue、改正文；给已有的 issue 或 PR 建议 P0 时，先用评论写明 P0 与理由，再摘 `prio/`。
 - 打 `status/in-progress` 时留的评论写明对应的分支或 PR，不写主机名或设备名（§0.2 优先于标签说明里的「哪台电脑」）。
 
 ## §3 本地 gates 与静态检查
