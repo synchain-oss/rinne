@@ -10,7 +10,8 @@
 #        最近一条 bot 总结的机读尾注；缺失、多于一行、条数与正文不符或审的不是该 head → 「bot 结论不可用」，退出 2
 #   -Wait -Pr <n> -Head <sha40> [-TimeoutMin 9]
 #        等 feature 线的 required checks 与 claude-pr-review 在该 head 上都跑完；head 上已经有 pr-agent-claude 的
-#        check 时也等它（任何 completed 结论都接受）。单次最多 9 分钟，没跑完退出 3，head 变了退出 4
+#        check 时也等它（任何 completed 结论都接受）。只看 pull_request 事件的运行，手动 dispatch 的同名 check 不算；
+#        同一个 workflow 有更晚的运行没结束时，之前的结果按还在跑处理。单次最多 9 分钟，没跑完退出 3，head 变了退出 4
 #   -WaitMerged -Pr <n> [-TimeoutMin 9]        等 PR 合入；单次最多 9 分钟，没合入退出 3
 #   -Sweep -Since <ISO>
 #        全仓（含已合并 / 已关闭的 PR 与 issue）晚于该时间、我方还没回应的评论（含 pr-agent 的）
@@ -249,6 +250,7 @@ function Invoke-SelfTest {
         $posted = [System.Collections.Generic.List[object]]::new()
         $log = [System.Collections.Generic.List[string]]::new()
         $checks = Read-RinneFixture 'pr3-check-runs.json'
+        $wf = @{ Runs = Read-RinneFixture 'pr3-runs.json' }
         $routes = [ordered]@{
             'collaborators/DLsnows/permission' = { 'admin' }
             'collaborators/ghost/permission'   = { @{ Code = 1; Out = ''; Err = 'gh: Not Found (HTTP 404)' } }
@@ -276,6 +278,7 @@ function Invoke-SelfTest {
                 Read-RinneFixture 'pr3-threads.json'
             }
             'check-runs'                       = { $checks }
+            'actions/runs\?event=pull_request&head_sha=' = { $wf.Runs }
             'repos/\S+/issues\?state=all'      = { @([pscustomobject]@{ number = 3; state = 'closed'; pull_request = @{ url = 'x' } }) }
         }
         Set-RinneFake (New-RinneFake -Routes $routes -Log $log)
@@ -313,12 +316,39 @@ function Invoke-SelfTest {
         Add-RinneCase $cases '-Wait bot 还没跑完' $true ((Get-WaitState 3 $head).State -eq 'pending')
         # pr-agent-claude 不是 required check：head 上出现这个 check 才等它；任何 completed 结论都接受；没有就不要求
         $checks.check_runs = @($savedChecks.check_runs | ForEach-Object { Copy-RinneObject $_ })
-        $checks.check_runs += [pscustomobject]@{ id = 9; name = 'pr-agent-claude / pr-agent'; status = 'in_progress'; conclusion = $null; head_sha = $head; details_url = 'u' }
+        $checks.check_runs += [pscustomobject]@{ id = 9; name = 'pr-agent-claude / pr-agent'; status = 'in_progress'; conclusion = $null; head_sha = $head; details_url = 'https://github.com/synchain-oss/rinne/actions/runs/38203700250/job/9' }
         Add-RinneCase $cases '-Wait pr-agent 的 check 还在跑时等它' $true ((Get-WaitState 3 $head).State -eq 'pending')
         $checks.check_runs[-1].status = 'completed'; $checks.check_runs[-1].conclusion = 'failure'
         Add-RinneCase $cases '-Wait pr-agent 的 check 跑完（failure 也接受）' $false ((Get-WaitState 3 $head).State -ne 'done')
         $checks.check_runs = @($checks.check_runs | Where-Object name -ne 'pr-agent-claude / pr-agent')
         Add-RinneCase $cases '-Wait head 上没有 pr-agent 的 check 时不要求' $false ((Get-WaitState 3 $head).State -ne 'done')
+        # 旧运行的结果不能当成最终结果：docs-truth 出自 38203700245（format.yml），后面再来一次同一个 workflow 的运行
+        $laterRun = { param($status, $path) [pscustomobject]@{ id = 38209999010; path = $path; event = 'pull_request'; head_sha = $head; status = $status; conclusion = $null } }
+        $formatPath = @($wf.Runs.workflow_runs | Where-Object id -eq 38203700245)[0].path
+        $withRun = { param($run) $wf.Runs = Read-RinneFixture 'pr3-runs.json'; $wf.Runs.workflow_runs = @($wf.Runs.workflow_runs) + @($run) }
+        foreach ($old in 'cancelled', 'success') {
+            $checks.check_runs = @($savedChecks.check_runs | ForEach-Object { Copy-RinneObject $_ })
+            @($checks.check_runs | Where-Object name -eq 'docs-truth')[0].conclusion = $old
+            foreach ($running in 'queued', 'in_progress') {
+                & $withRun (& $laterRun $running $formatPath)
+                $w = Get-WaitState 3 $head
+                Add-RinneCase $cases "-Wait 旧运行是 $old、同一个 workflow 更晚的运行 $($running)：还在跑" $true ($w.State -eq 'pending' -and $null -eq @($w.Checks | Where-Object Name -eq 'docs-truth')[0].Conclusion)
+            }
+            & $withRun (& $laterRun 'completed' $formatPath)
+            Add-RinneCase $cases "-Wait 旧运行是 $old、更晚的运行也已结束：跑完" $false ((Get-WaitState 3 $head).State -ne 'done')
+        }
+        & $withRun (& $laterRun 'in_progress' '.github/workflows/other.yml')
+        Add-RinneCase $cases '-Wait 没结束的是别的 workflow：不受影响' $false ((Get-WaitState 3 $head).State -ne 'done')
+        # 手动 dispatch 的同名 check 编号更大：-Wait 既不等它，也不拿它的结论
+        $wf.Runs = Read-RinneFixture 'pr3-runs.json'
+        $manual = Copy-RinneObject @($checks.check_runs | Where-Object name -eq 'docs-truth')[0]
+        $manual.id = 114662999010; $manual.status = 'in_progress'; $manual.conclusion = $null; $manual.details_url = 'https://github.com/synchain-oss/rinne/actions/runs/38209999011/job/1'
+        $checks.check_runs = @($checks.check_runs) + $manual
+        Add-RinneCase $cases '-Wait 手动 dispatch 的同名 check 还在跑：不等它' $false ((Get-WaitState 3 $head).State -ne 'done')
+        $manual.status = 'completed'; $manual.conclusion = 'success'
+        @($checks.check_runs | Where-Object name -eq 'docs-truth')[0].status = 'in_progress'
+        Add-RinneCase $cases '-Wait 手动 dispatch 的同名绿不代替还在跑的 PR 检查' $true ((Get-WaitState 3 $head).State -eq 'pending')
+        $checks.check_runs = @($savedChecks.check_runs | ForEach-Object { Copy-RinneObject $_ })
 
         $sw = Get-SweepReport '2026-10-12T04:00:00Z'
         Add-RinneCase $cases '-Sweep 已合并的 PR 也扫，已回应的不列' $false (@($sw.Unanswered).Count -ne 0 -or -not ($log | Where-Object { $_ -match 'issues\?state=all' }))
