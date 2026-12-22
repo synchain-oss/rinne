@@ -7,7 +7,7 @@
 #   - 工作树的 gitleaks 扫 HEAD 里每个跟踪文件的导出（checkout-index，不受 export-ignore 影响）：CI 的 checkout 里只有
 #     入库的文件，本机工作树里还可能有被忽略的构建产物；
 #   - PR 标题与正文由 pr-open 在发出前检查，这里没有 PR。
-# G3 跑的 --only 清单由 Test-RinneGates 对着 compliance.yml 原文核对，workflow 加了检查而这里没跟上时自测变红。
+# G3 跑的 --only 清单由 Test-RinneGates 对着 compliance.yml 原文核对，workflow 加了检查而这里没跟上、或有一处调用认不出时自测变红。
 # 工具先找环境变量，再找 git config（主 clone 的本地配置对它的所有 worktree 生效），最后退回 PATH；键名见 $Tools。
 # prettier 配成 prettier.cjs 这类脚本时用钉版 node 运行。版本由 G1 对着钉版文件逐个核对。
 
@@ -193,20 +193,58 @@ function Invoke-Compliance($Ctx) {
     } finally { $left = Remove-RinneTempDir -Path $tmp -WaitSeconds 5; if ($left) { Write-Warning "临时目录没清掉：$left" } }
 }
 
-# workflow 里 run-checks 的 compliance 组用到的 --only，按出现顺序。
-function Get-WorkflowOnly([string]$Yaml) {
-    @([regex]::Matches($Yaml, 'run-checks\.mjs --group compliance --only ([\w-]+)') | ForEach-Object { $_.Groups[1].Value })
+# workflow 里（注释行除外）每一处 run-checks，按出现顺序：Kind 是 only（Name 是检查名）、self-test（compliance 组的自测）、
+# mutation-check 或 unknown。参数的先后、引号与 \ 续行不影响；认不出的写法一律是 unknown，由 Test-WorkflowParity 判红，不静默漏掉。
+function Get-WorkflowCalls([string]$Yaml) {
+    $code = (@($Yaml -split '\r?\n' | Where-Object { $_ -notmatch '^\s*#' }) -join "`n") -replace '\\\n\s*', ' '
+    foreach ($m in [regex]::Matches($code, '(?i)run-checks(?<rest>(?:(?!run-checks)[^\n;&|])*)')) {
+        $words = @(($m.Groups['rest'].Value -replace '\s#.*$', '') -split '\s+' | ForEach-Object { $_.Trim('"', "'") } | Where-Object { $_ })
+        $opt, $odd = @{}, ($words.Count -eq 0 -or $words[0] -cne '.mjs')
+        for ($i = 1; $i -lt $words.Count; $i++) {
+            $w = $words[$i]
+            if ($opt.ContainsKey($w)) { $odd = $true }
+            if ($w -cin '--self-test', '--mutation-check') { $opt[$w] = $true }
+            elseif ($w -cin '--group', '--only', '--needles' -and $i + 1 -lt $words.Count) { $opt[$w] = $words[++$i] }
+            else { $odd = $true }
+        }
+        $keys = (@($opt.Keys | Where-Object { $_ -cne '--needles' }) | Sort-Object) -join ' '
+        $ours = -not $opt.ContainsKey('--group') -or $opt['--group'] -ceq 'compliance'
+        $kind = if ($odd -or -not $ours) { 'unknown' }
+        elseif ($keys -cin '--only', '--group --only' -and $opt['--only'] -cmatch '^[\w-]+$') { 'only' }
+        elseif ($keys -ceq '--group --self-test') { 'self-test' }
+        elseif ($keys -ceq '--mutation-check') { 'mutation-check' }
+        else { 'unknown' }
+        [pscustomobject]@{ Kind = $kind; Name = $kind -eq 'only' ? $opt['--only'] : ''; Text = $m.Value.Trim() }
+    }
+}
+
+# G3 与 workflow 对得上：每一处调用都认得出，恰好一处 compliance 组自测、一处变异检查（本体在 45-mutation.ps1），
+# 其余的 --only 与 $Only 逐项一致、顺序相同。
+function Test-WorkflowParity([string]$Yaml, [string[]]$Only) {
+    $calls = @(Get-WorkflowCalls $Yaml)
+    $of = { param($k) @($calls | Where-Object Kind -CEQ $k) }
+    $names = @(& $of 'only' | ForEach-Object Name)
+    @(& $of 'unknown').Count -eq 0 -and @(& $of 'self-test').Count -eq 1 -and @(& $of 'mutation-check').Count -eq 1 -and
+    $names.Count -gt 0 -and ($names -join ',') -ceq ($Only -join ',')
 }
 
 # 自测（运行器传入仓根）：G3 的 --only 清单与 compliance.yml 一致；workflow 多一项或少一项都要被认出来。
 function Test-RinneGates([string]$Root) {
     $yml = Get-Content -LiteralPath (Join-Path $Root '.github/workflows/compliance.yml') -Raw
-    $same = { param($a, $b) (@($a) -join ',') -ceq (@($b) -join ',') }
-    $real = Get-WorkflowOnly $yml
-    $extra = Get-WorkflowOnly ($yml + "`n          node scripts/run-checks.mjs --group compliance --only newcheck")
-    [pscustomobject]@{ Label = 'G3 的 --only 清单与 compliance.yml 逐项一致'; Bad = $false; Passed = $real.Count -gt 0 -and (& $same $real $script:ComplianceOnly) }
-    [pscustomobject]@{ Label = 'compliance.yml 新增一项检查时 G3 对不上'; Bad = $true; Passed = -not (& $same $extra $script:ComplianceOnly) }
-    [pscustomobject]@{ Label = 'G3 少跑一项时对不上'; Bad = $true; Passed = -not (& $same $real @($script:ComplianceOnly | Select-Object -SkipLast 1)) }
+    $plus = { param($line) Test-WorkflowParity "$yml`n          $line" $script:ComplianceOnly }
+    [pscustomobject]@{ Label = 'G3 的 --only 清单与 compliance.yml 逐项一致，每一处 run-checks 都认得出'; Bad = $false; Passed = Test-WorkflowParity $yml $script:ComplianceOnly }
+    [pscustomobject]@{ Label = 'G3 少跑一项时对不上'; Bad = $true; Passed = -not (Test-WorkflowParity $yml @($script:ComplianceOnly | Select-Object -SkipLast 1)) }
+    # compliance.yml 里多出一处调用：不管用哪种写法都要对不上
+    $rc = 'node scripts/run-checks.mjs'
+    foreach ($line in "$rc --group compliance --only newcheck", "$rc --only newcheck --group compliance", "$rc  --only  'newcheck'",
+        "$rc --group compliance \`n            --only newcheck", "$rc --group=compliance --only=newcheck", "$rc --group compliance", $rc,
+        "$rc --group docs --only labels", "$rc --only `"`$CHECK`"", "node `"scripts/run-checks.mjs`" --only newcheck",
+        "$rc --group compliance --self-test", "$rc --mutation-check", 'npm run run-checks') {
+        [pscustomobject]@{ Label = "compliance.yml 多一处「$($line -replace '\s+', ' ')」时 G3 对不上"; Bad = $true; Passed = -not (& $plus $line) }
+    }
+    [pscustomobject]@{ Label = 'compliance.yml 的注释里提到 run-checks 不算调用'; Bad = $false; Passed = & $plus "# $rc --group compliance --only newcheck" }
+    $swapped = $yml -creplace '--group compliance --only (offline|spdx)\b', '--only $1 --group compliance'
+    [pscustomobject]@{ Label = '参数换了先后仍对得上'; Bad = $false; Passed = $swapped -cne $yml -and (Test-WorkflowParity $swapped $script:ComplianceOnly) }
     [pscustomobject]@{ Label = 'G4 子支线上要查分支名'; Bad = $false; Passed = $null -eq (Get-BranchCheckSkip 'feat/gate-followups' 'origin/feature/v1') }
     [pscustomobject]@{ Label = 'G4 HEAD 就是 base 分支时跳过分支名检查并写明原因'; Bad = $true; Passed = (Get-BranchCheckSkip 'feature/v1' 'origin/feature/v1') -match 'base 分支 feature/v1' }
     [pscustomobject]@{ Label = 'G4 游离 HEAD 仍跳过分支名检查'; Bad = $true; Passed = (Get-BranchCheckSkip '' 'origin/feature/v1') -match '游离' }

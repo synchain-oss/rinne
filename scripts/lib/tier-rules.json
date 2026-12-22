@@ -1,12 +1,14 @@
 {
-  "about": "本地 gates 的定档规则，由 scripts/lib/Tiers.psm1 读取（gates.ps1 与合并时的 pr-merge 共用）。git diff <Base>...HEAD 里每个文件：命中 quick 白名单的是 Quick，其余至少是 default；rules 只往上抬，取命中规则的最高档；整个 diff 取各文件的最高档，卡片规定的档只能再往上抬。正则一律不区分大小写，对仓内相对路径（正斜杠）匹配。ignoredInputs：被 .gitignore 忽略、构建却会读的文件，存在即算工作区不干净。gates：各档必须有的 gate；档里的条目没有 gates.d 模块注册时，requires 列的路径在工作树或基线上存在就判 FAIL，都不存在才记 SKIP 并写明原因。cases：gates.ps1 -SelfTest 的表驱动用例；want 是最低档，ask 是本次选的档，fail 表示所选档低于最低档、必须判 FAIL。",
+  "about": "本地 gates 的定档规则，由 scripts/lib/Tiers.psm1 读取（gates.ps1 与合并时的 pr-merge 共用）。git diff <Base>...HEAD 里每个文件：命中 quick 白名单的是 Quick，其余至少是 default；rules 只往上抬，取命中规则的最高档；整个 diff 取各文件的最高档，卡片规定的档只能再往上抬。正则一律不区分大小写，对仓内相对路径（正斜杠）匹配。ignoredInputs：被 .gitignore 忽略、构建却会读的文件，存在即算工作区不干净。scripts/lib/ 按文件逐个列进白名单，只收检查、gates 与维护者脚本用的公共模块；新加的模块默认 Standard，构建或打包专用的不列进来，要更高的档就在 rules 里写。gates：各档必须有的 gate；档里的条目没有 gates.d 模块注册时，requires 列的路径在工作树或基线上存在就判 FAIL，都不存在才记 SKIP 并写明原因。cases：gates.ps1 -SelfTest 的表驱动用例；want 是最低档，ask 是本次选的档，fail 表示所选档低于最低档、必须判 FAIL。",
   "tiers": ["Quick", "Standard", "Full"],
   "default": "Standard",
   "quick": [
     "^docs/",
     "^(?!(?:src|tests|tools|cmake|third_party|web|web-preview|packaging)/).*\\.md$",
     "^\\.github/(?:ISSUE_TEMPLATE/|pull_request_template\\.md$|CODEOWNERS$|labels\\.json$)",
-    "^scripts/(?:hooks|maintainer|checks\\.d|lib)/",
+    "^scripts/(?:hooks|maintainer|checks\\.d)/",
+    "^scripts/lib/(?:(?:Locks|PremergeLatch|StdHandles|TempDir|Tiers)\\.psm1|tier-rules\\.json)$",
+    "^scripts/lib/(?:check-kit|docs-kit|infra-paths|privacy-needles|rules|safe-rm)\\.mjs$",
     "^scripts/[^/]+\\.mjs$",
     "^scripts/(?:gates\\.ps1|bootstrap-tools\\.ps1|gates\\.d/1\\d-[^/]+\\.ps1)$",
     "^\\.(?:gitignore|prettierignore|prettierrc\\.json|editorconfig|gitleaks\\.toml|clang-format)$",
@@ -42,7 +44,8 @@
       "tier": "Full",
       "re": "^scripts/(?:gates\\.d/[4-9]\\d-|package|stress)",
       "why": "压测、页面冒烟、打包的 gate 模块与脚本"
-    }
+    },
+    { "tier": "Full", "re": "^scripts/lib/release-version\\.ps1$", "why": "打包与发版共用的版本号模块" }
   ],
   "ignoredInputs": ["CMakeUserPresets.json"],
   "gates": [
@@ -142,6 +145,23 @@
       ],
       "want": "Quick"
     },
+    {
+      "files": [
+        "scripts/lib/PremergeLatch.psm1",
+        "scripts/lib/StdHandles.psm1",
+        "scripts/lib/TempDir.psm1",
+        "scripts/lib/Tiers.psm1",
+        "scripts/lib/check-kit.mjs",
+        "scripts/lib/docs-kit.mjs",
+        "scripts/lib/infra-paths.mjs",
+        "scripts/lib/privacy-needles.mjs",
+        "scripts/lib/rules.mjs",
+        "scripts/lib/safe-rm.mjs"
+      ],
+      "want": "Quick"
+    },
+    { "files": ["scripts/lib/new-module.ps1"], "want": "Standard" },
+    { "files": ["scripts/lib/new-module.mjs"], "want": "Standard" },
     { "files": [".github/workflows/build.yml"], "want": "Standard" },
     { "files": [".gitattributes"], "want": "Standard" },
     { "files": ["LICENSE"], "want": "Standard" },
@@ -178,6 +198,7 @@
     { "files": ["scripts/gates.d/40-stress.ps1"], "want": "Full" },
     { "files": ["scripts/gates.d/45-mutation.ps1"], "want": "Full" },
     { "files": ["scripts/package.ps1"], "want": "Full" },
+    { "files": ["scripts/lib/release-version.ps1"], "want": "Full" },
     { "files": ["scripts/stress.ps1"], "want": "Full" },
     { "files": ["docs/a.md", "web/input/app.js"], "want": "Full" },
     { "files": ["docs/a.md"], "card": "Standard", "want": "Standard" },
@@ -188,6 +209,7 @@
     { "files": ["src/core/a.cpp"], "ask": "Quick", "want": "Standard", "fail": true },
     { "files": ["TESTS/core/x.cpp"], "ask": "Quick", "want": "Standard", "fail": true },
     { "files": ["scripts/build.ps1"], "ask": "Quick", "want": "Standard", "fail": true },
+    { "files": ["scripts/lib/release-version.ps1"], "ask": "Quick", "want": "Full", "fail": true },
     { "files": ["web/x.js"], "ask": "Standard", "want": "Full", "fail": true },
     { "files": ["README.md"], "card": "Standard", "ask": "Quick", "want": "Standard", "fail": true },
     { "files": ["README.md"], "card": "Full", "ask": "Standard", "want": "Full", "fail": true }

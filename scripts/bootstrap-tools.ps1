@@ -4,14 +4,14 @@
 # 按钉版文件把本机工具装进 -ToolsDir，或检查本机的 hooks 配置。
 #   pwsh scripts/bootstrap-tools.ps1 [-ToolsDir <目录>] [-Tools node,gitleaks,…] [-Python <python>]
 #   pwsh scripts/bootstrap-tools.ps1 -CheckHooks
-#   pwsh scripts/bootstrap-tools.ps1 -SelfTest      纯函数的正反例（gates 的自测会调用）
+#   pwsh scripts/bootstrap-tools.ps1 -SelfTest      正反例，不联网、只写临时目录（gates 的自测会调用）
 # -ToolsDir 缺省取环境变量 RINNE_TOOLS_DIR，两者都没有就停下。相对路径按当前目录解析成绝对路径
 # （TempDir.psm1 的建目录入口只收绝对路径，所以先归一一次，函数本身不放宽）。版本取自仓内钉版文件：.node-version、.gitleaks-version、
 # .actionlint-version、.prettier-version；clang-format 与 reuse 取 requirements-tools.txt。ninja 还没有钉版文件、
 # pluginval 的钉版文件构建骨架入库时才有，两者先用下面清单里的版本，只在 -Tools 点名或钉版文件出现后才装。
 # 档案工具：每个包先下载进自己新建的空目录，sha256 与清单逐字一致才解开，原始档案随解开的文件一起放进
 # <工具>-<版本>/.rinne-archive/，整个目录最后一步才改名到位。已有同名目录时先核档案的 sha256，再把解开的每个文件与
-# 档案里的条目逐个比对，最后核版本；任何一步对不上就停下，不覆盖、不删除。
+# 档案里的条目逐个比对，目录里也不许有档案之外的文件，最后核版本；任何一步对不上就停下，不覆盖、不删除。
 # Python 工具（clang-format、reuse，以及字体检查要的 fontTools 与 brotli）：装进按 requirements-tools.txt 内容命名的独立 venv，
 # 分两步装，见该文件头注：
 # 先按哈希装 reuse 的构建后端 poetry-core，再关掉构建隔离、除 reuse 外只收 wheel，按哈希装其余各项。装失败就删掉这次
@@ -131,8 +131,9 @@ function Test-Installed([string]$Exe, [string[]]$Arguments, [string]$Version, [s
     ($p.ExitCode -eq 0) -and ("$($out.Result)$err" -match "(?<![\d.])$([regex]::Escape($Version))(?![\d.])")
 }
 
-# 档案（zip 或 tgz）里每个普通文件都要在 Dest 下有一份逐字节相同的（按 sha256 比）。返回对不上或缺失的条目数；
-# 档案里一个文件都没有也算 1。
+# 档案（zip 或 tgz）里每个普通文件都要在 Dest 下有一份逐字节相同的（按 sha256 比），Dest 下也不许有档案里没有的文件
+# （塞进工具目录的 DLL 会被程序优先加载）。返回对不上、缺失与多出来的个数；档案里一个文件都没有也算 1。
+# 留在 Dest/.rinne-archive/ 下的这份档案自己不算多出来的；指向别处的链接一律算（遍历不会跟进去）。
 function Test-Unpacked([string]$Archive, [string]$Dest) {
     $entries = [System.Collections.Generic.List[object]]::new()
     $hash = { param($s) [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($s ?? [IO.MemoryStream]::new())) }
@@ -148,10 +149,55 @@ function Test-Unpacked([string]$Archive, [string]$Dest) {
         } finally { $in.Dispose() }
     }
     if (-not $entries.Count) { return 1 }
-    @($entries | Where-Object {
-            $p = Join-Path $Dest $_[0]
+    $root = (Get-Item -LiteralPath $Dest -Force).FullName
+    $known = [System.Collections.Generic.HashSet[string]]::new($IsWindows ? [StringComparer]::OrdinalIgnoreCase : [StringComparer]::Ordinal)
+    $null = $known.Add([IO.Path]::GetFullPath([IO.Path]::Combine($root, '.rinne-archive', [IO.Path]::GetFileName($Archive))))
+    $bad = @($entries | Where-Object {
+            $p = [IO.Path]::GetFullPath((Join-Path $root $_[0]))
+            $null = $known.Add($p)
             -not (Test-Path -LiteralPath $p -PathType Leaf) -or (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne $_[1]
         }).Count
+    $extra = @(Get-ChildItem -LiteralPath $root -Recurse -Force | Where-Object {
+            (-not $_.PSIsContainer -or $_.Attributes.HasFlag([IO.FileAttributes]::ReparsePoint)) -and -not $known.Contains($_.FullName)
+        }).Count
+    $bad + $extra
+}
+
+# Test-Unpacked 的自测：在临时目录里做一份小档案（zip 与 tgz 各一遍），解开后逐项动手脚。返回用例 @(标签, 该判红, 判出的个数)。
+function Get-UnpackedCases {
+    foreach ($kind in 'zip', 'tgz') {
+        $tmp = New-RinneTempDir -Prefix 'rinne-bootstrap-'
+        try {
+            $src, $dest = (Join-Path $tmp 'src'), (Join-Path $tmp 'dest')
+            $null = New-Item -ItemType Directory -Path (Join-Path $src 'bin'), (Join-Path $dest '.rinne-archive')
+            Set-Content -LiteralPath (Join-Path $src 'tool.exe') -Value 'tool'
+            Set-Content -LiteralPath (Join-Path $src 'bin/lib.js') -Value 'lib'
+            $kept = Join-Path $dest ".rinne-archive/tool.$kind"
+            if ($kind -eq 'zip') {
+                [IO.Compression.ZipFile]::CreateFromDirectory($src, $kept)
+                [IO.Compression.ZipFile]::ExtractToDirectory($kept, $dest)
+            } else {
+                $gz = [IO.Compression.GZipStream]::new([IO.File]::Create($kept), [IO.Compression.CompressionMode]::Compress)
+                try { [System.Formats.Tar.TarFile]::CreateFromDirectory($src, $gz, $false) } finally { $gz.Dispose() }
+                $gz = [IO.Compression.GZipStream]::new([IO.File]::OpenRead($kept), [IO.Compression.CompressionMode]::Decompress)
+                try { [System.Formats.Tar.TarFile]::ExtractToDirectory($gz, $dest, $false) } finally { $gz.Dispose() }
+            }
+            , @("工具目录（$kind）：解开后原样", $false, (Test-Unpacked $kept $dest))
+            foreach ($rel in 'version.dll', 'bin/evil.js', '.rinne-archive/evil.dll') {
+                $f = Join-Path $dest $rel
+                Set-Content -LiteralPath $f -Value 'x'
+                , @("工具目录（$kind）：多出 $rel", $true, (Test-Unpacked $kept $dest))
+                [IO.File]::Delete($f)
+            }
+            Set-Content -LiteralPath (Join-Path $dest 'tool.exe') -Value 'changed'
+            , @("工具目录（$kind）：文件被改过", $true, (Test-Unpacked $kept $dest))
+            [IO.File]::Delete((Join-Path $dest 'tool.exe'))
+            , @("工具目录（$kind）：少了文件", $true, (Test-Unpacked $kept $dest))
+        } finally {
+            $left = Remove-RinneTempDir -Path $tmp
+            if ($left) { Write-Warning $left }
+        }
+    }
 }
 
 # 下载、核对、解开一个包；返回入口文件的路径。
@@ -170,7 +216,7 @@ function Install-Archive([string]$Name, $Spec, [string]$Node) {
         if (-not (Test-Path -LiteralPath $kept -PathType Leaf)) { throw "$Name-$ver 里没有留下原始档案，核对不了；不覆盖，请先手动移走该目录" }
         if ((Get-FileHash -LiteralPath $kept -Algorithm SHA256).Hash -ne $sha) { throw "$Name-$ver 留下的档案与清单的 sha256 不符；不覆盖，请先手动移走" }
         $changed = Test-Unpacked $kept $dest
-        if ($changed) { throw "$Name-$ver 里有 $changed 个文件与档案不一致；不覆盖，请先手动移走" }
+        if ($changed) { throw "$Name-$ver 里有 $changed 个文件与档案不一致（被改过、缺失或多出来的）；不覆盖，请先手动移走" }
         if (-not (Test-Installed $entry @($Spec.Args) $ver $via)) { throw "$Name-$ver 核对不过版本；不覆盖，请先手动移走" }
         Write-Host "[已装] $Name $ver（档案与解开的文件逐个核对过）"
         return $entry
@@ -312,7 +358,7 @@ if ($SelfTest) {
         @('工具目录：绝对路径原样保留', $false, ((Resolve-RinneToolsDir -Path $abs -Base $work) -cne $abs)),
         @('工具目录：带 .. 的相对路径也归一', $false, ((Resolve-RinneToolsDir -Path ([IO.Path]::Combine('a', '..', 'b')) -Base $work) -cne [IO.Path]::Combine($work, 'b'))),
         @('工具目录：基准目录没给时按当前位置解析', $false, (-not [IO.Path]::IsPathFullyQualified((Resolve-RinneToolsDir -Path 'tools'))))
-    )
+    ) + @(Get-UnpackedCases)
     $failed = @($cases | Where-Object { [bool]$_[2] -ne $_[1] })
     $failed | ForEach-Object { Write-Host "自测未通过：$($_[0])" }
     Write-Host ('bootstrap-tools --self-test：{0}（{1} 项）' -f ($failed ? '失败' : '通过'), $cases.Count)
