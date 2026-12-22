@@ -67,6 +67,8 @@ zip 的根条目与 `packaging/manifest-*.txt` 逐项比对（集合与数量都
 
 - [ ] **第 0 步（首次公开发布前做一次）**：商标检索完成（USPTO、CIPO 第 9、41 类）；
       `CLAUDE_CODE_OAUTH_TOKEN` 剩余有效期 > 30 天。
+- [ ] 未关闭的 issue 与 PR 里没有 `flag/release-blocker` 和 `prio/P0`，任一有结果就暂停；未关闭的
+      `status/needs-decision` 逐条看过，里面可能有还没定的 P0 或发版阻塞建议。
 - [ ] CHANGELOG 切出 `[<版本>]` 小节；改 `CMakeLists.txt` 的版本；改 README 的状态行。
 - [ ] 三语审校（发版前）：AI 以中文（`docs/USER_GUIDE.zh-CN.md`）为准交叉核对 `docs/hard-rules.i18n.json` 的英法译文；
       维护者抽检后，在发版 PR 留一条确认评论。然后把 `frReview.status` 改成 `reviewed`：`reviewedBy` 填留评论的维护者的

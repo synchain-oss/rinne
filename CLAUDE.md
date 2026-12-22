@@ -58,6 +58,16 @@
 - 处置汇总里每条【红旗】【重要】占一行（级别格里带【】的「【红旗】」「【重要】」出现在任意位置都算，「🔴 【红旗】」「（既有）【重要】」也是；不带【】的「红旗」「重要」只认格的开头，其后不能紧跟数字 0，「重要」后面也不能紧跟「度」「性」，「红旗 0」「重要度低」「汇总（红旗 0、重要 0）」这类不算；「重要 1」「红旗 3」这类编号写法照旧算），行数不得少于那次 bot 总结尾注的 red + important（只写一句「已处理」不行）；这种行只有处置列以「已修」「修复」「已改」「采纳」开头、不含「不改」「挂账」「修复不了」「无法处理」一类拒绝词（「不了」「不好」「无法」「没法」「没办法」「不能」「未能」「没能」「未」「没」「没有」不单独算，只认「修复 / 修改 / 修 / 改 / 做 / 完成 / 处理 / 解决」与「不了 / 不好」或「无法 / 没法 / 没办法 / 不能 / 未能 / 没能 / 未 / 没 / 没有」搭成的短语，前缀与动词之间可以隔一个「再 / 全部 / 全 / 完全 / 彻底 / 都」；单字「不」后面先带一个这样的副词再接动词也算，如「不再处理」「不再修复」）、并且处置列或其右侧附了这个 PR 自己的提交号（至少 7 位十六进制，在 PR 的提交列表里按前缀恰好匹配一个提交）才算处理完；别的写法（「无需修改」「误报」「设计如此」「待修复」、空处置、没有提交号、提交号不是本 PR 的或前缀匹配到两个提交）一律算挂账，要维护者豁免。
 - 操作被权限拦下时不重试、不绕过，原样上报。
 
+### 标签
+
+词表的唯一真源是 `.github/labels.json`，各标签的判据见[组织标签标准](https://github.com/synchain-oss/ci-workflows/blob/main/labels/README.md)。不要在 GitHub 上新建词表外的标签。
+
+- agent 开 issue 时必须打恰好一个 `type/` 和一个 `prio/`，不打 `status/needs-triage`（它只用于还没分拣的外来 issue）。评审里留到以后做的意见另加 `source/review`。
+- PR 同样恰好一个 `type/` 加一个 `prio/`，有关联 issue 时沿用它的。
+- `prio/P0`、`flag/release-blocker`、`type/security` 影响大，agent 只向维护者建议，不自己打；维护者已在关联 issue 上打过的可以沿用。建议其中任何一个时，都加 `status/needs-decision` 并在正文写明；建议 P0 时先不打 `prio/`（这是上面「恰好一个」的唯一例外），建议 `type/security` 时先打最接近的其他 `type/`。漏洞先走私有漏洞报告，不开公开 issue。
+- 包装脚本目前不能开 issue、也不能打标签：在脚本支持之前，agent 把该打的标签写在交接里，由维护者打。
+- 打 `status/in-progress` 时留的评论写明对应的分支或 PR，不写主机名或设备名（§0.2 优先于标签说明里的「哪台电脑」）。
+
 ## §3 本地 gates 与静态检查
 
 - 子 PR 的 CI 不编译，本地 `pwsh scripts/gates.ps1` 是唯一编译门。三档 Quick/Standard（+ 构建、ctest、pluginval）/Full（+ 压测、GUI pluginval、打包与页面冒烟），最低档按 `git diff origin/feature/v1...HEAD` 自动算，指定的档更低即 FAIL。
@@ -75,7 +85,7 @@
 
 - 冻结面：`docs/contracts/**`、`tests/golden/**`，以及 `scripts/check-commits.mjs` 登记的源码（IPC 布局头、`src/core/state/**`、`src/input/ParamTable.h` 的 `RINNE_PARAM` 行、CMake 里的插件身份行）。
 - 每份契约文档有一行 `status: draft` 或 `status: frozen`。frozen 之后，碰到冻结面的 PR 二选一：同一个 PR 新增 `docs/contract-changes/<YYYYMMDD>-<slug>.md`（照 `TEMPLATE.md`），或在正文写一行 `contract-neutral: <理由>`。branch-gate 的 contract-guard（子 PR 上也跑）读 base 上的状态，同一个 PR 把 frozen 改回 draft 放行不了自己。
-- 首个公开 rc 起永久冻结：另加 `status/frozen-contract` 标签，变更文档的「批准」栏填维护者确认评论的链接。
+- 首个公开 rc 起永久冻结：另加 `flag/frozen-contract` 标签，变更文档的「批准」栏填维护者确认评论的链接。
 - 永不改：插件身份（PLUGIN_CODE、BUNDLE_ID、AU 三元组）与参数 ID；会合段名永不带 abi；会合段头在段首（偏移 0），它的前 16 字节与 `init_pid`（偏移 32）、端点槽的 version 字段（及其依赖的组块位置与步长）永不移动，`'RNRV'` 与初始化标记 `'RNIN'` 不变，会合段永不小于 `kRvMinBytes`（16384 字节）；state 头前 16 字节（偏移 0 magic `'RNST'`、4 abi、8 role、12 块数，各 u32）的位置与含义永不改变；state 读到更高 abi 且 role 是这一端时拒载并原样回写字节。
 - 合并冲突落在冻结契约文件上：停下上报，不自行解决。
 

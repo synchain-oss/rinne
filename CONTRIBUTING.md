@@ -49,6 +49,9 @@ are accepted under the project licence, GPL-3.0-or-later: what comes in goes out
 - For anything bigger than a fix, open an issue first so the design can be agreed before you write the code.
 - Commit subjects use `type(scope): description`, for example `fix(dsp): clamp the limiter ceiling`.
 - Security problems: do not open a public issue; see [SECURITY.md](SECURITY.md).
+- Labels: you do not need to set any. The issue forms add the first ones and a maintainer sets the rest, for issues and
+  pull requests alike. The vocabulary is [.github/labels.json](.github/labels.json); what each label means is in the
+  [organization label standard](https://github.com/synchain-oss/ci-workflows/blob/main/labels/README.md).
 
 ## 4. Building and checking
 

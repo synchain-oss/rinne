@@ -4,7 +4,8 @@
 # 配置从默认分支（dev）读取，PR 也开到 dev：v1 合进 dev 之前 dev 上没有本文件，所以那之后才生效。
 # 它只改 workflow 里的 SHA 与版本注释，不会更新 .github/actions-lock.json：docs-truth 会在它的 PR 上变红，
 # 由维护者在该分支上跑 node scripts/lock-actions.mjs 补上锁文件（嵌套的 uses 也要一起核对）。
-# 标签必须是 .github/labels.json 里登记过的（labels 检查核对），否则 dependabot 会自己建出不在真源里的标签。
+# labels 必须写：不写时 dependabot 用它自己的默认标签，仓库里没有就建出来，词表外就多了标签。
+# 写了的必须是 .github/labels.json 里登记过的（labels 检查核对）：仓库里不存在的标签会被 dependabot 忽略。
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -17,5 +18,5 @@ updates:
       prefix: ci
       include: scope
     labels:
-      - dependencies
-      - github_actions
+      - type/deps
+      - prio/P3

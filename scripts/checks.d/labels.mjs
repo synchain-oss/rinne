@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// 标签检查（docs-truth 的一部分）。.github/labels.json 是标签的唯一真源，scripts/sync-labels.mjs 按它同步到 GitHub：
+// 标签检查（docs-truth 的一部分）。.github/labels.json 是标签的唯一真源，scripts/sync-labels.mjs 拿它与 GitHub 只读比对：
 //   - labels.json 本身：名字不重复（GitHub 按大小写不敏感比较）、≤ 50 字符，颜色是 6 位十六进制，说明 ≤ 100 字符；
 //   - 引用到的标签都已登记。查的地方：workflow 与本地 action、dependabot.yml、issue 模板，以及 scripts/ 下的脚本
 //     （维护者脚本会给 PR 与 issue 打标签）。认的写法：表达式里按 labels 的 name 比较、gh 的 label 类参数
 //     （空格、等号或参数数组的写法），YAML 文件另认 labels: 键（行内列表或块式列表）。
-//     没登记的标签会被 dependabot 或 gh 自己建出来，真源就失效了。
+//     没登记的标签在 GitHub 上不存在时，dependabot 会忽略它，gh 会报错，标签就漏打了。
 //     含 $ 的引用是运行时才定的值，不查；注释不查：以 # 或 // 开头的行，JS 里从行首开始的 /* … */ 块与 JSDoc 的
 //     ` * ` 续行，PowerShell 里从行首开始的 <# … #> 块。别的脚本没有块注释（shell 的 case 分支会写成 /*)）。
 //     块注释只跳到结束符为止，同一行后面的代码照查。
@@ -156,7 +156,7 @@ export function unknownRefs(files, labels) {
 }
 
 /**
- * 同步计划（纯函数，sync-labels.mjs 用）。名字按大小写不敏感匹配：大小写不同就改名。
+ * 与 GitHub 现状的差异（纯函数，sync-labels.mjs 用）。名字按大小写不敏感匹配：只差大小写算同一个标签、名字要改。
  * 返回 { create: [label], update: [{ from, to }], extra: [label] }。
  */
 export function planLabels(desired, current) {
@@ -176,8 +176,8 @@ export function planLabels(desired, current) {
 }
 
 const LABELS = [
-    { name: "bug", color: "d73a4a", description: "缺陷" },
-    { name: "dependencies", color: "0366d6", description: "依赖更新" },
+    { name: "type/bug", color: "d73a4a", description: "缺陷" },
+    { name: "type/deps", color: "0366d6", description: "依赖更新" },
 ];
 // 夹具里的引用写法分开拼：本文件也在 scripts/ 下，整段写出来会被自己扫到
 const BY_NAME = j("labels.*", ".name");
@@ -215,13 +215,17 @@ export default {
         const t = (label, bad, errors) => cases.push({ label, bad, passed: bad ? errors.length > 0 : !errors.length });
         const v = (labels) => validateLabels({ labels });
         t("合格的 labels.json", false, v(LABELS));
-        t("名字只差大小写也算重复", true, v([...LABELS, { name: "Bug", color: "000000", description: "" }]));
+        t("名字只差大小写也算重复", true, v([...LABELS, { name: "Type/Bug", color: "000000", description: "" }]));
         t("颜色带 #", true, v([{ name: "x", color: "#d73a4a", description: "" }]));
         t("说明超过 100 字符", true, v([{ name: "x", color: "d73a4a", description: "长".repeat(101) }]));
         t("缺 labels 数组", true, validateLabels({}));
         const refs = (text, yaml = true, rel = "f.mjs") => unknownRefs([{ rel, text, yaml }], LABELS);
         const wf = (line) => `jobs:\n  a:\n    steps:\n      - run: ${line}\n`;
-        t("workflow 按已登记的标签判断", false, refs(`    if: contains(github.event.pull_request.${BY_NAME}, 'bug')`));
+        t(
+            "workflow 按已登记的标签判断",
+            false,
+            refs(`    if: contains(github.event.pull_request.${BY_NAME}, 'type/bug')`),
+        );
         t(
             "workflow 按没登记的标签判断",
             true,
@@ -229,8 +233,8 @@ export default {
         );
         t("label.name 比较没登记的标签", true, refs(`    if: github.event.${ONE} == 'release'`));
         t("gh 加没登记的标签", true, refs(wf(`gh pr edit "$PR" ${ADD} "needs-review"`)));
-        t("gh 标签逗号列表里有一个没登记", true, refs(wf(`gh issue create ${FLAG} bug,triage`)));
-        t("gh 标签已登记", false, refs(wf(`gh issue create ${FLAG}=bug`)));
+        t("gh 标签逗号列表里有一个没登记", true, refs(wf(`gh issue create ${FLAG} type/bug,triage`)));
+        t("gh 标签已登记", false, refs(wf(`gh issue create ${FLAG}=type/bug`)));
         t("运行时才定的标签不查", false, refs(wf(`gh pr edit "$PR" ${ADD} "$LABEL"`)));
         t("注释行不查", false, refs(`# gh pr edit ${ADD} triage`, false));
         const jsdoc = `/**\n * 例：gh pr edit "$PR" ${ADD} triage\n */\nconst x = 1;`;
@@ -260,10 +264,10 @@ export default {
         t("PowerShell 里 /* 不是块注释，后面照查", true, at(`/*\ngh issue create ${FLAG} later`, 2, "f.ps1"));
         t("JS 里 <# 不是块注释，后面照查", true, at(`<#\ngh issue create ${FLAG} later`, 2));
         const dependabot = (items) => `updates:\n  - package-ecosystem: github-actions\n    labels:\n${items}`;
-        t("dependabot 块式列表已登记", false, refs(dependabot("      - dependencies\n    schedule:\n")));
-        t("dependabot 块式列表有没登记的", true, refs(dependabot("      - dependencies\n      - ci # 注释\n")));
-        t("issue 模板行内列表有没登记的", true, refs('name: x\nlabels: ["bug", "triage"]\nbody: []\n'));
-        t("issue 模板行内列表已登记", false, refs("name: x\nlabels: [bug]\n"));
+        t("dependabot 块式列表已登记", false, refs(dependabot("      - type/deps\n    schedule:\n")));
+        t("dependabot 块式列表有没登记的", true, refs(dependabot("      - type/deps\n      - ci # 注释\n")));
+        t("issue 模板行内列表有没登记的", true, refs('name: x\nlabels: ["type/bug", "triage"]\nbody: []\n'));
+        t("issue 模板行内列表已登记", false, refs("name: x\nlabels: [type/bug]\n"));
         // 脚本：参数数组的写法要认，对象属性 labels: 不是标签，不带引号的值是变量
         t("脚本参数数组里没登记的标签", true, refs(`gh(["pr", "edit", pr, "${ADD}", "review-later"]);`, false));
         t("PowerShell 参数数组里没登记的标签", true, refs(`gh pr edit $Pr @('${FLAG}', 'later')`, false));
@@ -286,11 +290,11 @@ export default {
             p.update.length === 1 && p.update[0].from.name === "backlog" && p.update[0].to.name === "Backlog",
             p.extra.length === 1 && p.extra[0].name === "wontfix",
         ];
-        t("同步计划：新建、改名、多余各一项，颜色大小写不算差异", false, plan.every(Boolean) ? [] : ["计划不对"]);
+        t("差异比对：新建、改名、多余各一项，颜色大小写不算差异", false, plan.every(Boolean) ? [] : ["计划不对"]);
         const same = planLabels(LABELS, LABELS);
-        t("同步计划：一致时无事可做", false, same.create.length + same.update.length + same.extra.length ? ["x"] : []);
+        t("差异比对：一致时无事可做", false, same.create.length + same.update.length + same.extra.length ? ["x"] : []);
         const changed = planLabels(LABELS, [{ ...LABELS[0], description: "旧说明" }, LABELS[1]]);
-        t("同步计划：说明不同要改", true, changed.update.length ? ["要改"] : []);
+        t("差异比对：说明不同要改", true, changed.update.length ? ["要改"] : []);
         return caseResult(cases);
     },
 };

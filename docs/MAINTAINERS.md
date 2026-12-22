@@ -22,6 +22,12 @@ Rinne 由一位维护者维护，尽力而为。对外联络只有 contact@synch
 
 这些是目标，不是承诺；单人维护，遇到休假或积压会晚。
 
+## 标签与分拣
+
+- 词表是 [`.github/labels.json`](../.github/labels.json)，判据见[组织标签标准](https://github.com/synchain-oss/ci-workflows/blob/main/labels/README.md)。议题表单会自动打 `status/needs-triage`；分拣时给恰好一个 `type/` 和一个 `prio/`，再摘掉它。
+- agent 只能建议 `prio/P0`、`flag/release-blocker` 和 `type/security`，会加 `status/needs-decision` 并在正文写明；由维护者决定后改成最终标签，再摘掉 `status/needs-decision`。
+- 改词表先改组织标准，再改本仓文件。同步到 GitHub 只用组织标准里的脚本，按批准过的计划执行；本仓的 `node scripts/sync-labels.mjs --dry-run` 只读，用来看差异。
+
 ## 宿主报告怎么落地
 
 1. 报告来自 Host report 议题表单或邮件。能复现的问题另开缺陷报告，宿主报告只记结果。
