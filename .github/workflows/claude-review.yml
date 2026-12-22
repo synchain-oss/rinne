@@ -71,7 +71,7 @@ jobs:
       # 这一步自己的超时比 job 短：超时按这一步失败处理，不会把整个 job 的时间吃光。
       # 35 分钟 = 两次 15 分钟的 API 请求加余量；调 API_TIMEOUT_MS 时一起改。
       # classify_inline_comments 关掉：行内评论即时发出，不在会话结束后再调一次模型做分类。
-      - uses: anthropics/claude-code-action@5eb090f3c3afd701a0672cd32981197ca27688f6 # v1.0.253
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         id: review
         timeout-minutes: 35
         with:
@@ -194,7 +194,8 @@ jobs:
           #   Read / Glob / Grep；② --disallowedTools 再兜一层黑名单：Bash、编辑类、联网类、子 agent、定时、通知、消息类。
           # - --allowedTools 里的 Read 限定在工作目录（Read(./**)；Claude Code 对 Glob、Grep 尽力套用 Read 规则），不放
           #   不带路径的 Read / Glob / Grep：工作目录里的只读工具本来就不需要批准，工作目录外的读取没有放行规则，
-          #   无人值守时要批准的调用一律被拒。这样 deny 规则是第二道而不是唯一一道防线。
+          #   无人值守时要批准的调用一律被拒。这样 deny 规则是第二道而不是唯一一道防线。这个前提要靠 --permission-mode default：
+          #   action 从 v1.0.273 起默认用 auto 模式开会话，工作目录外的读取没有放行规则也会放行。
           # - 读取用 deny 规则收紧：工作区 .git/（action 会把 token 写进 origin 的 remote URL，persist-credentials 管不到）、
           #   /proc（进程环境变量）、/sys、/run 与 /var/run、/tmp、/etc、runner 安装目录（含凭据与诊断日志）、
           #   runner 的 _temp、家目录根上的点文件与点目录。已知前提：_actions 下 action 自己的公开代码可读，其中没有 secret。
@@ -205,7 +206,8 @@ jobs:
             --model claude-opus-5-6
             --tools "Read,Glob,Grep"
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Read(./**)"
-            --disallowedTools "Bash,Edit,MultiEdit,Write,NotebookEdit,WebFetch,WebSearch,Agent,Task,RemoteTrigger,CronCreate,CronDelete,CronList,PushNotification,SendMessage,ScheduleWakeup,Monitor,Workflow,Skill,Read(./.git/**),Read(//home/runner/work/**/.git/**),Read(//proc/**),Read(//sys/**),Read(//run/**),Read(//var/run/**),Read(//tmp/**),Read(//etc/**),Read(//home/runner/work/_temp/**),Read(//home/runner/actions-runner/**),Read(//home/runner/runners/**),Read(//home/runner/.*),Read(//home/runner/.*/**)"
+            --disallowedTools "Bash,Edit,MultiEdit,Write,NotebookEdit,WebFetch,WebSearch,Agent,Task,RemoteTrigger,CronCreate,CronDelete,CronList,PushNotification,SendMessage,ScheduleWakeup,Monitor,Workflow,Skill,DesignSync,EnterWorktree,ExitWorktree,Read(./.git/**),Read(//home/runner/work/**/.git/**),Read(//proc/**),Read(//sys/**),Read(//run/**),Read(//var/run/**),Read(//tmp/**),Read(//etc/**),Read(//home/runner/work/_temp/**),Read(//home/runner/actions-runner/**),Read(//home/runner/runners/**),Read(//home/runner/.*),Read(//home/runner/.*/**)"
+            --permission-mode default
       # 尾注缺失、多行互相矛盾、条数与正文不符时去掉尾注照发、注明结论不可用并判红；形似凭据的总结不发、判红。
       - name: Post the review summary
         env:
