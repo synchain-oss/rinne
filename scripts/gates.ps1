@@ -1,4 +1,4 @@
-#Requires -Version 7.0
+#Requires -Version 7.3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Derived from synchain-oss/scvb; see upstream/gates.json
 #

@@ -410,15 +410,30 @@ const compareJson = (repo, from, to) => {
     return out === null ? null : JSON.parse(out);
 };
 
-/** 评论作者对本仓有没有 write 及以上的权限（collaborators/<login>/permission，maintain 也报成 write）。按人缓存。 */
-function canWrite(repo) {
+/** 查一个人对本仓的权限：返回 { status, stdout, stderr }，失败不抛。 */
+function fetchPermission(repo, login) {
+    const api = `repos/${repo}/collaborators/${login}/permission`;
+    const r = spawnSync("gh", ["api", api, "--jq", ".permission"], { encoding: "utf8" });
+    return { status: r.status, stdout: r.stdout || "", stderr: r.stderr || r.error?.message || "" };
+}
+
+/**
+ * 评论作者对本仓有没有 write 及以上的权限（collaborators/<login>/permission，maintain 也报成 write）。按人缓存。
+ * 接口失败一律判没有，并记一行 login 与错误首行，否则维护者的处置汇总被丢掉时日志里看不出原因。
+ * 404 也记：查的是刚评论过的人，多半是 token 看不到，不是查无此人。
+ */
+export function canWrite(repo, { fetch = fetchPermission, log = console.error } = {}) {
     const cache = new Map();
     return (c) => {
         const login = c.user?.login || "";
         if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(login)) return false;
         if (!cache.has(login)) {
-            const api = `repos/${repo}/collaborators/${login}/permission`;
-            const p = (gh(["api", api, "--jq", ".permission"], { allowFail: true }) || "").trim();
+            const r = fetch(repo, login);
+            const p = r.status === 0 ? r.stdout.trim() : "";
+            if (r.status !== 0) {
+                const why = r.stderr.trim().split(/[\r\n]/)[0] || `退出码 ${r.status}`;
+                log(`核对 ${login} 的仓库权限失败，按没有写权限处理，此人的处置汇总不会被采用：${why}`);
+            }
             cache.set(login, p === "admin" || p === "write");
         }
         return cache.get(login);
@@ -844,6 +859,34 @@ export function selfTest() {
     t("没有写权限的人发同样的标记不算", true, findPrevious([round1, outsider], "claude", writers).disposition === null);
     const botMark = { ...real, user: { login: "github-actions[bot]", type: "Bot" } };
     t("bot 发的处置汇总不算", true, findPrevious([round1, botMark], "claude", () => true).disposition === null);
+
+    // 权限接口：失败一律判没有，并在日志里留下 login 与错误首行
+    const permission = (r, times = 1) => {
+        const logs = [];
+        let calls = 0;
+        const fetch = () => (calls++, { status: 1, stdout: "", stderr: "", ...r });
+        const can = canWrite("o/r", { fetch, log: (l) => logs.push(l) });
+        let ok = false;
+        for (let i = 0; i < times; i++) ok = can(real);
+        return { ok, logs, calls };
+    };
+    for (const p of ["admin", "write"]) {
+        const r = permission({ status: 0, stdout: `${p}\n` });
+        t(`权限接口返回 ${p}：有写权限，不记日志`, false, !(r.ok && r.logs.length === 0));
+    }
+    const reader = permission({ status: 0, stdout: "read\n" });
+    t("权限接口返回 read：没有写权限，不记日志", true, !reader.ok && reader.logs.length === 0);
+    for (const [label, stderr] of [
+        ["404", "gh: Not Found (HTTP 404)"],
+        ["限流", "gh: API rate limit exceeded (HTTP 403)"],
+        ["5xx", "gh: Bad Gateway (HTTP 502)"],
+        ["token 权限不足", "gh: Resource not accessible by integration (HTTP 403)"],
+        ["gh 起不来", "spawnSync gh ENOENT"],
+    ]) {
+        const r = permission({ stderr: `${stderr}\n第二行` }, 2);
+        const said = r.logs.length === 1 && r.logs[0].includes("DLsnows") && r.logs[0].endsWith(stderr);
+        t(`权限接口失败（${label}）：判没有写权限，只记一行 login 与错误首行`, true, !r.ok && said && r.calls === 1);
+    }
 
     // 增量审查
     const file = (n) => ({

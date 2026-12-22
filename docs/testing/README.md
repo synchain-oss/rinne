@@ -20,7 +20,7 @@
 
 ## 本机怎么跑
 
-JUCE 按 `.juce-commit` 钉版检出，经 `-JucePath` 或环境变量 `RINNE_JUCE_PATH` 给出（见 `scripts/build.ps1` 文件头）。需要 PowerShell 7。
+JUCE 按 `.juce-commit` 钉版检出，经 `-JucePath` 或环境变量 `RINNE_JUCE_PATH` 给出（见 `scripts/build.ps1` 文件头）。需要 PowerShell 7.3 或更高。
 
 ```sh
 # 完整的本地门禁：构建、全部 ctest、静态检查（子 PR 的唯一编译门）
