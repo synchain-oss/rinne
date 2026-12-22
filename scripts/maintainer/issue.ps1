@@ -9,7 +9,8 @@
 #   pwsh scripts/maintainer/issue.ps1 -SelfTest
 # 标签判据（对改完之后的整组标签）：
 #   - 只认 .github/labels.json 里的名字（分大小写），而且 GitHub 上已经有：接口遇到没有的标签会自己建出来；
-#   - 恰好一个 type/、恰好一个 prio/，status/ 至多一个。唯一例外：建议 P0 时不打 prio/，改打 status/needs-decision；
+#   - 恰好一个 type/、恰好一个 prio/，status/ 至多一个。唯一例外：建议 P0 时不打 prio/，改打 status/needs-decision，
+#     并且写明 P0：开 issue 时写在正文里，改标签时正文或评论里要已经写了；
 #   - prio/P0、flag/release-blocker、type/security 既不能加也不能减，由维护者定；status/needs-triage 不能加，只由模板打。
 # 加减各走单独的接口，不整组覆盖，别人同时加的标签不会被抹掉。标题与正文过公开文本检查，正文首行加 agent 隐藏标记。
 
@@ -78,6 +79,8 @@ function Assert-LiveLabels {
     foreach ($l in $Names) { if ($live -cnotcontains $l) { throw "GitHub 上还没有标签 $l：先由维护者同步标签" } }
 }
 
+function Test-SaysP0 { param([AllowEmptyString()][AllowNull()][string]$Text) $Text -cmatch '(?<![A-Za-z0-9])P0(?![A-Za-z0-9])' }
+
 # ---- 计划 -----------------------------------------------------------------------------------
 
 <# Requests 是会发出的全部请求，Seen 是演练时看到的对象状态；两者一起算指纹。 #>
@@ -97,7 +100,7 @@ function Get-OpenPlan {
     $names = Split-LabelList $Labels
     Assert-LabelNames -Adding $names -Vocabulary (Get-Vocabulary)
     Assert-LabelSet $names
-    if (-not @($names -clike 'prio/*').Count -and $Body -cnotmatch '(?<![A-Za-z0-9])P0(?![A-Za-z0-9])') { throw '没打 prio/ 就是建议 P0：正文要写明建议 P0 与理由' }
+    if (-not @($names -clike 'prio/*').Count -and -not (Test-SaysP0 $Body)) { throw '没打 prio/ 就是建议 P0：正文要写明建议 P0 与理由' }
     Assert-PublicText $Title 'issue 标题'
     $head = (Invoke-RinneGit @('rev-parse', 'HEAD')).Out.Trim()
     $full = Format-AgentText -Text ($Body -replace "`r`n", "`n") -Role $Role -Kind 'issue' -Round 0 -Head $head -Label 'issue 正文'
@@ -132,6 +135,11 @@ function Get-LabelPlan {
     foreach ($l in $removing) { if ($item.labels -cnotcontains $l) { throw "#$Number 没有 $l，不用摘" } }
     $want = Split-LabelList (@($item.labels | Where-Object { $removing -cnotcontains $_ }) + $adding)
     Assert-LabelSet $want
+    if (-not @($want -clike 'prio/*').Count) {
+        $base = "repos/$(Get-RinneRepo)/issues/$Number"
+        $texts = @((Get-RinneApi $base).body) + @(Get-RinneApi "$base/comments?per_page=100" -Paginate | ForEach-Object { $_.body })
+        if (-not @($texts | Where-Object { Test-SaysP0 $_ }).Count) { throw "改完没有 prio/ 就是建议 P0：先在 #$Number 的正文或评论里写明建议 P0 与理由" }
+    }
     Assert-LiveLabels $adding
     $path = "repos/$(Get-RinneRepo)/issues/$Number/labels"
     $requests = @(
@@ -218,7 +226,8 @@ function Invoke-SelfTest {
     # 词表用固定的一份，自测不随 labels.json 变
     $realVocabulary = ${function:Get-Vocabulary}
     $s = @{ Login = 'DLsnows'; Live = $names; Labels = @('type/chore', 'prio/P3', 'needs/old'); Updated = '2026-01-01T00:00:00Z'; State = 'open'; Title = '示例'
-        Others = @(); Made = $null; Tamper = $null; DeleteFails = $false; DropWrites = $false; ReadFailsAfterWrite = $false }
+        Others = @(); Made = $null; Tamper = $null; DeleteFails = $false; DropWrites = $false; ReadFailsAfterWrite = $false
+        Body = '现象'; Comments = @() }
     $obj = { param($list) , @($list | ForEach-Object { [pscustomobject]@{ name = $_ } }) }
     $routes = [ordered]@{
         '^gh auth token --user DLsnows$' = { 'tok-selftest' }
@@ -236,9 +245,10 @@ function Invoke-SelfTest {
             if ($s.DeleteFails) { return @{ Code = 1; Out = ''; Err = 'HTTP 503' } }
             $gone = [uri]::UnescapeDataString(($argv[-1] -split '/labels/')[1])
             $s.Labels = @($s.Labels | Where-Object { $_ -cne $gone }); '' }
+        '/issues/7/comments\?'  = { , @($s.Comments | ForEach-Object { [pscustomobject]@{ body = $_ } }) }
         '/issues/7$'  = {
             if ($s.ReadFailsAfterWrite -and (& $writes)) { return @{ Code = 1; Out = ''; Err = 'HTTP 502' } }
-            @{ number = 7; title = $s.Title; state = $s.State; updated_at = $s.Updated; labels = @(& $obj $s.Labels) } }
+            @{ number = 7; title = $s.Title; body = $s.Body; state = $s.State; updated_at = $s.Updated; labels = @(& $obj $s.Labels) } }
         '/issues/8$'  = { @{ number = 9; title = 'x'; state = 'open'; updated_at = 'x'; labels = @() } }
         '/issues/41$' = {
             if ($s.ReadFailsAfterWrite) { return @{ Code = 1; Out = ''; Err = 'HTTP 502' } }
@@ -335,7 +345,12 @@ function Invoke-SelfTest {
         & $refuse '两个 status/' 'status/ 至多一个' { & $lab @('status/needs-decision') }
         & $reset
         Add-RinneCase $cases '换 type/ 与 prio/' $false (Test-Throws { & $lab @('type/bug', 'prio/P2') @('type/chore', 'prio/P3') })
-        Add-RinneCase $cases '建议 P0：摘掉 prio/，加 needs-decision' $false (Test-Throws { & $lab @('status/needs-decision') @('prio/P3') })
+        & $refuse '摘掉 prio/ 而正文与评论都没提 P0' '正文或评论里写明建议 P0' { & $lab @('status/needs-decision') @('prio/P3') }
+        $s.Body = '建议 P0：启动即崩溃'
+        Add-RinneCase $cases '建议 P0（写在正文里）：摘掉 prio/，加 needs-decision' $false (Test-Throws { & $lab @('status/needs-decision') @('prio/P3') })
+        $s.Body = $null; $s.Comments = @('先看看', '建议 P0：启动即崩溃')
+        Add-RinneCase $cases '建议 P0（写在评论里，正文为空）：摘掉 prio/，加 needs-decision' $false (Test-Throws { & $lab @('status/needs-decision') @('prio/P3') })
+        $s.Body = '现象'; $s.Comments = @()
         $s.Labels = @('type/security', 'prio/P0')
         Add-RinneCase $cases '维护者打过的原样留着，别的照常加' $false (Test-Throws { & $lab @('area/ci') })
         & $reset
