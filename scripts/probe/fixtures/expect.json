@@ -410,6 +410,18 @@
   "a9-pass-early": {
     "A9": "PASS"
   },
+  "cb04-freeze-no-blocks": {
+    "OBS": "INCOMPLETE"
+  },
+  "cb04-freeze-single-end": {
+    "OBS": "PASS"
+  },
+  "cb04-rip-no-blocks": {
+    "OBS": "INCOMPLETE"
+  },
+  "cb04-rip-single-end": {
+    "OBS": "PASS"
+  },
   "cb05-deactivate-event-late-in-gap": {
     "OBS": "INCOMPLETE"
   },
@@ -499,6 +511,12 @@
   },
   "cb07-dup-unpaired": {
     "OBS": "INCOMPLETE"
+  },
+  "cb08-misplaced-no-blocks": {
+    "OBS": "INCOMPLETE"
+  },
+  "cb08-misplaced-single-end": {
+    "OBS": "PASS"
   },
   "cb12-twoproj-stray-out": {
     "OBS": "INCOMPLETE"
