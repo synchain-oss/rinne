@@ -353,6 +353,21 @@ private:
         RIG_CHECK(v, peakOf(tap, at, at + kResyncFade) > 0.0f);
         RIG_CHECK(v, allZero(tap, at + kResyncFade, at + kDelay));
         RIG_CHECK(v, allZero(rec.reference.tapRight, at + kResyncFade, at + kDelay));
+        {
+            const std::size_t from = at - kDelay;
+            const std::size_t to = at + 2 * kResyncFade;
+            const float level = peakOf(tap, from, at);
+            RIG_CHECK(v, level > 0.05f);
+            const float bound = slope(100.0, level) + level / static_cast<float>(kResyncFade) + 1.0e-6f;
+            RIG_CHECK(v, rinne::test::maxStep(tap, from, to) <= bound);
+            // 反例：淡出途中硬切到 0 会超过这个界
+            std::size_t loudest = at;
+            for (std::size_t t = at; t < at + kResyncFade; ++t)
+            {
+                loudest = std::fabs(tap[t]) > std::fabs(tap[loudest]) ? t : loudest;
+            }
+            RIG_CHECK(v, rinne::test::maxStep(hardCut(tap, loudest + 1), from, to) > bound);
+        }
         // 新读头 D 之后接上，回送回来
         RIG_CHECK(v, peakOf(tap, at + kDelay, at + kDelay + 2 * kBlock) > 0.0f);
         RIG_CHECK(v, !sameBits(rec.outLeft, rec.dryLeft, end - 24000, end));
