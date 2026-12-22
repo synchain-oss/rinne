@@ -334,6 +334,10 @@ export function checkConfig({ prompt, args }) {
     else for (const t of list("allowedTools")) if (!ALLOWED.includes(t)) errors.push(`--allowedTools 不许放：${t}`);
     const deny = list("disallowedTools");
     for (const t of MUST_DENY) if (!deny.includes(t)) errors.push(`--disallowedTools 缺 ${t}`);
+    // action 默认的 auto 模式会放行工作目录外的读取；写了几次时最后一次生效，所以只许恰好一次
+    const modes = [...args.matchAll(/--permission-mode(?:=|\s+)(\S+)/g)].map((m) => m[1]);
+    if (modes.length !== 1 || modes[0] !== "default") errors.push("claude_args 要恰好写一次 --permission-mode default");
+    if (/--(?:allow-)?dangerously-skip-permissions/.test(args)) errors.push("claude_args 不许跳过权限检查");
     if (/Bash\(/.test(args)) errors.push("claude_args 不许有 Bash(...) 放行规则");
     return errors;
 }
@@ -578,7 +582,7 @@ const S = (red, important, suggest, extra = "") =>
         extra,
     ].join("\n");
 const disposition = (role) => `<!-- rinne-agent v1 role=${role} kind=disposition round=1 head=abc1234 -->`;
-const PIN = "5eb090f3c3afd701a0672cd32981197ca27688f6";
+const PIN = "bbf0250c9672175517039bce8e01e0ec1dfc7b23";
 const DENY = "Bash,Edit,MultiEdit,Write,NotebookEdit,WebFetch,WebSearch,Read(./.git/**),Read(//proc/**)";
 export const FIXTURE = [
     "jobs:",
@@ -586,7 +590,7 @@ export const FIXTURE = [
     "    runs-on: ubuntu-24.04",
     "    steps:",
     "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
-    `      - uses: anthropics/claude-code-action@${PIN} # v1.0.253`,
+    `      - uses: anthropics/claude-code-action@${PIN} # v1.0.298`,
     "        id: review",
     "        with:",
     "          prompt: |",
@@ -605,6 +609,7 @@ export const FIXTURE = [
     '            --tools "Read,Glob,Grep"',
     '            --allowedTools "mcp__github_inline_comment__create_inline_comment,Read(./**)"',
     `            --disallowedTools "${DENY}"`,
+    "            --permission-mode default",
     "      - name: Post",
     "        run: echo done",
 ].join("\n");
@@ -940,9 +945,15 @@ export function selfTest() {
     t("allowedTools 的 Read 放到工作目录外", true, swap("args", "Read(./**)", "Read(//**)"));
     t("tools 放了 Write", true, swap("args", '--tools "Read,Glob,Grep"', '--tools "Read,Write"'));
     t("缺 --model", true, swap("args", "--model claude-opus-5-6\n", ""));
+    const MODE = "--permission-mode default";
+    t("缺 --permission-mode", true, swap("args", MODE, ""));
+    t("--permission-mode 不是 default", true, swap("args", MODE, "--permission-mode auto"));
+    t("后面又写了一次 --permission-mode", true, swap("args", MODE, `${MODE}\n--permission-mode=auto`));
+    t("跳过权限检查", true, swap("args", MODE, `${MODE}\n--dangerously-skip-permissions`));
+    t("允许跳过权限检查", true, swap("args", MODE, `${MODE}\n--allow-dangerously-skip-permissions`));
     t("disallowedTools 少了 Bash", true, swap("args", `"${DENY}"`, `"${DENY.replace("Bash,", "")}"`));
     t("Bash(...) 放行规则", true, swap("args", "Read(//proc/**)", "Read(//proc/**),Bash(git:*)"));
-    const second = `      - uses: anthropics/claude-code-action@${PIN} # v1.0.253\n      - name: Post`;
+    const second = `      - uses: anthropics/claude-code-action@${PIN} # v1.0.298\n      - name: Post`;
     t(
         "两个 claude-code-action 步骤",
         true,

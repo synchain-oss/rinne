@@ -11,7 +11,7 @@
 //     比较能过，GitHub 运行时会把换行折成空格）；extra_prompt 必须是 | 块、有二级标题，最后一节是不可信数据声明
 //     （共享 workflow 把 extra_prompt 放在 prompt 最后）；
 //   - review-dispatch.yml：job 级 if 恰好是「PR 上的评论、以 /review 开头、OWNER / MEMBER / COLLABORATOR」三项；
-//     每个 checkout 只签出目标分支；
+//     每个 checkout 只签出目标分支；审查步骤写明 allow_fork_prs: "true"（action 默认跳过 fork PR，步骤仍显示成功）；
 //   - pr-agent.yml 与 pr-agent-claude.yml：两个 pr-agent 调用方都关掉 describe、review 标签与持久评论，ignore_globs
 //     逐字相同。被调用方默认全开，丢了 describe: false 会往 PR 正文追加内容，破坏「签名是末行」的检查。
 // job 级 if 按 && 拆成子句逐项比对，不做子串匹配：出现 ||、多一项或少一项都判红（多一个 || true 就等于没有门）。
@@ -258,12 +258,25 @@ export function inspectReviewWorkflows(read) {
     else {
         const rwf = parseWorkflow(rd);
         errors.push(...compareIf("review-dispatch.yml", jobIf(rwf, "dispatch"), DISPATCH));
-        // 每个 checkout 步骤都要显式签出目标分支，不许签出 PR 的代码
         const plain = rwf.plain;
+        const stepAt = (l, i) => {
+            const next = plain.findIndex((x, k) => k > i && x.indent === l.indent && /^\s*-\s/.test(x.code));
+            return plain.slice(i, next < 0 ? plain.length : next);
+        };
+        // 这条通道就是给 fork PR 用的：少了这一项，action 会跳过 fork PR 而步骤仍显示成功
+        const reviews = plain.flatMap((l, i) =>
+            l.key === "uses" && /^anthropics\/claude-code-action@/.test(l.value) ? [stepAt(l, i)] : [],
+        );
+        const forks = reviews.map((s) =>
+            s.find((x) => x.key === "allow_fork_prs")?.value.replace(/^(["'])(.*)\1$/, "$2"),
+        );
+        if (forks.length !== 1 || forks[0] !== "true") {
+            errors.push('review-dispatch.yml 要恰好一个 claude-code-action 步骤，并写明 allow_fork_prs: "true"');
+        }
+        // 每个 checkout 步骤都要显式签出目标分支，不许签出 PR 的代码
         plain.forEach((l, i) => {
             if (l.key !== "uses" || !/^actions\/checkout@/.test(l.value)) return;
-            const next = plain.findIndex((x, k) => k > i && x.indent === l.indent && /^\s*-\s/.test(x.code));
-            const step = plain.slice(i, next < 0 ? plain.length : next);
+            const step = stepAt(l, i);
             const ref = step.find((x) => x.key === "ref");
             if (!ref || ref.value !== "${{ steps.pr.outputs.base }}") {
                 errors.push(
@@ -316,6 +329,9 @@ const REVIEW_DISPATCH = [
     "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
     "        with:",
     "          ref: ${{ steps.pr.outputs.base }}",
+    `      - uses: anthropics/claude-code-action@${"a".repeat(40)} # v1`,
+    "        with:",
+    '          allow_fork_prs: "true"',
     "      - name: Next",
     "        run: echo",
 ].join("\n");
@@ -451,6 +467,21 @@ export default {
                 "dispatch 的 if 末尾加 || 外人可触发的条件",
                 true,
                 swap("dispatch", "author_association)", "author_association) || true"),
+            ],
+            ["dispatch 没写 allow_fork_prs", true, swap("dispatch", '          allow_fork_prs: "true"\n', "")],
+            [
+                "dispatch 的 allow_fork_prs 是 false",
+                true,
+                swap("dispatch", 'allow_fork_prs: "true"', 'allow_fork_prs: "false"'),
+            ],
+            [
+                "dispatch 有第二个审查步骤，没写 allow_fork_prs",
+                true,
+                swap(
+                    "dispatch",
+                    "      - name: Next",
+                    `      - uses: anthropics/claude-code-action@${"a".repeat(40)} # v1\n      - name: Next`,
+                ),
             ],
             ["dispatch 签出 PR head", true, swap("dispatch", "steps.pr.outputs.base", "steps.pr.outputs.head")],
             [
