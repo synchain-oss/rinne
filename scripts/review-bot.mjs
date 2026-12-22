@@ -337,6 +337,7 @@ export function checkConfig({ prompt, args }) {
     // action 默认的 auto 模式会放行工作目录外的读取；写了几次时最后一次生效，所以只许恰好一次
     const modes = [...args.matchAll(/--permission-mode(?:=|\s+)(\S+)/g)].map((m) => m[1]);
     if (modes.length !== 1 || modes[0] !== "default") errors.push("claude_args 要恰好写一次 --permission-mode default");
+    if (/--(?:allow-)?dangerously-skip-permissions/.test(args)) errors.push("claude_args 不许跳过权限检查");
     if (/Bash\(/.test(args)) errors.push("claude_args 不许有 Bash(...) 放行规则");
     return errors;
 }
@@ -948,6 +949,8 @@ export function selfTest() {
     t("缺 --permission-mode", true, swap("args", MODE, ""));
     t("--permission-mode 不是 default", true, swap("args", MODE, "--permission-mode auto"));
     t("后面又写了一次 --permission-mode", true, swap("args", MODE, `${MODE}\n--permission-mode=auto`));
+    t("跳过权限检查", true, swap("args", MODE, `${MODE}\n--dangerously-skip-permissions`));
+    t("允许跳过权限检查", true, swap("args", MODE, `${MODE}\n--allow-dangerously-skip-permissions`));
     t("disallowedTools 少了 Bash", true, swap("args", `"${DENY}"`, `"${DENY.replace("Bash,", "")}"`));
     t("Bash(...) 放行规则", true, swap("args", "Read(//proc/**)", "Read(//proc/**),Bash(git:*)"));
     const second = `      - uses: anthropics/claude-code-action@${PIN} # v1.0.298\n      - name: Post`;
