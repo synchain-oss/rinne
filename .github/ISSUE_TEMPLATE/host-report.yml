@@ -3,7 +3,8 @@
 name: 宿主实测报告 · Host report
 description: Rinne 在你的 DAW 里实测的结果，能用也欢迎报 · How Rinne behaves in your DAW, working or not
 labels:
-  - host-report
+  - source/host-report
+  - status/needs-triage
 body:
   - type: markdown
     attributes:

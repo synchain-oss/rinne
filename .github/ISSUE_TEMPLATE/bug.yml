@@ -3,8 +3,8 @@
 name: 缺陷报告 · Bug report
 description: 出错、崩溃、爆音，或行为与说明不符 · Something is broken
 labels:
-  - bug
-  - needs-triage
+  - type/bug
+  - status/needs-triage
 body:
   - type: markdown
     attributes:

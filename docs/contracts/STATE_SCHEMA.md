@@ -37,7 +37,7 @@ status: frozen
 - **Status**: frozen, after the parameter table. From now on a PR that touches this document, `src/core/state/`
   or `tests/golden/state*` adds a contract-change document or a `contract-neutral:` line. The first 16 bytes, and
   refusing a higher abi of this end's role while writing its bytes back unchanged, never change. From the first
-  public release candidate on, such a PR also carries the `status/frozen-contract` label and the maintainer's approval.
+  public release candidate on, such a PR also carries the `flag/frozen-contract` label and the maintainer's approval.
 
 ## 范围
 
@@ -258,5 +258,5 @@ count × { u8 idLen | id（idLen 字节）| f32 值 }
   新增一份新 abi 的基线；旧的基线保留，作迁移测试的输入。迁移函数只读写载荷，容器框架不动。
 - 本文已冻结（在参数表之后）：此后改到本文、`src/core/state/` 或 `tests/golden/state*` 的 PR，同一个 PR 新增
   `docs/contract-changes/<YYYYMMDD>-<slug>.md`，或在正文写 `contract-neutral: <理由>`；从第一个公开 rc 起另加
-  `status/frozen-contract` 标签，变更文档的「批准」栏填维护者确认评论的链接。前 16 字节的位置与含义，以及「abi 更高且
+  `flag/frozen-contract` 标签，变更文档的「批准」栏填维护者确认评论的链接。前 16 字节的位置与含义，以及「abi 更高且
   role 是这一端时拒载、原样回写」这一条，任何时候都不改。
