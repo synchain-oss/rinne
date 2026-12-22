@@ -19,6 +19,7 @@
 #include "../wiring/WiringTestKit.h"
 #include "InputProcessor.h"
 #include "OutputProcessor.h"
+#include "UiDefaultsStore.h"
 #include "ipc/ISegmentBackend.h"
 #include "ipc/LabelSeqlock.h"
 #include "ipc/PlatformSegmentBackend.h"
@@ -70,6 +71,33 @@ inline void captureClipboard(const juce::String& text)
 {
     captured().clipboard.push_back(text);
 }
+
+// 本机设置写不进去：把设置目录指到自己新建的临时目录，「设置文件」的位置由一个空目录占着，打不开也写不进去。
+// 析构时恢复默认位置（下一个用例开始时 UiDefaultsSandbox 会再指回沙盒），删掉这两层空目录
+class UnwritableSettings
+{
+public:
+    UnwritableSettings()
+        : dir_(juce::File::getSpecialLocation(juce::File::tempDirectory)
+                   .getNonexistentChildFile("rinne-unwritable-settings", "", false))
+    {
+        REQUIRE(file().createDirectory().wasOk());
+        uidefaults::setStorageDirForTests(dir_);
+    }
+    ~UnwritableSettings()
+    {
+        uidefaults::setStorageDirForTests(juce::File());
+        file().deleteFile();
+        dir_.deleteFile();
+    }
+    UnwritableSettings(const UnwritableSettings&) = delete;
+    UnwritableSettings& operator=(const UnwritableSettings&) = delete;
+
+private:
+    juce::File file() const { return dir_.getChildFile("ui-defaults.settings"); }
+
+    juce::File dir_;
+};
 
 // 包一层平台后端，数只读打开（对端视图）的次数；会合照常经它走真后端。它要比用它的处理器活得久：用例里先声明它、
 // 再声明 Bench（Bench 先拆，它后拆）

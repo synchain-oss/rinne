@@ -50,7 +50,7 @@ try {
     });
     // 全局位在建桥之前设好：首帧预置（bridge.seed）在 createBridge 时读一次，和真宿主开窗时读一次设置文件同口径
     if (q.get("placeHidden") === "1") session.core.defaults.set({ placeHintHidden: true });
-    if (q.get("writeFails") === "1") session.core.defaults.set({ placeHintWriteFails: true });
+    if (q.get("writeFails") === "1") session.core.defaults.set({ settingsWriteFails: true });
     const real = createBridge({ role: "output", mockBackend: session.mock });
     const bridge = { ...real };
     for (const name of BRIDGE_FUNCTIONS.output) {

@@ -47,8 +47,8 @@ export function memoryStorage() {
 }
 
 /**
- * 全局位的默认值。除 scaleLocked、fallbackShown 与 placeHintWriteFails 外，键名与原生 UiDefaultsStore 对应；
- * 这三项只给预览走到缩放锁定态、兜底面板在场态与「位置提示的设置写不进去」态用，真桥没有。
+ * 全局位的默认值。除 scaleLocked、fallbackShown 与 settingsWriteFails 外，键名与原生 UiDefaultsStore 对应；
+ * 这三项只给预览走到缩放锁定态、兜底面板在场态与「本机设置写不进去」态用，真桥没有。
  * placeHintHidden（Output 的常驻位置提示是否已被用户关掉）对应原生的 place_hint_hidden_global，缺省显示。
  */
 export function defaultUiDefaults() {
@@ -64,7 +64,7 @@ export function defaultUiDefaults() {
         placeHintHidden: false,
         scaleLocked: false,
         fallbackShown: false,
-        placeHintWriteFails: false,
+        settingsWriteFails: false,
     };
 }
 
@@ -157,8 +157,11 @@ export function createCore({ role, events, storage, timers = globalThis, opts = 
         box: DESIGN[role],
         /** 全局位每次现读：同源的另一个页面改了，这一边下一帧就能看到。 */
         get ui() {
-            return defaults.get();
+            const ui = defaults.get();
+            return core.sessionLang === null ? ui : { ...ui, lang: core.sessionLang };
         },
+        /** 选了语言但没写进全局位（settingsWriteFails）：这个窗口照用选的语言，重开就没了。 */
+        sessionLang: null,
         defaults,
         storage,
         sent,
@@ -425,15 +428,21 @@ export function commonFunctions(core, env) {
     // 兜底面板在场：与真桥同一套语义，守卫在 setLang、setUiScale、commitUiScale 的最前面，先于参数校验，回执与参数无关
     const panelShown = () => defaults.get().fallbackShown === true;
     const notReady = () => ({ ok: false, reason: "not-ready" });
+    // 本机设置写不进去（settingsWriteFails，预览专用）：与真桥同一套语义，在参数校验之后判。规则确认、引导已看、诊断日志回
+    // unavailable，不写；语言与缩放在本窗口照样生效，仍回 ok，另以 saved 为假说明没存上
+    const writeFails = () => defaults.get().settingsWriteFails === true;
+    const unavailable = () => ({ ok: false, reason: "unavailable" });
     return {
         // 面板在场时只回执：不发首帧，也不置就绪（真桥同样不把它当作桥已就绪）
         requestInitialState: () => (panelShown() ? { ok: true } : core.requestInitialState()),
         setLang(code) {
             if (panelShown()) return notReady();
             if (typeof code !== "string" || !LANG_CODES.includes(code)) return { ok: false, reason: "bad-lang" };
-            defaults.set({ lang: code, langChosen: true });
+            const saved = !writeFails();
+            core.sessionLang = saved ? null : code;
+            if (saved) defaults.set({ lang: code, langChosen: true });
             core.scheduleEcho();
-            return { ok: true, lang: code };
+            return { ok: true, lang: code, saved };
         },
         setUiScale(f) {
             if (panelShown()) return notReady();
@@ -451,18 +460,21 @@ export function commonFunctions(core, env) {
             const locked = lockGuard();
             if (locked) return locked;
             if (pendingScale === null) return { ok: false, reason: "no-pending" };
-            defaults.set({ [keyScale]: pendingScale });
+            const saved = !writeFails();
+            if (saved) defaults.set({ [keyScale]: pendingScale });
             pendingScale = null;
-            return { ok: true, scale: env.scale };
+            return { ok: true, scale: env.scale, saved };
         },
         setRulesAck(version) {
             if (!Number.isInteger(version) || version < 0) return { ok: false, reason: "bad-version" };
+            if (writeFails()) return unavailable();
             defaults.set({ rulesAckVersion: version });
             core.scheduleEcho();
             return { ok: true };
         },
         setGuideSeen(seen) {
             if (seen !== true) return { ok: false, reason: "bad-value" };
+            if (writeFails()) return unavailable();
             defaults.set({ [keyGuide]: true });
             core.scheduleEcho();
             return { ok: true };
@@ -476,6 +488,7 @@ export function commonFunctions(core, env) {
         },
         setDiagLog(on) {
             if (typeof on !== "boolean") return { ok: false, reason: "bad-value" };
+            if (writeFails()) return unavailable();
             defaults.set({ diagLog: on });
             core.scheduleEcho();
             return { ok: true, value: on };

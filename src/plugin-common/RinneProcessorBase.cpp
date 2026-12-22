@@ -197,14 +197,16 @@ pairing::PairModel RinneProcessorBase::pairState() const
 }
 
 // 只写本机的全局设置，不进工程、不定型。探针构建有自己的日志：只写设置，不装文件日志
-void RinneProcessorBase::setDiagLogEnabled(bool enabled)
+bool RinneProcessorBase::setDiagLogEnabled(bool enabled)
 {
-    uidefaults::setDiagLogEnabled(enabled);
+    if (!uidefaults::setDiagLogEnabled(enabled))
+        return false;
     if constexpr (!build::kProbeBuild)
     {
         if (enabled && !validationHost_)
             installDiagLog();
     }
+    return true;
 }
 
 std::string RinneProcessorBase::diagnosticsWith(const diag::DiagState& stateSection) const

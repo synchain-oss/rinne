@@ -493,7 +493,8 @@ juce::var InputBridge::setRulesAck(const juce::Array<juce::var>& args)
     int version = 0;
     if (!common::parseRulesAckArg(args, version))
         return common::failResponse(common::Reason::BadVersion);
-    uidefaults::setRulesAckVersion(version);
+    if (!uidefaults::setRulesAckVersion(version))
+        return common::failResponse(common::Reason::Unavailable);
     forceState_ = true;
     return common::okResponse();
 }
@@ -503,7 +504,8 @@ juce::var InputBridge::setGuideSeen(const juce::Array<juce::var>& args)
     bool seen = false;
     if (!common::jsBoolArg(args, seen) || !seen)
         return common::failResponse(common::Reason::BadValue);
-    uidefaults::setGuideSeenGlobalInput(true);
+    if (!uidefaults::setGuideSeenGlobalInput(true))
+        return common::failResponse(common::Reason::Unavailable);
     forceState_ = true;
     return common::okResponse();
 }
@@ -535,7 +537,8 @@ juce::var InputBridge::setDiagLog(const juce::Array<juce::var>& args)
     bool on = false;
     if (!common::jsBoolArg(args, on))
         return common::failResponse(common::Reason::BadValue);
-    processor_.setDiagLogEnabled(on);
+    if (!processor_.setDiagLogEnabled(on))
+        return common::failResponse(common::Reason::Unavailable);
     forceState_ = true;
     return common::okResponseWith("value", on);
 }

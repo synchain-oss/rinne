@@ -258,10 +258,10 @@ export function createOutputBackend({ storage, timers, opts } = {}) {
             core.scheduleEcho();
             return { ok: true, value: mode };
         },
-        // 本机全局设置，不进工程、不标脏。placeHintWriteFails 是预览专用的全局位（真桥没有）：为真时模拟设置文件写不进去
+        // 本机全局设置，不进工程、不标脏。settingsWriteFails 是预览专用的全局位（真桥没有）：为真时模拟设置文件写不进去
         setPlaceHintHidden(hidden) {
             if (typeof hidden !== "boolean") return { ok: false, reason: "bad-value" };
-            if (core.ui.placeHintWriteFails) return { ok: false, reason: "unavailable" };
+            if (core.ui.settingsWriteFails) return { ok: false, reason: "unavailable" };
             core.defaults.set({ placeHintHidden: hidden });
             core.scheduleEcho();
             return { ok: true, value: hidden };

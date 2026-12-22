@@ -145,7 +145,7 @@ std::unique_ptr<juce::PropertiesFile> openFile(juce::InterProcessLock* heldLock)
     return std::make_unique<juce::PropertiesFile>(options);
 }
 
-// 一次读或写的作用域：先拿进程间锁，再开文件；析构时先关文件（没落盘的写在这一步落盘），后放锁。
+// 一次读或写的作用域：先拿进程间锁，再开文件；析构时先关文件，后放锁。
 // 每个对外函数只开这样一个作用域，读写都整段在锁里。拿不到锁（超时，或系统不给）时不带锁照常做
 class StoreSession
 {
@@ -220,19 +220,24 @@ bool readBool(const char* key)
     return f != nullptr && boolOf(*f, key);
 }
 
-bool writeBoolChecked(const char* key, bool value)
+// 落盘并回报结果。即刻落盘模式下 setValue 已经写过；显式再来一次，免得以后改了选项就静默丢写。
+// 失败就放弃这次写：PropertiesFile 析构时还会再存一次，那次写成了就和已经给出的回执对不上
+bool saveNow(juce::PropertiesFile& f)
+{
+    if (f.saveIfNeeded())
+        return true;
+    f.setNeedsToBeSaved(false);
+    return false;
+}
+
+bool writeBool(const char* key, bool value)
 {
     const StoreSession session(Access::write);
     auto* f = session.file();
     if (f == nullptr)
         return false;
     f->setValue(key, value);
-    return f->saveIfNeeded(); // 即刻落盘模式下已经写过；显式再来一次，免得以后改了选项就静默丢写。落盘失败回假
-}
-
-void writeBool(const char* key, bool value)
-{
-    (void)writeBoolChecked(key, value);
+    return saveNow(*f);
 }
 
 int readPercent(const char* key)
@@ -242,16 +247,16 @@ int readPercent(const char* key)
     return f == nullptr ? 0 : percentOf(*f, key);
 }
 
-void writePercent(const char* key, int percent)
+bool writePercent(const char* key, int percent)
 {
     if (!inRange(percent))
-        return;
+        return false;
     const StoreSession session(Access::write);
     auto* f = session.file();
     if (f == nullptr)
-        return;
+        return false;
     f->setValue(key, percent);
-    f->saveIfNeeded();
+    return saveNow(*f);
 }
 
 } // namespace
@@ -261,9 +266,9 @@ bool langChosenGlobal()
     return readBool(kKeyLangChosen);
 }
 
-void setLangChosenGlobal(bool chosen)
+bool setLangChosenGlobal(bool chosen)
 {
-    writeBool(kKeyLangChosen, chosen);
+    return writeBool(kKeyLangChosen, chosen);
 }
 
 juce::String langGlobal()
@@ -279,32 +284,32 @@ juce::String langGlobal()
     return bridge::isSupportedLang(v) ? v : juce::String();
 }
 
-void setLangGlobal(const juce::String& lang)
+bool setLangGlobal(const juce::String& lang)
 {
     if (!bridge::isSupportedLang(lang))
-        return;
+        return false;
     const StoreSession session(Access::write);
     auto* f = session.file();
     if (f == nullptr)
-        return;
+        return false;
     f->setValue(kKeyLang, lang);
-    f->saveIfNeeded();
+    return saveNow(*f);
 }
 
-void chooseLangGlobal(const juce::String& lang)
+bool chooseLangGlobal(const juce::String& lang)
 {
     if (!bridge::isSupportedLang(lang))
-        return;
+        return false;
     const StoreSession session(Access::write);
     auto* f = session.file();
     if (f == nullptr)
-        return;
+        return false;
     // 两个键在同一个会话里写完：一次拿锁、一次开文件。即刻落盘模式下每个键各写一次盘，但都在同一把锁里，
     // 拿锁的别的进程看不到只写了一半的状态。
     // 先写语言再写「选过」：中途被强杀时宁可有语言没「选过」（起始卡多问一次），也不要有「选过」没语言
     f->setValue(kKeyLang, lang);
     f->setValue(kKeyLangChosen, true);
-    f->saveIfNeeded();
+    return saveNow(*f);
 }
 
 int rulesAckVersion()
@@ -314,16 +319,16 @@ int rulesAckVersion()
     return f == nullptr ? 0 : rulesAckOf(*f);
 }
 
-void setRulesAckVersion(int version)
+bool setRulesAckVersion(int version)
 {
     if (version < 0)
-        return;
+        return false;
     const StoreSession session(Access::write);
     auto* f = session.file();
     if (f == nullptr)
-        return;
+        return false;
     f->setValue(kKeyRulesAck, version);
-    f->saveIfNeeded();
+    return saveNow(*f);
 }
 
 bool guideSeenGlobalInput()
@@ -331,9 +336,9 @@ bool guideSeenGlobalInput()
     return readBool(kKeyGuideSeenInput);
 }
 
-void setGuideSeenGlobalInput(bool seen)
+bool setGuideSeenGlobalInput(bool seen)
 {
-    writeBool(kKeyGuideSeenInput, seen);
+    return writeBool(kKeyGuideSeenInput, seen);
 }
 
 bool guideSeenGlobalOutput()
@@ -341,9 +346,9 @@ bool guideSeenGlobalOutput()
     return readBool(kKeyGuideSeenOutput);
 }
 
-void setGuideSeenGlobalOutput(bool seen)
+bool setGuideSeenGlobalOutput(bool seen)
 {
-    writeBool(kKeyGuideSeenOutput, seen);
+    return writeBool(kKeyGuideSeenOutput, seen);
 }
 
 int uiScalePercentInput()
@@ -351,9 +356,9 @@ int uiScalePercentInput()
     return readPercent(kKeyUiScaleInput);
 }
 
-void setUiScalePercentInput(int percent)
+bool setUiScalePercentInput(int percent)
 {
-    writePercent(kKeyUiScaleInput, percent);
+    return writePercent(kKeyUiScaleInput, percent);
 }
 
 int uiScalePercentOutput()
@@ -361,9 +366,9 @@ int uiScalePercentOutput()
     return readPercent(kKeyUiScaleOutput);
 }
 
-void setUiScalePercentOutput(int percent)
+bool setUiScalePercentOutput(int percent)
 {
-    writePercent(kKeyUiScaleOutput, percent);
+    return writePercent(kKeyUiScaleOutput, percent);
 }
 
 bool diagLogEnabled()
@@ -371,9 +376,9 @@ bool diagLogEnabled()
     return readBool(kKeyDiagLog);
 }
 
-void setDiagLogEnabled(bool enabled)
+bool setDiagLogEnabled(bool enabled)
 {
-    writeBool(kKeyDiagLog, enabled);
+    return writeBool(kKeyDiagLog, enabled);
 }
 
 bool placeHintHiddenGlobal()
@@ -383,7 +388,7 @@ bool placeHintHiddenGlobal()
 
 bool setPlaceHintHiddenGlobal(bool hidden)
 {
-    return writeBoolChecked(kKeyPlaceHintHidden, hidden);
+    return writeBool(kKeyPlaceHintHidden, hidden);
 }
 
 bridge::UiFlags readUiFlags(const juce::String& role)
@@ -406,12 +411,9 @@ bool guideSeenGlobal(const juce::String& role)
     return role == "input" ? guideSeenGlobalInput() : guideSeenGlobalOutput();
 }
 
-void setGuideSeenGlobal(const juce::String& role, bool seen)
+bool setGuideSeenGlobal(const juce::String& role, bool seen)
 {
-    if (role == "input")
-        setGuideSeenGlobalInput(seen);
-    else
-        setGuideSeenGlobalOutput(seen);
+    return role == "input" ? setGuideSeenGlobalInput(seen) : setGuideSeenGlobalOutput(seen);
 }
 
 int uiScalePercent(const juce::String& role)
@@ -419,12 +421,9 @@ int uiScalePercent(const juce::String& role)
     return role == "input" ? uiScalePercentInput() : uiScalePercentOutput();
 }
 
-void setUiScalePercent(const juce::String& role, int percent)
+bool setUiScalePercent(const juce::String& role, int percent)
 {
-    if (role == "input")
-        setUiScalePercentInput(percent);
-    else
-        setUiScalePercentOutput(percent);
+    return role == "input" ? setUiScalePercentInput(percent) : setUiScalePercentOutput(percent);
 }
 
 void setStorageDirForTests(const juce::File& dir)

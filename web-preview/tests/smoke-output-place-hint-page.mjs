@@ -13,7 +13,7 @@
 //   ③ 键盘：Tab 走得到它且有焦点环；关于面板打开时它是 inert（Tab 走不到），关上后恢复；
 //   ④ 关于面板：Output 有「显示位置提示」开关，位置在诊断日志之后；关着时开关为关；点它写 false、红字回来、版式复原；
 //      开着时开关为开；Input 的关于面板没有这一行；
-//   ⑤ 写不进去（?writeFails=1）：点「知道了」桥被调用，但红字仍在、焦点仍在按钮上；关于里的开关也留在原位；
+//   ⑤ 写不进去（?writeFails=1）：点「知道了」桥被调用，但红字仍在、焦点仍在按钮上；关于里的开关（含诊断日志）也留在原位；
 //   ⑥ 首帧不闪：?placeHidden=1 加 ?delayFirst（首个快照晚到），快照到达之前页面就是关着的版式，逐帧记录里红字一帧都没出现过，
 //      快照到了也不冒出来；没关过的用户首帧红字就在（不比以前晚）；
 //   ⑦ 多窗口同步：别处把全局位改了（夹具直接改全局位再推一轮快照），这个窗口的红字随快照消失 / 回来；
@@ -475,6 +475,14 @@ try {
         run.eq(await callsOf(page, "setPlaceHintHidden"), [[true], [true]], "写不进去：关于里的开关也走同一个桥函数");
         run.eq(await attrOf(page, ADV, "aria-checked"), "true", "写不进去：开关应留在原位（开）");
         run.eq(await placeShown(page), true, "写不进去：关于里点开关后红字仍在");
+        await click(page, '[data-adv="diagLog"]'); // 同一个设置文件：诊断日志开关也留在原位（关）
+        await sleep(page, 200);
+        run.eq(await callsOf(page, "setDiagLog"), [[true]], "写不进去：诊断日志开关应调一次桥");
+        run.eq(
+            await attrOf(page, '[data-adv="diagLog"]', "aria-checked"),
+            "false",
+            "写不进去：诊断日志开关应留在原位（关）",
+        );
         run.check(page.errors.length === 0, `写不进去：页面不应有错误：${page.errors.slice(0, 3).join("；")}`);
         await page.close();
     }

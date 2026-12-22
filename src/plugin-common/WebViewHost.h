@@ -124,8 +124,8 @@ public:
     static constexpr const char* kPaintDeltaField = "paintDeltaMs";
 
 protected:
-    // 确认缩放后落盘。默认写进全局默认存储（按角色分键）。子类可覆写，例如同时写别处
-    virtual void persistUiScale(float scale);
+    // 确认缩放后落盘，返回有没有真的存上。默认写进全局默认存储（按角色分键）。子类可覆写，例如同时写别处
+    virtual bool persistUiScale(float scale);
 
     // 状态快照的共用部分：角色、版本、语言、缩放，加上全局默认里的语言是否选过、规则确认版本、
     // 本角色引导是否已看、诊断日志开关。子类在此基础上补自己的字段。seq 由发送方统一加

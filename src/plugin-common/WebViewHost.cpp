@@ -452,9 +452,12 @@ void WebViewHost::setScaleLocked(bool locked)
         emitState();
 }
 
-void WebViewHost::persistUiScale(float scale)
+bool WebViewHost::persistUiScale(float scale)
 {
-    uidefaults::setUiScalePercent(config_.role, bridge::scaleToPercent(scale));
+    const bool saved = uidefaults::setUiScalePercent(config_.role, bridge::scaleToPercent(scale));
+    if (!saved)
+        logDiag("the confirmed UI scale could not be written to the settings file");
+    return saved;
 }
 
 juce::var WebViewHost::buildSnapshot()
@@ -866,8 +869,12 @@ void WebViewHost::handleSetLang(const juce::Array<juce::var>& args, WBC::NativeF
     bool accepted = false;
     complete(bridge::respondSetLang(args, [this, &accepted](const juce::String& code) {
         lang_ = code;
-        uidefaults::chooseLangGlobal(code); // 语言值和「用户显式选过」位一次写完，新工程不再重复问
         accepted = true;
+        // 语言值和「用户显式选过」位一次写完，新工程不再重复问。写不进去时本窗口照用选的语言，回执里说明没存上
+        const bool saved = uidefaults::chooseLangGlobal(code);
+        if (!saved)
+            logDiag("the chosen language could not be written to the settings file");
+        return saved;
     }));
     if (accepted)
         emitState();
@@ -904,7 +911,7 @@ void WebViewHost::handleCommitUiScale(const juce::Array<juce::var>&, WBC::Native
         return;
     }
     // 确认保留后才落盘；没有待确认的预览，或处于锁定时，回执里带原因，不落盘
-    complete(bridge::respondCommitUiScale(scale_, [this](float scale) { persistUiScale(scale); }));
+    complete(bridge::respondCommitUiScale(scale_, [this](float scale) { return persistUiScale(scale); }));
 }
 
 // -----------------------------------------------------------------------------

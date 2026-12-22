@@ -127,11 +127,12 @@ void OutputEditor::emitFirstFrames()
     emitEvent(api::kEvPair, bridge_.firstFrames(uiContext()));
 }
 
-void OutputEditor::persistUiScale(float scale)
+bool OutputEditor::persistUiScale(float scale)
 {
-    webview::WebViewHost::persistUiScale(scale);
+    const bool saved = webview::WebViewHost::persistUiScale(scale);
     if (auto* glue = processor_.stateGlue())
         glue->markUserAction();
+    return saved;
 }
 
 bool OutputEditor::openLicense() const

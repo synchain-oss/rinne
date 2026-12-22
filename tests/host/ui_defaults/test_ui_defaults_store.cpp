@@ -37,7 +37,7 @@ public:
     {
         store::setStorageDirForTests(juce::File());
         juce::Array<juce::File> files;
-        dir_.findChildFiles(files, juce::File::findFiles, false);
+        dir_.findChildFiles(files, juce::File::findFilesAndDirectories, false); // 含占着设置文件位置的空目录
         for (const auto& f : files)
             f.deleteFile();
         dir_.deleteFile(); // 此时是空目录
@@ -653,6 +653,56 @@ TEST_CASE("ui defaults: chooseLangGlobal writes the language and the chosen flag
     store::chooseLangGlobal("FR");
     CHECK(probe.enters == enters);
     CHECK(store::langGlobal() == "fr");
+}
+
+TEST_CASE("ui defaults: every write reports whether it reached the disk", "[ui_defaults]")
+{
+    ScratchStore scratch;
+    struct Write
+    {
+        const char* name;
+        std::function<bool()> run;
+    };
+    const std::vector<Write> writes{
+        {"setLangChosenGlobal", [] { return store::setLangChosenGlobal(true); }},
+        {"setLangGlobal", [] { return store::setLangGlobal("fr"); }},
+        {"chooseLangGlobal", [] { return store::chooseLangGlobal("en"); }},
+        {"setRulesAckVersion", [] { return store::setRulesAckVersion(2); }},
+        {"setGuideSeenGlobalInput", [] { return store::setGuideSeenGlobalInput(true); }},
+        {"setGuideSeenGlobalOutput", [] { return store::setGuideSeenGlobalOutput(true); }},
+        {"setGuideSeenGlobal input", [] { return store::setGuideSeenGlobal("input", true); }},
+        {"setGuideSeenGlobal output", [] { return store::setGuideSeenGlobal("output", true); }},
+        {"setUiScalePercentInput", [] { return store::setUiScalePercentInput(125); }},
+        {"setUiScalePercentOutput", [] { return store::setUiScalePercentOutput(75); }},
+        {"setUiScalePercent input", [] { return store::setUiScalePercent("input", 65); }},
+        {"setUiScalePercent output", [] { return store::setUiScalePercent("output", 80); }},
+        {"setDiagLogEnabled", [] { return store::setDiagLogEnabled(true); }},
+        {"setPlaceHintHiddenGlobal", [] { return store::setPlaceHintHiddenGlobal(true); }},
+    };
+    // 设置文件的位置被一个目录占着：打不开、写不进去
+    REQUIRE(scratch.settingsFile().createDirectory().wasOk());
+    for (const auto& w : writes)
+    {
+        INFO(w.name);
+        CHECK_FALSE(w.run());
+    }
+    CHECK(store::langGlobal().isEmpty());
+    CHECK(store::rulesAckVersion() == 0);
+
+    // 让开之后同一批写都成功；值没变的重写也算存着
+    REQUIRE(scratch.settingsFile().deleteFile());
+    for (const auto& w : writes)
+    {
+        INFO(w.name);
+        CHECK(w.run());
+        CHECK(w.run());
+    }
+
+    // 不合法的值没有写，回假
+    CHECK_FALSE(store::setLangGlobal("de"));
+    CHECK_FALSE(store::chooseLangGlobal("de"));
+    CHECK_FALSE(store::setRulesAckVersion(-1));
+    CHECK_FALSE(store::setUiScalePercentInput(9999));
 }
 
 TEST_CASE("ui defaults: chooseLangGlobal never leaves the chosen flag set without a language", "[ui_defaults]")
