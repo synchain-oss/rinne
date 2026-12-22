@@ -544,8 +544,15 @@ const REASON_FUNCTIONS = {
     // copyDiagnostics：写了剪贴板但回读对不上
     clipboard: ["copyDiagnostics"],
     // openExternal、showLicense：地址或文件已通过校验，系统没能打开
-    // output:setPlaceHintHidden：参数合法，本机设置文件写不进去（页面据此让提示留着）
-    unavailable: ["openExternal", "showLicense", "output:setPlaceHintHidden"],
+    // 其余四个：参数合法，本机设置文件写不进去
+    unavailable: [
+        "openExternal",
+        "showLicense",
+        "setRulesAck",
+        "setGuideSeen",
+        "setDiagLog",
+        "output:setPlaceHintHidden",
+    ],
 };
 
 // 上表的键与 BridgeBase.h 的 Reason 逐个相等，角色自己的原因（只有那一端的桥回）不进去。登记过的函数行里还写了这种原因时
@@ -855,6 +862,31 @@ function ruleProblems(docText, rule, cppReasons) {
             `${role}：⑧ 面板撤掉后，面板出现前的预览仍可确认（没被 not-ready 吃掉）`,
         );
         run.eq(stored()[keyScale], preview, `${role}：⑧ 面板撤掉后确认应把预览档位落盘`);
+
+        // 本机设置写不进去：参数照常先校验；只写设置的函数回 unavailable，语言与缩放在本窗口生效、以 saved 说明没存上。
+        // 期间全局位一个都不动，恢复后照常存
+        run.eq(m.setLang("en"), { ok: true, lang: "en", saved: true }, `${role}：⑧ 写得进去时 setLang 的 saved 为真`);
+        run.eq(reasonOf(m.setUiScale(confirmed)), "ok", `${role}：⑧ 写不进去之前先放一个待确认的预览`);
+        session.core.defaults.set({ settingsWriteFails: true });
+        const before = stored();
+        run.eq(reasonOf(m.setRulesAck(-1)), "bad-version", `${role}：⑧ 写不进去时坏版本仍回 bad-version`);
+        run.eq(reasonOf(m.setGuideSeen(false)), "bad-value", `${role}：⑧ 写不进去时坏参数仍回 bad-value`);
+        run.eq(reasonOf(m.setRulesAck(9)), "unavailable", `${role}：⑧ 写不进去时 setRulesAck 应回 unavailable`);
+        run.eq(reasonOf(m.setGuideSeen(true)), "unavailable", `${role}：⑧ 写不进去时 setGuideSeen 应回 unavailable`);
+        run.eq(reasonOf(m.setDiagLog(true)), "unavailable", `${role}：⑧ 写不进去时 setDiagLog 应回 unavailable`);
+        run.eq(m.setLang("fr"), { ok: true, lang: "fr", saved: false }, `${role}：⑧ 写不进去时 setLang 的 saved 为假`);
+        run.eq(session.core.ui.lang, "fr", `${role}：⑧ 写不进去时选的语言在本窗口照样生效`);
+        run.eq(
+            m.commitUiScale(),
+            { ok: true, scale: confirmed, saved: false },
+            `${role}：⑧ 写不进去时 commitUiScale 的 saved 为假`,
+        );
+        run.eq(session.model.scale, confirmed, `${role}：⑧ 写不进去时确认的档位在本窗口保留`);
+        run.eq(stored(), before, `${role}：⑧ 写不进去时全局位一个都不能变`);
+        session.core.defaults.set({ settingsWriteFails: false });
+        run.eq(m.setLang("zh"), { ok: true, lang: "zh", saved: true }, `${role}：⑧ 恢复后 setLang 照常存上`);
+        run.eq(session.core.ui.lang, "zh", `${role}：⑧ 恢复后以存下的语言为准`);
+        run.eq(reasonOf(m.setRulesAck(9)), "ok", `${role}：⑧ 恢复后 setRulesAck 照常成功`);
 
         // 面板在场时的 requestInitialState：只回执，不发首帧，也不置就绪
         const coldStore = { local: memoryStorage(), session: memoryStorage() };

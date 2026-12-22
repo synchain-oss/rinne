@@ -30,7 +30,7 @@ protected:
     void emitTick() override;
     void emitFirstFrames() override;
     // 确认缩放：照基类落盘，再按胶水的定型清单让实例定型（commitUiScale 算用户动作）
-    void persistUiScale(float scale) override;
+    bool persistUiScale(float scale) override;
 
 private:
     using Args = juce::Array<juce::var>;

@@ -18,6 +18,8 @@
 // 同一宿主里的两个实例因此永远看到磁盘上的同一份真值，不需要跨实例广播；调用点稀疏
 // （开窗一次，用户点「不再显示」或「保持」各一次），开销可忽略。
 // 文件缺失或不可写一律降级为全默认：丢了只会让引导多弹一次，绝不能让开窗失败。
+// 所有写入函数都回报有没有真的落盘：设置文件打不开、写不进去，或值不合法而没写，都回假。桥函数据此如实回执，
+// 不能让页面以为存上了。
 // 只在消息线程调用；不碰音频线程。
 //
 // 并发：Input、Output 与进程外的宿主进程（进程外的 AU 之类）共用同一份文件，而写是「读全文件、改一个键、整体重写」，
@@ -53,37 +55,36 @@ inline constexpr int kProcessLockBackoffWriteWaitMs = 50;
 inline constexpr int kProcessLockBackoffReadWaitMs = 0;
 
 bool langChosenGlobal();
-void setLangChosenGlobal(bool chosen);
+bool setLangChosenGlobal(bool chosen);
 
 // 选中的语言值本身。空串表示没存过；磁盘上不在白名单（zh、en、fr）里的值也按没存过处理
 juce::String langGlobal();
 // 不在白名单里的语言码直接忽略，不写盘
-void setLangGlobal(const juce::String& lang);
+bool setLangGlobal(const juce::String& lang);
 // 用户显式选了一种语言：语言值和「选过」位在同一次拿锁、同一次开文件里写完（别的进程拿锁时看不到只写了一半的状态）。
 // 不在白名单里的语言码两样都不写（只写「选过」不写语言，重载后就是「不再问、语言却回到默认」）
-void chooseLangGlobal(const juce::String& lang);
+bool chooseLangGlobal(const juce::String& lang);
 
 // 用户已确认的规则页版本号；0 表示没确认过，负值与读不出来的值都按 0
 int rulesAckVersion();
 // 负值忽略，不写盘
-void setRulesAckVersion(int version);
+bool setRulesAckVersion(int version);
 
 bool guideSeenGlobalInput();
-void setGuideSeenGlobalInput(bool seen);
+bool setGuideSeenGlobalInput(bool seen);
 bool guideSeenGlobalOutput();
-void setGuideSeenGlobalOutput(bool seen);
+bool setGuideSeenGlobalOutput(bool seen);
 
 // 缩放默认的百分比；0 表示没存过，范围外的值（磁盘上可被改动）也按没存过。写入范围外的值直接忽略
 int uiScalePercentInput();
-void setUiScalePercentInput(int percent);
+bool setUiScalePercentInput(int percent);
 int uiScalePercentOutput();
-void setUiScalePercentOutput(int percent);
+bool setUiScalePercentOutput(int percent);
 
 bool diagLogEnabled();
-void setDiagLogEnabled(bool enabled);
+bool setDiagLogEnabled(bool enabled);
 
-// Output 的常驻位置提示是否被用户关掉；缺键、读不出来都是假（显示）。
-// 写入回报有没有真的落盘：设置文件打不开或写不进去回假，调用方据此告诉页面「没存上」，提示不能在页面上先消失
+// Output 的常驻位置提示是否被用户关掉；缺键、读不出来都是假（显示）
 bool placeHintHiddenGlobal();
 bool setPlaceHintHiddenGlobal(bool hidden);
 
@@ -93,9 +94,9 @@ bridge::UiFlags readUiFlags(const juce::String& role);
 
 // 按角色取值的便捷入口，role 取 "input"；其余值一律当 Output
 bool guideSeenGlobal(const juce::String& role);
-void setGuideSeenGlobal(const juce::String& role, bool seen);
+bool setGuideSeenGlobal(const juce::String& role, bool seen);
 int uiScalePercent(const juce::String& role);
-void setUiScalePercent(const juce::String& role, int percent);
+bool setUiScalePercent(const juce::String& role, int percent);
 
 // 仅供测试：把落盘目录改到临时目录，避免单测写真实用户设置。传空 File
 // 恢复默认位置。生产代码不得调用（宿主测试有一条用例扫描 src/ 守这条）

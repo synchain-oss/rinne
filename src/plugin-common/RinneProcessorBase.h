@@ -89,8 +89,9 @@ public:
     // 上一拍折出的配对状态（一份拷贝）
     pairing::PairModel pairState() const;
     // 诊断日志开关（本机全局设置，不进工程，不定型）：写设置；打开而且不在验证宿主里就当场装上（不等 prepare）。
+    // 设置写不进去回假，也不装：开关没存上，不能一边报失败一边开始写日志。
     // 关掉之后本进程继续写到退出：PlatformLog 没有生产可用的停写
-    void setDiagLogEnabled(bool enabled);
+    bool setDiagLogEnabled(bool enabled);
 
     // 一键修复的结果。group 为 0 = 现在不在冲突里或没有可去的组；needsConfirm 而没确认时什么都不动（applied 为假），
     // 界面问过用户再带着确认调一次

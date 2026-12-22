@@ -276,6 +276,30 @@ TEST_CASE("input bridge: the global-flag functions answer with the documented re
     }
 }
 
+TEST_CASE("input bridge: the global-flag functions answer unavailable when the settings file cannot be written",
+          "[host][input_bridge]")
+{
+    formalOnly();
+    const UnwritableSettings unwritable;
+    Rig rig;
+    auto& bridge = rig.bridge;
+    CHECK(reasonOf(bridge.setRulesAck(args({juce::var(3)}))) == "unavailable");
+    CHECK(uidefaults::rulesAckVersion() == 0);
+    CHECK(reasonOf(bridge.setGuideSeen(args({juce::var(true)}))) == "unavailable");
+    CHECK_FALSE(uidefaults::guideSeenGlobalInput());
+    for (const bool on : {true, false})
+    {
+        const auto r = bridge.setDiagLog(args({juce::var(on)}));
+        CHECK_FALSE(isOk(r));
+        CHECK(reasonOf(r) == "unavailable");
+    }
+    CHECK_FALSE(uidefaults::diagLogEnabled());
+    // 坏参数先于写盘判断
+    CHECK(reasonOf(bridge.setRulesAck(args({juce::var(-1)}))) == "bad-version");
+    CHECK(reasonOf(bridge.setGuideSeen(args({juce::var(false)}))) == "bad-value");
+    CHECK(reasonOf(bridge.setDiagLog(args({juce::var(1)}))) == "bad-value");
+}
+
 TEST_CASE("input bridge: setGroup, openExternal, showLicense and resolveTakeover receipts", "[host][input_bridge]")
 {
     formalOnly();

@@ -155,11 +155,12 @@ void InputEditor::emitFirstFrames()
     sendFrames(bridge_.firstFrames(uiContext()));
 }
 
-void InputEditor::persistUiScale(float scale)
+bool InputEditor::persistUiScale(float scale)
 {
-    webview::WebViewHost::persistUiScale(scale);
+    const bool saved = webview::WebViewHost::persistUiScale(scale);
     if (auto* glue = processor_.stateGlue())
         glue->markUserAction();
+    return saved;
 }
 
 void InputEditor::onFallbackPanelShown()

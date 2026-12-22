@@ -386,7 +386,10 @@ TEST_CASE("setUiScale receipt while locked: scale-locked and the window does not
 TEST_CASE("commitUiScale receipt persists only a real commit", "[webview][bridge][receipt]")
 {
     std::vector<float> persisted;
-    const auto persist = [&persisted](float scale) { persisted.push_back(scale); };
+    const auto persist = [&persisted](float scale) {
+        persisted.push_back(scale);
+        return true;
+    };
 
     b::UiScaleModel model("input", 1.0f);
 
@@ -401,6 +404,7 @@ TEST_CASE("commitUiScale receipt persists only a real commit", "[webview][bridge
     response = b::respondCommitUiScale(model, persist);
     CHECK(isOk(response));
     CHECK(static_cast<double>(response.getProperty("scale", juce::var())) == 1.25);
+    CHECK(response.getProperty("saved", juce::var()) == juce::var(true));
     REQUIRE(persisted.size() == 1);
     CHECK(persisted[0] == 1.25f);
 
@@ -413,7 +417,7 @@ TEST_CASE("commitUiScale receipt persists only a real commit", "[webview][bridge
 TEST_CASE("commitUiScale while locked never reaches the store", "[webview][bridge][receipt]")
 {
     int persistCalls = 0;
-    const auto persist = [&persistCalls](float) { ++persistCalls; };
+    const auto persist = [&persistCalls](float) { return ++persistCalls > 0; };
 
     b::UiScaleModel model("output", 1.0f);
     bool changed = false;
@@ -453,7 +457,7 @@ TEST_CASE("page-enforced 100 percent (old WebKit): the window follows and the sa
 TEST_CASE("open-time fit is not written back by a later commit", "[webview][bridge][receipt]")
 {
     int persistCalls = 0;
-    const auto persist = [&persistCalls](float) { ++persistCalls; };
+    const auto persist = [&persistCalls](float) { return ++persistCalls > 0; };
 
     b::UiScaleModel model("input", 2.0f);
     model.fitToDisplay(1920, 1040);
@@ -467,11 +471,15 @@ TEST_CASE("open-time fit is not written back by a later commit", "[webview][brid
 TEST_CASE("setLang receipt accepts only whitelisted strings", "[webview][bridge][receipt]")
 {
     std::vector<std::string> accepted;
-    const auto onAccepted = [&accepted](const juce::String& code) { accepted.push_back(code.toStdString()); };
+    const auto onAccepted = [&accepted](const juce::String& code) {
+        accepted.push_back(code.toStdString());
+        return true;
+    };
 
     const auto fr = b::respondSetLang(args({juce::var("fr")}), onAccepted);
     CHECK(isOk(fr));
     CHECK(fr.getProperty("lang", juce::var()).toString() == "fr");
+    CHECK(fr.getProperty("saved", juce::var()) == juce::var(true));
     REQUIRE(accepted.size() == 1);
     CHECK(accepted[0] == "fr");
 
@@ -484,6 +492,30 @@ TEST_CASE("setLang receipt accepts only whitelisted strings", "[webview][bridge]
     }
     CHECK(reasonOf(b::respondSetLang(args({}), onAccepted)) == "bad-lang");
     CHECK(accepted.size() == 1); // 被拒的一律不触发落盘
+}
+
+TEST_CASE("a language or scale that could not be saved still applies and says so", "[webview][bridge][receipt]")
+{
+    // 选择在本窗口已经生效，页面不能退回去；但回执不能让人以为存上了
+    const auto lang = b::respondSetLang(args({juce::var("fr")}), [](const juce::String&) { return false; });
+    CHECK(isOk(lang));
+    CHECK(lang.getProperty("lang", juce::var()).toString() == "fr");
+    CHECK(lang.getProperty("saved", juce::var()) == juce::var(false));
+
+    const auto notSaved = [](float) { return false; };
+    b::UiScaleModel model("input", 1.0f);
+    bool changed = false;
+    REQUIRE(isOk(b::respondSetUiScale(model, "input", args({1.25}), changed)));
+    const auto scale = b::respondCommitUiScale(model, notSaved);
+    CHECK(isOk(scale));
+    CHECK(static_cast<double>(scale.getProperty("scale", juce::var())) == 1.25);
+    CHECK(scale.getProperty("saved", juce::var()) == juce::var(false));
+    // 确认照样成立：不再待确认，锁定再解锁后仍是这一档
+    CHECK_FALSE(model.pending());
+    model.setLocked(true);
+    model.setLocked(false);
+    CHECK(model.scale() == 1.25f);
+    CHECK(reasonOf(b::respondCommitUiScale(model, notSaved)) == "no-pending");
 }
 
 TEST_CASE("snapshot and initial data come from the same pairs", "[webview][bridge][snapshot]")

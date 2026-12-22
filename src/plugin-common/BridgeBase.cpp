@@ -80,6 +80,17 @@ juce::var okResponseWith(const juce::String& key, const juce::var& value)
     return juce::var(o);
 }
 
+namespace
+{
+// {ok: true, key: value, saved}：动作已在本窗口生效，saved 说明有没有写进本机设置文件
+juce::var okResponseSaved(const juce::String& key, const juce::var& value, bool saved)
+{
+    auto response = okResponseWith(key, value);
+    response.getDynamicObject()->setProperty("saved", saved);
+    return response;
+}
+} // namespace
+
 juce::var failResponse(const char* reason)
 {
     auto* o = new juce::DynamicObject();
@@ -107,26 +118,24 @@ juce::var respondSetUiScale(UiScaleModel& model, const juce::String& role, const
     return okResponseWith("scale", scaleForJson(outcome.scale));
 }
 
-juce::var respondCommitUiScale(UiScaleModel& model, const std::function<void(float)>& persist)
+juce::var respondCommitUiScale(UiScaleModel& model, const std::function<bool(float)>& persist)
 {
     const auto outcome = model.commit();
     if (!outcome.ok())
         return failResponse(outcome.reason);
-    if (persist)
-        persist(outcome.scale);
-    return okResponseWith("scale", scaleForJson(outcome.scale));
+    const bool saved = persist && persist(outcome.scale);
+    return okResponseSaved("scale", scaleForJson(outcome.scale), saved);
 }
 
-juce::var respondSetLang(const juce::Array<juce::var>& args, const std::function<void(const juce::String&)>& accepted)
+juce::var respondSetLang(const juce::Array<juce::var>& args, const std::function<bool(const juce::String&)>& accepted)
 {
     if (args.size() < 1 || !args[0].isString())
         return failResponse(Reason::BadLang);
     const juce::String code = args[0].toString();
     if (!isSupportedLang(code))
         return failResponse(Reason::BadLang);
-    if (accepted)
-        accepted(code);
-    return okResponseWith("lang", code);
+    const bool saved = accepted && accepted(code);
+    return okResponseSaved("lang", code, saved);
 }
 
 bool jsBoolArg(const juce::Array<juce::var>& args, bool& out)

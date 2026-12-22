@@ -1171,6 +1171,32 @@ TEST_CASE("output bridge: a settings file that cannot be written answers unavail
     CHECK(reasonOf(bridge.setPlaceHintHidden(args({juce::var("true")}))) == "bad-value");
 }
 
+TEST_CASE("output bridge: the global-flag functions answer unavailable when the settings file cannot be written",
+          "[host][output_bridge]")
+{
+    formalOnly();
+    const UnwritableSettings unwritable;
+    Bench bench;
+    OutputProcessor& output = bench.addOutput();
+    Recorded rec;
+    OutputBridge bridge(output, hooksFor(bench, rec));
+    CHECK(reasonOf(bridge.setRulesAck(args({juce::var(3)}))) == "unavailable");
+    CHECK(uidefaults::rulesAckVersion() == 0);
+    CHECK(reasonOf(bridge.setGuideSeen(args({juce::var(true)}))) == "unavailable");
+    CHECK_FALSE(uidefaults::guideSeenGlobalOutput());
+    for (const bool on : {true, false})
+    {
+        const auto r = bridge.setDiagLog(args({juce::var(on)}));
+        CHECK_FALSE(isOk(r));
+        CHECK(reasonOf(r) == "unavailable");
+    }
+    CHECK_FALSE(uidefaults::diagLogEnabled());
+    // 坏参数先于写盘判断
+    CHECK(reasonOf(bridge.setRulesAck(args({juce::var(-1)}))) == "bad-version");
+    CHECK(reasonOf(bridge.setGuideSeen(args({juce::var(false)}))) == "bad-value");
+    CHECK(reasonOf(bridge.setDiagLog(args({juce::var(1)}))) == "bad-value");
+}
+
 TEST_CASE("ui defaults: the placement hint key round-trips and keeps keys it does not know",
           "[host][output_bridge][place_hint]")
 {

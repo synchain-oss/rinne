@@ -18,6 +18,7 @@
 //      （[我已了解]），确认后不接导览；规则页开着时配对冲突（L2）叠层立即关；恢复的实例同样换页脚提示，同样当帧跟上；
 //   ⑨ 导览开着时电平帧（增益衰减变了）不重量导览，快照变了才重量（对照）；
 //   ⑩ setLang 回包不 ok：规则页照常打开，但退回宿主的语言，全局位没写；
+//   ⑪ 本机设置写不进去：选的语言在本窗口照样生效，规则页与导览照常走完、关掉，不困住用户，全局位没写；
 //   坏样例：在紧急切断上盖一层透明元素，命中判据必须判红；把红字改成灰色、加省略号、正文底部盖一条不接受命中的渐变，
 //   红字判据必须判红。
 // 浏览器缺失时整套跳过（退出码 2），不是通过。本机同时只能有一个浏览器冒烟。
@@ -662,6 +663,38 @@ if (isMain) {
             const d = await uiDefaults(page);
             run.check(d.langChosen !== true, `setLang 没写成：全局位没写（${JSON.stringify(d)}）`);
         }
+
+        // ============================================================ ⑪ 本机设置写不进去：整条链照常走完
+        await openRole(page, server, "input");
+        await page.eval(`window.__RINNE_PREVIEW__.core.defaults.set({ settingsWriteFails: true })`);
+        await waitOverlay(page, "input", "(s) => s.lang", "写不进去：应出语言卡");
+        await clickPart(page, '[data-lang-pick="fr"]');
+        await waitOverlay(page, "input", '(s) => s.rules === "gated"', "写不进去：选语言后照常进规则页");
+        // 等宿主的下一帧把语言带回来再量：叠层与外壳都应是选的语言
+        await page.waitFor(`document.querySelector("iframe").contentDocument.documentElement.lang === "fr"`, {
+            label: "写不进去：外壳应换成选的语言",
+        });
+        {
+            const red = await inFrame(page, redProbe, "input", rulesExpected(DICT.fr));
+            run.check(red.length === 0, `写不进去：规则页整页是选的语言（${red.join("；")}）`);
+        }
+        await scrollRulesToEnd(page, "input");
+        await waitOverlay(page, "input", '(s) => s.rules === "ready"', "写不进去：滚到底照常放行");
+        await clickPart(page, '[data-gb="input.rules"] [data-part="rules.start"]');
+        await waitOverlay(page, "input", "(s) => s.tour === 1 && s.rules === null", "写不进去：照常进导览");
+        await press(page, "Escape");
+        await waitOverlay(page, "input", "(s) => s.tour === null", "写不进去：导览照常结束");
+        await sleep(page, 800); // 再过几帧快照（全局位仍是没看过）也不能重新弹出来
+        s = await stateOf(page, "input");
+        run.check(
+            !s.lang && s.rules === null && s.tour === null && !s.inert,
+            `写不进去：不困住用户：${JSON.stringify(s)}`,
+        );
+        d = await uiDefaults(page);
+        run.check(
+            d.langChosen !== true && d.rulesAckVersion === 0 && d.guideSeenInput !== true,
+            `写不进去：全局位没写：${JSON.stringify(d)}`,
+        );
 
         // ============================================================ ⑧ Output
         await openRole(page, server, "output");

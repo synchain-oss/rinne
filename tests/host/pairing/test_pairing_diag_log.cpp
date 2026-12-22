@@ -129,7 +129,7 @@ TEST_CASE("pairing: turning the switch on writes the setting and installs on the
     OutputProcessor& output = bench.addOutput();
     REQUIRE(captured().installs.empty());
 
-    output.setDiagLogEnabled(true);
+    CHECK(output.setDiagLogEnabled(true));
     CHECK(uidefaults::diagLogEnabled()); // 验证宿主里也写设置，只是不装
     CHECK(captured().installs == expectedInstalls({"output"}));
 
@@ -141,6 +141,18 @@ TEST_CASE("pairing: turning the switch on writes the setting and installs on the
     // 设置是本机全局的：后建的实例读到的是关
     bench.addInput();
     CHECK(captured().installs == expectedInstalls({"output"}));
+}
+
+TEST_CASE("pairing: a switch that cannot be saved reports it and installs nothing", "[host][pairing][diag_log]")
+{
+    formalOnly();
+    const UnwritableSettings unwritable;
+    Bench bench;
+    OutputProcessor& output = bench.addOutput();
+    CHECK_FALSE(output.setDiagLogEnabled(true));
+    CHECK_FALSE(uidefaults::diagLogEnabled());
+    CHECK(captured().installs.empty()); // 开关没存上，不能一边报失败一边开始写日志
+    CHECK_FALSE(output.setDiagLogEnabled(false));
 }
 
 TEST_CASE("pairing: once the log is installed the IPC diagnostics still reach the instance first, then the log",

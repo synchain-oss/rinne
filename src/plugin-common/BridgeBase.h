@@ -53,7 +53,7 @@ inline constexpr const char* PlaceHintHidden = "placeHintHidden";
 //   setLang 回 bad-lang、not-ready；setUiScale 回 bad-scale、scale-locked、not-ready；
 //   commitUiScale 回 no-pending、scale-locked、not-ready；
 //   setRulesAck 回 bad-version；setGuideSeen、setDiagLog、setPlaceHintHidden 回 bad-value
-//   （setPlaceHintHidden 写不进本机设置文件另回 unavailable）；setGroup 回 bad-group；
+//   （这四个写不进本机设置文件都另回 unavailable）；setGroup 回 bad-group；
 //   resolveTakeover 回 bad-value、no-pending；openExternal 回 not-allowed；copyDiagnostics 回 not-ready、clipboard。
 // 角色函数共用同一张表：会改状态的角色函数在兜底面板在场时同样回 not-ready
 namespace Reason
@@ -73,7 +73,8 @@ inline constexpr const char* NotAllowed = "not-allowed";
 // copyDiagnostics：剪贴板没写进去（写完回读对不上）
 inline constexpr const char* Clipboard = "clipboard";
 // 地址或文件已通过校验，但系统没能打开（没有默认浏览器、临时文件写不进去）；
-// setPlaceHintHidden 也用它：参数没问题，但本机设置文件写不进去
+// setRulesAck、setGuideSeen、setDiagLog、setPlaceHintHidden 也用它：参数没问题，但本机设置文件写不进去。
+// setLang 与 commitUiScale 不用它：选的语言与档位在本窗口已经生效，写不进去时仍回 ok，另以 saved 为假说明没存上
 inline constexpr const char* Unavailable = "unavailable";
 } // namespace Reason
 
@@ -338,12 +339,13 @@ juce::var respondNotReady();
 juce::var respondSetUiScale(UiScaleModel& model, const juce::String& role, const juce::Array<juce::var>& args,
                             bool& windowChanged);
 
-// commitUiScale：成功时先调用 persist 落盘再回 {ok, scale}；没有待确认的预览回 no-pending，锁定回 scale-locked，
-// 这两种情况都不调用 persist
-juce::var respondCommitUiScale(UiScaleModel& model, const std::function<void(float)>& persist);
+// commitUiScale：成功时先调用 persist 落盘再回 {ok, scale, saved}；没有待确认的预览回 no-pending，锁定回 scale-locked，
+// 这两种情况都不调用 persist。saved 是 persist 的返回值（有没有真的落盘）；为假时确认照样成立，本窗口留在这一档
+juce::var respondCommitUiScale(UiScaleModel& model, const std::function<bool(float)>& persist);
 
-// setLang：参数必须是字符串且在白名单内（zh、en、fr），否则回 bad-lang 且不调用 accepted；成功回 {ok, lang}
-juce::var respondSetLang(const juce::Array<juce::var>& args, const std::function<void(const juce::String&)>& accepted);
+// setLang：参数必须是字符串且在白名单内（zh、en、fr），否则回 bad-lang 且不调用 accepted；成功回 {ok, lang, saved}，
+// saved 是 accepted 的返回值（有没有真的落盘）；为假时语言在本窗口照样生效
+juce::var respondSetLang(const juce::Array<juce::var>& args, const std::function<bool(const juce::String&)>& accepted);
 
 // ---- 两个角色共用的几个桥函数（纯逻辑；落到系统上的动作由调用方注入） ----
 

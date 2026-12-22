@@ -126,3 +126,7 @@ All notable user-facing changes to Rinne are recorded here. The format follows
   playing block is the one that holds the sound, so the play start fell just before it, and the new read head's 5 ms
   skip and 20 ms onset cut into the first echo of anything in the following 25 ms. Such a quiet play start now keeps
   the first echo at full level (see Compatibility).
+- When the settings file on this computer cannot be written, the plug-ins no longer report the setting as saved. The
+  diagnostics log switch in About stays where it was and no log is started, and confirming the usage rules or finishing
+  the guide closes them as before but they come back the next time. A language or zoom level you pick still applies to
+  the open window, but is not kept after it is reopened.

@@ -34,15 +34,15 @@ The bridge between the web UI and the native plugin: function names, event names
 | 函数 | 参数 | 回执 | 说明 |
 |---|---|---|---|
 | `requestInitialState` | 无 | `{ ok }` | 见上面的时序。 |
-| `setLang` | `code`：`zh` / `en` / `fr` | `{ ok, lang }` | 写全局位，所有实例共用；不是这三个字符串之一回 `{ ok: false, reason: "bad-lang" }`，不写；兜底面板在场时回 `{ ok: false, reason: "not-ready" }`（见下），先于参数校验，不写。 |
+| `setLang` | `code`：`zh` / `en` / `fr` | `{ ok, lang, saved }` | 写全局位，所有实例共用；`saved` 为 `false` 表示设置文件写不进去，选的语言只在本窗口生效，重开后不保留；不是这三个字符串之一回 `{ ok: false, reason: "bad-lang" }`，不写；兜底面板在场时回 `{ ok: false, reason: "not-ready" }`（见下），先于参数校验，不写。 |
 | `setUiScale` | `f`：该角色设计盒的档位之一 | `{ ok, scale }` | 档位不在表内回 `{ ok: false, reason: "bad-scale" }`；缩放被锁定（系统 WebKit 过旧，窗口钉在 100%）时回 `{ ok: false, reason: "scale-locked" }`，窗口不变；兜底面板在场时回 `{ ok: false, reason: "not-ready" }`（见下），先于其余判断，窗口不变；应用后进入 10 秒确认。 |
-| `commitUiScale` | 无 | `{ ok, scale }` | 确认保留当前档位并落盘；没有待确认的档位回 `{ ok: false, reason: "no-pending" }`；缩放被锁定时回 `{ ok: false, reason: "scale-locked" }`，不落盘；兜底面板在场时回 `{ ok: false, reason: "not-ready" }`（见下），先于其余判断，不落盘。 |
-| `setRulesAck` | `version`：非负整数 | `{ ok }` | 记下已确认的规则页版本，写全局位；不是非负整数回 `{ ok: false, reason: "bad-version" }`，不写。 |
-| `setGuideSeen` | `true` | `{ ok }` | 记下本角色的引导已看，写全局位；Output 据此判断是否跳过自己的引导。参数不是 `true` 回 `{ ok: false, reason: "bad-value" }`，不写。 |
+| `commitUiScale` | 无 | `{ ok, scale, saved }` | 确认保留当前档位并落盘；`saved` 为 `false` 表示设置文件写不进去，确认照样成立，档位只在本窗口保留，重开后回到上次存下的档位；没有待确认的档位回 `{ ok: false, reason: "no-pending" }`；缩放被锁定时回 `{ ok: false, reason: "scale-locked" }`，不落盘；兜底面板在场时回 `{ ok: false, reason: "not-ready" }`（见下），先于其余判断，不落盘。 |
+| `setRulesAck` | `version`：非负整数 | `{ ok }` | 记下已确认的规则页版本，写全局位；不是非负整数回 `{ ok: false, reason: "bad-version" }`，不写；设置文件写不进去回 `{ ok: false, reason: "unavailable" }`，页面照常关掉规则页，下次打开再问。 |
+| `setGuideSeen` | `true` | `{ ok }` | 记下本角色的引导已看，写全局位；Output 据此判断是否跳过自己的引导。参数不是 `true` 回 `{ ok: false, reason: "bad-value" }`，不写；设置文件写不进去回 `{ ok: false, reason: "unavailable" }`，页面照常结束引导，下次打开再弹。 |
 | `setGroup` | `g`：`A` 到 `H` | `{ ok, group }` | 手动选组，之后永不自动迁组；`groupOrigin` 变为 `manual`。不是 `A` 到 `H` 之一的单个字母（或这一构建选不了组）回 `{ ok: false, reason: "bad-group" }`，不改。 |
 | `copyDiagnostics` | `commit`：布尔 | `{ ok, copied, text }` | 恰为 `true` 才写剪贴板，其余只返回预览文本。文本是 `rinne-diag v1`，只含下面「诊断文本」一节名字表里的字段，末行 `ui:` 段已包含在 `text` 里。失败回 `{ ok: false, copied: false, reason: "clipboard" \| "not-ready" }`：诊断文本还拿不到（处理器还没备好）是 `reason: "not-ready"`，预览与写剪贴板都一样；写了剪贴板但回读对不上是 `reason: "clipboard"`。 |
 | `openExternal` | `url` | `{ ok }` | 原生侧逐字节核对、不解码：scheme 为 `https`；host 整段等于 `synchain.ca` 或 `github.com`（带端口、userinfo、子域都不算）；路径只含字母、数字与 `-._~/`，没有 `.`、`..` 段；`github.com` 的路径等于 `/synchain-oss/rinne` 或以 `/synchain-oss/rinne/` 开头；全长不超过 2048。查询串与片段一律不放行，连空的 `?`、`#` 也拒；百分号编码、空白、反斜杠在哪里都拒。其余一律回 `{ ok: false, reason: "not-allowed" }`；地址放行了但系统没能打开（没有默认浏览器）回 `{ ok: false, reason: "unavailable" }`。 |
-| `setDiagLog` | `on`：布尔 | `{ ok, value }` | 诊断日志开关，本机设置，写全局位，不进工程；参数不是布尔回 `{ ok: false, reason: "bad-value" }`，不写。 |
+| `setDiagLog` | `on`：布尔 | `{ ok, value }` | 诊断日志开关，本机设置，写全局位，不进工程；参数不是布尔回 `{ ok: false, reason: "bad-value" }`，不写；设置文件写不进去回 `{ ok: false, reason: "unavailable" }`，也不开始写日志，页面的开关留在原位。 |
 | `resolveTakeover` | `accept`：布尔 | `{ ok, accepted }` | 休眠实例占着本组时的确认条：`true` 接管，`false` 取消。参数不是布尔回 `{ ok: false, reason: "bad-value" }`，先于其余判断，不动；没有待确认的接管回 `{ ok: false, reason: "no-pending" }`；`true` 而没能接管（这一构建接管不了组）同样回 `{ ok: false, reason: "no-pending" }`，那一份已经接管不了，待确认的记录作废，确认条随下一帧收起。 |
 | `showLicense` | 无 | `{ ok }` | 查看许可证：原生侧用系统方式打开嵌入的 LICENSE；拿不到嵌入的 LICENSE 或系统没能打开回 `{ ok: false, reason: "unavailable" }`。 |
 
@@ -210,7 +210,7 @@ web-preview 的 mock 后端另有 `previewScene`：当前场景的 `id`、`lang`
 
 预览里要走到缩放锁定态：在 `localStorage["rinne.uiDefaults"]` 的 JSON 里加一项 `"scaleLocked": true`（预览专用的全局位，真桥没有这一项；`?fresh=1` 会连它一起清掉）。之后 mock 的 `setUiScale` 与 `commitUiScale` 回 `{ ok: false, reason: "scale-locked" }`，丢掉没确认的预览，并让窗口档位回到 1。
 
-预览里要走到「位置提示的设置写不进去」态：在同一个 JSON 里加一项 `"placeHintWriteFails": true`（同样是预览专用的全局位，真桥没有这一项；`?fresh=1` 会连它一起清掉）。之后 mock 的 `setPlaceHintHidden` 回 `{ ok: false, reason: "unavailable" }`，不写。
+预览里要走到「本机设置写不进去」态：在同一个 JSON 里加一项 `"settingsWriteFails": true`（同样是预览专用的全局位，真桥没有这一项；`?fresh=1` 会连它一起清掉）。之后 mock 的 `setRulesAck`、`setGuideSeen`、`setDiagLog`、`setPlaceHintHidden` 回 `{ ok: false, reason: "unavailable" }`，不写；`setLang` 与 `commitUiScale` 仍回 `ok: true`，本窗口照样生效，`saved` 为 `false`，不写。
 
 预览里要走到兜底面板在场态：在同一个 JSON 里加一项 `"fallbackShown": true`（同样是预览专用的全局位，真桥没有这一项；`?fresh=1` 会连它一起清掉）。之后 mock 的 `setLang`、`setUiScale`、`commitUiScale` 在参数校验之前就回 `{ ok: false, reason: "not-ready" }`，什么都不改；`requestInitialState` 只回 `{ ok: true }`，不发首帧。
 
