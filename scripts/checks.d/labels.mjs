@@ -6,8 +6,8 @@
 //     （维护者脚本会给 PR 与 issue 打标签）。认的写法：表达式里按 labels 的 name 比较、gh 的 label 类参数
 //     （空格、等号或参数数组的写法），YAML 文件另认 labels: 键（行内列表或块式列表）。
 //     没登记的标签会被 dependabot 或 gh 自己建出来，真源就失效了。
-//     含 $ 的引用是运行时才定的值，不查；注释不查：以 # 或 // 开头的行，脚本里的 /* … */、<# … #> 块与
-//     JSDoc 的 ` * ` 续行。
+//     含 $ 的引用是运行时才定的值，不查；注释不查：以 # 或 // 开头的行，脚本里从行首开始的 /* … */、<# … #> 块与
+//     JSDoc 的 ` * ` 续行。块注释只跳到结束符为止，同一行后面的代码照查。
 
 import fs from "node:fs";
 import path from "node:path";
@@ -57,20 +57,28 @@ export function labelRefs(text, { yaml = true } = {}) {
     };
     const lines = text.split(/\r?\n/);
     let block = null; // 脚本里的块注释：/* … */ 或 PowerShell 的 <# … #>
-    lines.forEach((l, i) => {
+    lines.forEach((line, i) => {
         const no = i + 1;
+        let l = line;
         if (!yaml) {
-            if (block) {
-                if (l.includes(block)) block = null;
-                return;
+            // JSDoc 的续行 ` * …` 与结尾 ` */`：开头不在行首、没被认成块注释的。只管这一行，不改 block
+            if (!block && /^\s*\*(?:\s|\/|$)/.test(l)) {
+                const end = l.indexOf("*/");
+                if (end < 0) return;
+                l = l.slice(end + 2);
             }
-            const open = /^\s*(\/\*|<#)/.exec(l);
-            if (open) {
-                const close = open[1] === "/*" ? "*/" : "#>";
-                if (!l.slice(l.indexOf(open[1]) + 2).includes(close)) block = close;
-                return;
+            for (let from = 0; ;) {
+                if (block) {
+                    const end = l.indexOf(block, from);
+                    if (end < 0) return;
+                    l = l.slice(end + block.length);
+                    block = null;
+                }
+                const open = /^\s*(\/\*|<#)/.exec(l);
+                if (!open) break;
+                block = open[1] === "/*" ? "*/" : "#>";
+                from = open[0].length;
             }
-            if (/^\s*\*(?:\s|\/|$)/.test(l)) return; // JSDoc 的续行 ` * …` 与结尾 ` */`
         }
         if (/^\s*(?:#|\/\/)/.test(l)) return;
         for (const m of l.matchAll(/labels\.\*\.name\s*,\s*'([^']+)'/g)) add(m[1], no);
@@ -219,6 +227,19 @@ export default {
         t("单行 /* */ 注释不查", false, refs(`/* ${FLAG} triage */`, false));
         const block = `/*\ngh issue create ${FLAG} triage\n*/\ngh issue create ${FLAG} later`;
         t("块注释结束后照常查", true, refs(block, false));
+        // 块注释结束之后、同一行里的代码
+        const at = (text, line) => (refs(text, false).join().startsWith(`f:${line} `) ? ["x"] : []);
+        t("JS 单行块注释后面的代码照查", true, at(`x();\n/* 说明 */ gh pr edit ${ADD} later`, 2));
+        t("JS 块注释结束符后面的代码照查", true, at(`/*\n说明\n*/ gh issue create ${FLAG} later`, 3));
+        t("JSDoc 结束符后面的代码照查", true, at(`/**\n * 说明\n */ gh issue create ${FLAG} later`, 3));
+        t("PowerShell 单行块注释后面的代码照查", true, at(`<# 说明 #> gh pr edit $Pr ${ADD} later`, 1));
+        t("PowerShell 块注释结束符后面的代码照查", true, at(`<#\n说明\n#> gh pr edit $Pr ${ADD} later`, 3));
+        t("连着两段块注释后面的代码照查", true, at(`/* a */ /* b */ gh issue create ${FLAG} later`, 1));
+        t("块注释后面又开一段跨行的块注释，不查", false, refs(`/* a */ /* b\n${FLAG} later\n*/`, false));
+        t("块注释后面是行注释，不查", false, refs(`/* a */ // ${FLAG} later`, false));
+        t("结束符前面的注释正文不查", false, refs(`/*\n${FLAG} later */ x();`, false));
+        t("开头不在行首的块注释：续行不查", false, refs(`x(); /* 说明\n * ${FLAG} later\n * 完`, false));
+        t("以 * 开头的行只跳过自己，后面的行照查", true, at(`* 说明\ngh issue create ${FLAG} later`, 2));
         t("PowerShell 的 <# #> 块不查", false, refs(`<#\n  gh pr edit $Pr ${ADD} triage\n#>`, false));
         const dependabot = (items) => `updates:\n  - package-ecosystem: github-actions\n    labels:\n${items}`;
         t("dependabot 块式列表已登记", false, refs(dependabot("      - dependencies\n    schedule:\n")));
