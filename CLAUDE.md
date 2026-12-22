@@ -66,7 +66,7 @@
 - PR 同样恰好一个 `type/` 加一个 `prio/`，有关联 issue 时沿用它的。
 - `prio/P0`、`flag/release-blocker`、`type/security` 影响大，agent 只向维护者建议，不自己打；维护者已在关联 issue 上打过的可以沿用。建议其中任何一个时，都加 `status/needs-decision` 并在正文写明；建议 P0 时先不打 `prio/`（这是上面「恰好一个」的唯一例外），建议 `type/security` 时先打最接近的其他 `type/`。漏洞先走私有漏洞报告，不开公开 issue。
 - `flag/frozen-contract` 的范围以 §5 的冻结面为准；标签说明是各仓共用的，只举了例子。
-- 包装脚本目前不能开 issue、也不能打标签：在脚本支持之前，agent 把该打的标签写在交接里，由维护者打。
+- 开 issue、加减标签只经 `scripts/maintainer/issue.ps1`：先演练，看过会发出的请求，再用同样的参数加 `-Apply -Plan <指纹>` 执行。上面三个只能建议的标签它既不加也不减，沿用时也由维护者打；它不能关闭 issue、改正文。
 - 打 `status/in-progress` 时留的评论写明对应的分支或 PR，不写主机名或设备名（§0.2 优先于标签说明里的「哪台电脑」）。
 
 ## §3 本地 gates 与静态检查
