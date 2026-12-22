@@ -434,6 +434,7 @@ function Test-PremergeLatch {
             @('rinne', 'scripts/maintainer/rn-push.ps1'),
             @('rinne', 'scripts/maintainer/pr-open.ps1', '-Head', 'feat/x', '-Title', 'x', '-BodyFile', 'x'),
             @('rinne', 'scripts/maintainer/pr-comment.ps1', '-List', '-Pr', '3'),
+            @('rinne', 'scripts/maintainer/issue.ps1', '-Label', '-Number', '3', '-Add', 'area/ci'),
             @('rinne', 'scripts/maintainer/dispatch.ps1', '-Ref', 'feature/v1', '-Sha', ('c' * 40)),
             @('rinne', 'scripts/maintainer/new-worktree.ps1', '-Card', $cid, '-Slug', 'x'),
             @('rinne', 'scripts/gates.ps1', '-Quick'),

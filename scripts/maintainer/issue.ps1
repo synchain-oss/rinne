@@ -97,7 +97,7 @@ function Get-OpenPlan {
     $names = Split-LabelList $Labels
     Assert-LabelNames -Adding $names -Vocabulary (Get-Vocabulary)
     Assert-LabelSet $names
-    if (-not @($names -clike 'prio/*').Count -and $Body -cnotmatch '\bP0\b') { throw '没打 prio/ 就是建议 P0：正文要写明建议 P0 与理由' }
+    if (-not @($names -clike 'prio/*').Count -and $Body -cnotmatch '(?<![A-Za-z0-9])P0(?![A-Za-z0-9])') { throw '没打 prio/ 就是建议 P0：正文要写明建议 P0 与理由' }
     Assert-PublicText $Title 'issue 标题'
     $head = (Invoke-RinneGit @('rev-parse', 'HEAD')).Out.Trim()
     $full = Format-AgentText -Text ($Body -replace "`r`n", "`n") -Role $Role -Kind 'issue' -Round 0 -Head $head -Label 'issue 正文'
@@ -164,7 +164,7 @@ function Format-Plan {
 function Assert-PlanId {
     param($P, [string]$Id)
     if (-not $Id) { throw '-Apply 要带 -Plan <指纹>：先不带 -Apply 演练一遍，看过再执行' }
-    if ($P.Id -cne $Id) { throw "计划指纹对不上（现在是 $($P.Id)）：演练之后对象、参数或正文变了，什么都没写；重新演练" }
+    if ($P.Id -cne $Id) { throw '计划指纹对不上：演练之后对象、参数或正文变了，什么都没写；重新演练' }
 }
 
 function Send-Request {
@@ -180,7 +180,7 @@ function Invoke-OpenIssue {
     Assert-PlanId $p $Plan
     $made = Send-Request $p.Requests[0]
     $n = [int]$made.number
-    $i = Get-RinneApi "repos/$(Get-RinneRepo)/issues/$n"
+    $i = try { Get-RinneApi "repos/$(Get-RinneRepo)/issues/$n" } catch { throw "issue #$n 已经建好，但回读失败：$($_.Exception.Message)。不要重开，去核对它" }
     $sent = $p.Requests[0].body
     $diff = @(
         if ($i.title -cne $sent.title) { '标题' }
@@ -198,7 +198,9 @@ function Invoke-LabelChange {
     Assert-PlanId $p $Plan
     $failure = $null
     try { foreach ($r in $p.Requests) { Send-Request $r | Out-Null } } catch { $failure = $_.Exception.Message }
-    $now = (Get-ItemState $Number).labels -join '、'
+    $now = try { (Get-ItemState $Number).labels -join '、' } catch {
+        throw "#$Number $($failure ? "写到一半失败：$failure" : '写请求都已发出')，回读也失败：$($_.Exception.Message)。去核对此刻的标签"
+    }
     if ($failure) { throw "#$Number 写到一半失败：$failure。回读到的标签：$now" }
     if ($now -cne ($p.Want -join '、')) { throw "#$Number 回读与计划不一致。应为：$($p.Want -join '、')；回读：$now" }
     "已改 #$Number 的标签，回读一致：$now"
@@ -216,7 +218,7 @@ function Invoke-SelfTest {
     # 词表用固定的一份，自测不随 labels.json 变
     $realVocabulary = ${function:Get-Vocabulary}
     $s = @{ Login = 'DLsnows'; Live = $names; Labels = @('type/chore', 'prio/P3', 'needs/old'); Updated = '2026-01-01T00:00:00Z'; State = 'open'; Title = '示例'
-        Others = @(); Made = $null; Tamper = $null; DeleteFails = $false; DropWrites = $false }
+        Others = @(); Made = $null; Tamper = $null; DeleteFails = $false; DropWrites = $false; ReadFailsAfterWrite = $false }
     $obj = { param($list) , @($list | ForEach-Object { [pscustomobject]@{ name = $_ } }) }
     $routes = [ordered]@{
         '^gh auth token --user DLsnows$' = { 'tok-selftest' }
@@ -234,9 +236,12 @@ function Invoke-SelfTest {
             if ($s.DeleteFails) { return @{ Code = 1; Out = ''; Err = 'HTTP 503' } }
             $gone = [uri]::UnescapeDataString(($argv[-1] -split '/labels/')[1])
             $s.Labels = @($s.Labels | Where-Object { $_ -cne $gone }); '' }
-        '/issues/7$'  = { @{ number = 7; title = $s.Title; state = $s.State; updated_at = $s.Updated; labels = @(& $obj $s.Labels) } }
+        '/issues/7$'  = {
+            if ($s.ReadFailsAfterWrite -and (& $writes)) { return @{ Code = 1; Out = ''; Err = 'HTTP 502' } }
+            @{ number = 7; title = $s.Title; state = $s.State; updated_at = $s.Updated; labels = @(& $obj $s.Labels) } }
         '/issues/8$'  = { @{ number = 9; title = 'x'; state = 'open'; updated_at = 'x'; labels = @() } }
         '/issues/41$' = {
+            if ($s.ReadFailsAfterWrite) { return @{ Code = 1; Out = ''; Err = 'HTTP 502' } }
             $v = @{ number = 41; title = $s.Made.title; body = ($s.Made.body -replace "`n", "`r`n"); html_url = 'https://github.com/x/y/issues/41'; labels = @(& $obj $s.Made.labels) }
             if ($s.Tamper) { & $s.Tamper $v }
             $v }
@@ -278,6 +283,7 @@ function Invoke-SelfTest {
         & $reset
         $good = & $id (& $lab @('area/ci'))
         & $refuse '-Apply 不带指纹' '要带 -Plan' { & $lab @('area/ci') @() $true }
+        Add-RinneCase $cases '指纹对不上时不给出新指纹' $false ((& $said { & $lab @('source/review') @() $true $good }) -match '[0-9a-f]{16}')
         & $refuse '参数与演练不同' '指纹对不上' { & $lab @('source/review') @() $true $good }
         foreach ($c in @(
                 @{ Label = '更新时间变了'; Set = { $s.Updated = '2026-01-01T00:00:01Z' } }, @{ Label = '标签变了'; Set = { $s.Labels += 'source/review' } },
@@ -292,7 +298,11 @@ function Invoke-SelfTest {
         $two = & $id (& $lab @('area/ci') @('needs/old'))
         $s.DeleteFails = $true
         Add-RinneCase $cases '写到一半失败，报出原因与此刻的标签' $true ((& $said { & $lab @('area/ci') @('needs/old') $true $two }) -match '写到一半失败.*503.*area/ci')
+        & $reset; $s.ReadFailsAfterWrite = $true
+        Add-RinneCase $cases '写到一半失败，回读也失败：两个原因都报出来' $true ((& $said { & $lab @('area/ci') @('needs/old') $true $two }) -match '写到一半失败.*503.*回读也失败.*502')
         $s.DeleteFails = $false; & $reset
+        Add-RinneCase $cases '写完但回读失败：说明写请求都已发出' $true ((& $said { & $lab @('area/ci') @('needs/old') $true $two }) -match '写请求都已发出，回读也失败.*502')
+        $s.ReadFailsAfterWrite = $false; & $reset
 
         # 名字
         & $refuse '不在词表里' '不在 .github/labels.json' { & $lab @('area/none') }
@@ -343,13 +353,17 @@ function Invoke-SelfTest {
             $s.Tamper = $c.Set
             Add-RinneCase $cases "开好之后回读的$($c.F)不一致" $true ((& $said { & $new @('type/bug', 'prio/P2', 'good first issue') '示例缺陷' "现象`n步骤" $true $plan }) -match "已经建好.*不一致：$($c.F)。")
         }
-        $s.Tamper = $null
+        $s.Tamper = $null; $s.ReadFailsAfterWrite = $true
+        Add-RinneCase $cases '开好之后回读失败：报出编号，不让重开' $true ((& $said { & $new @('type/bug', 'prio/P2', 'good first issue') '示例缺陷' "现象`n步骤" $true $plan }) -match '#41 已经建好，但回读失败.*502.*不要重开')
+        $s.ReadFailsAfterWrite = $false
         $ok = 'type/bug', 'prio/P2'
         & $refuse '开 issue：-Apply 不带指纹' '要带 -Plan' { & $new $ok '示例缺陷' "现象`n步骤" $true }
         & $refuse '开 issue：正文与演练时不同' '指纹对不上' { & $new @('type/bug', 'prio/P2', 'good first issue') '示例缺陷' '换了' $true $plan }
         & $refuse '开 issue：标签不全' '一个也没有' { & $new @('type/bug') }
         & $refuse '开 issue：不打 prio/ 而正文没提 P0' '正文要写明建议 P0' { & $new @('type/bug', 'status/needs-decision') }
         Add-RinneCase $cases '开 issue：建议 P0 并写明' $false (Test-Throws { & $new @('type/bug', 'status/needs-decision') '示例缺陷' '建议 P0：启动即崩溃' })
+        Add-RinneCase $cases '开 issue：P0 紧贴汉字也算写明' $false (Test-Throws { & $new @('type/bug', 'status/needs-decision') '示例缺陷' '建议P0级：启动即崩溃' })
+        & $refuse '开 issue：别的词里带 P0 不算写明' '正文要写明建议 P0' { & $new @('type/bug', 'status/needs-decision') '示例缺陷' 'HTTP0 与 P01' }
         & $refuse '开 issue：标签不在词表里' '不在 .github/labels.json' { & $new @('type/bug', 'prio/P2', 'later') }
         $s.Live = @('type/bug')
         & $refuse '开 issue：GitHub 上还没有标签' '还没有标签 prio/P2' { & $new $ok }
