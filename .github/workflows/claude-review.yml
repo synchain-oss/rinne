@@ -13,7 +13,7 @@
 # 本 workflow 不改为调用 Synchain-oss/ci-workflows 的共享 claude-review：那边是 tag 模式加追踪评论，做不了这里的
 # 轮次与增量审查、总结代发与尾注核对，check 名也会变成「调用方 / 被调用方」，合并判据（pr-merge.ps1）对不上。
 # deepseek-review.yml 已改为调用共享的手动审查，它的 focus 抄自下面的「重点」一节，改这里时同步改它（docs-truth 核对）。
-name: Claude PR Review (Opus 5.5)
+name: Claude PR Review (Opus 5.6)
 
 on:
   pull_request:
@@ -71,7 +71,7 @@ jobs:
       # 这一步自己的超时比 job 短：超时按这一步失败处理，不会把整个 job 的时间吃光。
       # 35 分钟 = 两次 15 分钟的 API 请求加余量；调 API_TIMEOUT_MS 时一起改。
       # classify_inline_comments 关掉：行内评论即时发出，不在会话结束后再调一次模型做分类。
-      - uses: anthropics/claude-code-action@1d6de8cb0c237e7c15e9e1bdf973826ebae490cc # v1.0.248
+      - uses: anthropics/claude-code-action@5eb090f3c3afd701a0672cd32981197ca27688f6 # v1.0.253
         id: review
         timeout-minutes: 35
         with:
@@ -202,7 +202,7 @@ jobs:
           #   *-latest）：大版本内的镜像 GitHub 仍按周滚动，目录布局不变；换大版本要改本文件的 runs-on 并复核这份黑名单。
           #   改动经 review-bot.mjs 的结构核对（docs-truth）把关。
           claude_args: |
-            --model claude-opus-5-5
+            --model claude-opus-5-6
             --tools "Read,Glob,Grep"
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Read(./**)"
             --disallowedTools "Bash,Edit,MultiEdit,Write,NotebookEdit,WebFetch,WebSearch,Agent,Task,RemoteTrigger,CronCreate,CronDelete,CronList,PushNotification,SendMessage,ScheduleWakeup,Monitor,Workflow,Skill,Read(./.git/**),Read(//home/runner/work/**/.git/**),Read(//proc/**),Read(//sys/**),Read(//run/**),Read(//var/run/**),Read(//tmp/**),Read(//etc/**),Read(//home/runner/work/_temp/**),Read(//home/runner/actions-runner/**),Read(//home/runner/runners/**),Read(//home/runner/.*),Read(//home/runner/.*/**)"
