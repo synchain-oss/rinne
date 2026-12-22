@@ -54,7 +54,7 @@ are accepted under the project licence, GPL-3.0-or-later: what comes in goes out
 
 - Build steps for Windows and macOS are in [docs/BUILDING.md](docs/BUILDING.md). JUCE is pinned by `.juce-version` and
   `.juce-commit` and passed with `-DJUCE_PATH=<your JUCE checkout>`.
-- Before opening a pull request, run the local gates (PowerShell 7) and the static checks (Node, version in
+- Before opening a pull request, run the local gates (PowerShell 7.3 or later) and the static checks (Node, version in
   `.node-version`):
 
   ```sh
