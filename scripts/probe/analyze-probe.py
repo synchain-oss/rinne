@@ -151,7 +151,7 @@ _r("CB-03", "guard-in guard-out guard-both", 1, "A1 A4 A7", _STEADY)
 _r("CB-09", "mono", 1, "A4 A7", _STEADY)
 _r("CB-11", "constrain", 1, "A4 A7", _STEADY)
 _r("CB-10", "bufchange", 1, "A4", _STEADY)
-_CLONE = "至少一个实例有块或事件；格观察列出实例数（克隆实例就看这个）"
+_CLONE = "至少一个实例有块，只有快照事件不算；格观察列出实例数（克隆实例就看这个）"
 _r("CB-04", "export-rt export-offline dop", 2, "A3 A4", _EXPORT)
 _r("LU-04", "export-rt export-offline bounce", 2, "A3 A4", _EXPORT)
 _r("CB-04 LU-04", "freeze", 2, "A4 格观察", _CLONE)
@@ -164,7 +164,7 @@ _r("CB-07 LU-09", "reopen", 2, "A9", "set_state 之后出现 paired")
 _r("CB-07 LU-06", "rename", 2, "A6", "每个实例都收到非空轨道名")
 _r("CB-07", "dup undo", 2, "格观察", _PAIRED_EV)
 _r("CB-07", "preset fxchain", 3, "格观察", "只记录，不阻断")
-_r("CB-08", "misplaced-order misplaced-track misplaced-post", 2, "格观察", "至少一端有记录；paired 有无见格观察")
+_r("CB-08", "misplaced-order misplaced-track misplaced-post", 2, "格观察", "至少一端有块，只有快照事件不算；paired 有无见格观察")
 _r("CB-12", "twoproj", 2, "格观察", "每个 In 实例都有 paired 事件，且 In 与 Out 实例数相等")
 _r("LU-01 LU-08", "-", 3, "格观察", "只记录，不阻断")
 _r("LU-02", "au-au vst3-vst3 au-vst3", 2, "A5", "同 pid、已配对、无 shm_denied")
@@ -1223,6 +1223,7 @@ def judge_a4(s):
                     parts.append((st, note))
                 elif st == "INCOMPLETE":
                     parts.append(("NOTE", note))
+    # 与 fold 重复的第二层：走到这里时 parts 里没有 PASS，fold 本来就会判数据不全；留着只为把原因写明
     if not concluded and not any(st == "FAIL" for st, _ in parts):
         parts.append(("INCOMPLETE", "没有任何成对满块的格得出块长结论"))
     return fold("A4", parts, cover)
@@ -1698,17 +1699,17 @@ def _cell_evidence(s, key, cell):
             return [("INCOMPLETE", f"{label} 本段内只有 {pings} 条 ping，前后各一次需要 2 条")]
         return [("PASS", f"{label} ping {pings} 条")]
     if v in ("rip", "freeze"):
-        if not any(g.blocks or g.events for g in segs):
-            return [("INCOMPLETE", f"{label} 两端都没有记录")]
+        if not any(g.blocks for g in segs):  # 每个 C 行之后都补写快照事件，所以有事件证明不了采到了数据
+            return [("INCOMPLETE", f"{label} 两端都没有块")]
         return [("PASS", f"{label} 涉及 {len({id(g.log) for g in segs})} 个实例日志")]
     if v == "coreaudio":
         if not evs:
             return [("INCOMPLETE", f"{label} 没有任何事件")]
         return [("PASS", f"{label} 有 {len(evs)} 个事件")]
     if v.startswith("misplaced-"):
-        if not any(g.blocks or g.events for g in segs):
-            return [("INCOMPLETE", f"{label} 两端都没有记录")]
-        return [("PASS", f"{label} 有记录，paired 事件 {sum(1 for e in evs if e['name'] == 'paired')} 条")]
+        if not any(g.blocks for g in segs):  # 每个 C 行之后都补写快照事件，所以有事件证明不了采到了数据
+            return [("INCOMPLETE", f"{label} 两端都没有块")]
+        return [("PASS", f"{label} 有块，paired 事件 {sum(1 for e in evs if e['name'] == 'paired')} 条")]
     # dup / undo / twoproj：逐个 In 实例检查，一个配好的实例不能掩盖没配好的。
     # 同一个宿主里两端是同一个 pid，paired 事件的对端 pid 区分不了实例，所以只看有没有 paired，twoproj 另看实例数相等
     if not cell["I"]:

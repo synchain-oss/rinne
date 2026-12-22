@@ -878,6 +878,15 @@ def obs_fixtures():
     return {"obs-normal": (normal, {}), "obs-abnormal": (abnormal, {})}
 
 
+def snapshot_cell(case, variant, pid, in_blocks=False):
+    """两端在 C 行之后都有快照事件，Out 端没有块；in_blocks 决定 In 端有没有块。只有快照不算采到了数据，任一端有块就算。"""
+    li, lo = (pair(case, variant, pid=pid, blocks=b)[k] for k, b in enumerate((in_blocks, False)))
+    for lg in (li, lo):
+        lg.event(T_START - 90, "prepare", 48000, 256)
+        lg.event(T_START - 90, "paired", pid, "A")
+    return files_of(li, lo)
+
+
 def short_with_c(pid):
     """有 C 行、活不到 2 秒、也没有 1 Hz 摘要的 Out 实例：克隆豁免只给没有 C 行的实例，这个仍是数据不全。"""
     li, lo = pair("CB-11", "constrain", 256, "low", pid=pid, blocks=False)
@@ -1246,6 +1255,12 @@ def extra_cells():
         "a6-fail-multi-instance": (files_of(*names_a, *names_b), {"A6": "FAIL"}),
         **obs_fixtures(),
         "cb05-deactivate-no-blocks": (files_of(dead_a, dead_b), {"OBS": "INCOMPLETE"}),
+        "cb04-rip-no-blocks": (snapshot_cell("CB-04", "rip", 5200), {"OBS": "INCOMPLETE"}),
+        "cb04-rip-single-end": (snapshot_cell("CB-04", "rip", 5201, in_blocks=True), {"OBS": "PASS"}),
+        "cb04-freeze-no-blocks": (snapshot_cell("CB-04", "freeze", 5202), {"OBS": "INCOMPLETE"}),
+        "cb04-freeze-single-end": (snapshot_cell("CB-04", "freeze", 5203, in_blocks=True), {"OBS": "PASS"}),
+        "cb08-misplaced-no-blocks": (snapshot_cell("CB-08", "misplaced-track", 5204), {"OBS": "INCOMPLETE"}),
+        "cb08-misplaced-single-end": (snapshot_cell("CB-08", "misplaced-track", 5205, in_blocks=True), {"OBS": "PASS"}),
         "cb07-dup-two-pairs": (files_of(*dup1, *dup2), {"OBS": "PASS"}),
         "cb07-dup-unpaired": (files_of(*undup), {"OBS": "INCOMPLETE"}),
         "a1-fail-spurious-toggle": (files_of(*sp), {"A1": "FAIL"}),
