@@ -68,7 +68,9 @@ zip 的根条目与 `packaging/manifest-*.txt` 逐项比对（集合与数量都
 - [ ] **第 0 步（首次公开发布前做一次）**：商标检索完成（USPTO、CIPO 第 9、41 类）；
       `CLAUDE_CODE_OAUTH_TOKEN` 剩余有效期 > 30 天。
 - [ ] 未关闭的 issue 与 PR 里没有 `flag/release-blocker` 和 `prio/P0`，任一有结果就暂停；未关闭的
-      `status/needs-decision` 逐条看过，里面可能有还没定的 P0 或发版阻塞建议。
+      `status/needs-decision` 逐条看过，里面可能有还没定的 P0 或发版阻塞建议。先跑
+      `node scripts/sync-labels.mjs --dry-run`，确认没有「缺少」的标签（标签不存在时查询结果也是空的）；
+      再一次只查一个标签，issue 与 PR 各查一遍（同一次查询里写多个标签是「同时满足」，会漏）。
 - [ ] CHANGELOG 切出 `[<版本>]` 小节；改 `CMakeLists.txt` 的版本；改 README 的状态行。
 - [ ] 三语审校（发版前）：AI 以中文（`docs/USER_GUIDE.zh-CN.md`）为准交叉核对 `docs/hard-rules.i18n.json` 的英法译文；
       维护者抽检后，在发版 PR 留一条确认评论。然后把 `frReview.status` 改成 `reviewed`：`reviewedBy` 填留评论的维护者的
@@ -160,6 +162,8 @@ A published release is never rewritten. If this version is bad, publish a PATCH 
 - **dev、prod 的分支规则**：`gh api $R/rules/branches/dev --jq '[.[].type]'`（prod 同）⇒ `deletion`、
   `non_fast_forward`、`pull_request`；pull_request 的 `required_approving_review_count` 为 0，
   `required_review_thread_resolution` 为 true。
+- **feature 线的分支规则**：`gh api $R/rules/branches/feature/v1 --jq '[.[].type]'` ⇒ `non_fast_forward`、
+  `required_status_checks`。有意不含 `deletion`：feature 线合进 `dev` 之后要能删除，删除只由维护者决定。
 - **合并与仓库字段**：`gh api $R --jq '{allow_squash_merge,allow_merge_commit,allow_rebase_merge,squash_merge_commit_title,squash_merge_commit_message,merge_commit_title,merge_commit_message,delete_branch_on_merge,has_discussions}'`
   ⇒ squash 与 merge 开、rebase 关；squash 标题 `PR_TITLE`、正文 `COMMIT_MESSAGES`，merge 标题 `PR_TITLE`、正文 `PR_BODY`；
   `delete_branch_on_merge` 为 false；`has_discussions` 为 true。
