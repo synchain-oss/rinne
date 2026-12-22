@@ -1510,6 +1510,30 @@ function Invoke-SelfTest {
         & $viaFacts 'PR 事件绿、之后手动 dispatch 的同名红：不受它影响放行' {
             param($cr, $wf) $cr.check_runs += & $newCheck 114662999004 'docs-truth' 'failure' 38209999004
         } 'ready'
+        # 旧运行的绿在更晚的运行跑完之前不算数；docs-truth 与 clang-format 出自同一次运行 38203700245
+        $formatRed = { param($r) @($r.Failures | Where-Object { $_ -match 'check (docs-truth|clang-format) 在当前 head 上不是 success' }).Count -eq 2 }
+        $sameWorkflow = { param($wf, $id, $status) $n = Copy-RinneObject @($wf.workflow_runs | Where-Object id -eq 38203700245)[0]; $n.id = [long]$id; $n.status = $status; $n.conclusion = $null; $n }
+        & $viaFacts '旧运行绿、同一个 workflow 更晚的运行还在跑：判红' {
+            param($cr, $wf) $wf.workflow_runs += & $sameWorkflow $wf 38209999010 'in_progress'
+        } 'not-ready' $formatRed
+        & $viaFacts '旧运行绿、更晚的运行已结束、没有建出同名 check：照常放行' {
+            param($cr, $wf) $wf.workflow_runs += & $sameWorkflow $wf 38209999010 'completed'
+        } 'ready'
+        & $viaFacts '更晚的运行没结束，但它自己的同名 check 已经绿：照常放行' {
+            param($cr, $wf) $wf.workflow_runs += & $sameWorkflow $wf 38209999010 'in_progress'
+            foreach ($n in 'docs-truth', 'clang-format') { & $setCheck $cr $n 'failure' }
+            $cr.check_runs += & $newCheck 114662999011 'docs-truth' 'success' 38209999010
+            $cr.check_runs += & $newCheck 114662999012 'clang-format' 'success' 38209999010
+        } 'ready'
+        & $viaFacts '没结束的是更早的一次运行：照常放行' {
+            param($cr, $wf) $wf.workflow_runs += & $sameWorkflow $wf 38200000001 'in_progress'
+        } 'ready'
+        & $viaFacts '没结束的是别的 workflow：照常放行' {
+            param($cr, $wf) $n = & $sameWorkflow $wf 38209999010 'in_progress'; $n.path = '.github/workflows/other.yml'; $wf.workflow_runs += $n
+        } 'ready'
+        $startAgain = { param($wf, $at) $n = @($wf.workflow_runs | Where-Object id -eq 38203700245)[0]; $n.status = 'in_progress'; $n | Add-Member -NotePropertyName run_started_at -NotePropertyValue $at }
+        & $viaFacts '同一次运行在 check 开始之后又被重新启动：判红' { param($cr, $wf) & $startAgain $wf '2026-10-12T05:00:00Z' } 'not-ready' $formatRed
+        & $viaFacts '同一次尝试里别的 job 还在跑：已有的 check 照常算' { param($cr, $wf) & $startAgain $wf '2026-10-12T04:25:09Z' } 'ready'
         $checkOverride.Wf = @{ Code = 1; Out = ''; Err = 'HTTP 502' }
         $threw = Test-Throws { Get-MergeFacts -Pr 3 -CardId $cid }
         $checkOverride.Wf = $null

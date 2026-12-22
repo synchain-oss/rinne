@@ -724,13 +724,24 @@ function Test-RinneResponded {
     return $explicit
 }
 
+<# 这次运行在该 check 开始之后又被重新启动：check 属于上一次尝试。 #>
+function Test-RunStartedAgain {
+    param([Parameter(Mandatory)]$WorkflowRun, [Parameter(Mandatory)]$CheckRun)
+    $runStart = [string](Get-RinneProp $WorkflowRun 'run_started_at')
+    $checkStart = [string](Get-RinneProp $CheckRun 'started_at')
+    [bool]($runStart -and $checkStart) -and (ConvertTo-RinneUtc $checkStart) -lt (ConvertTo-RinneUtc $runStart)
+}
+
 <#
   当前 head 上各个 check 的最新一次结果：name → { status; conclusion; details_url }。同名多次取 id 最大的那次。
-  默认不分触发事件；合并判据用 -PullRequestEventOnly：只认 pull_request 事件触发、head sha 等于 $Sha 的运行产生的 check，
+  默认不分触发事件；合并判据与 pr-comment.ps1 -Wait 用 -PullRequestEventOnly：只认 pull_request 事件触发、head sha 等于 $Sha 的运行产生的 check，
   同名多次取其中最新的。手动 dispatch、push 等事件触发的同名 check 不算，否则晚到的一次绿能盖掉 PR 事件上的红。
   check run 自己不带触发事件，check suite 也没有事件字段，所以经 details_url 里的运行编号对到
   actions/runs?event=pull_request&head_sha=$Sha 列出的运行（事件与 head sha 在本地再核一遍，不全信接口的过滤）；
   对不到的（没有运行编号的 check，比如不是 Actions 发的）不算。取不到运行列表就抛错，不退回不分事件的取法。
+  -PullRequestEventOnly 时，同一个 workflow 在这个 head 上有更晚的运行还没结束，之前的结果就不算数：等别的 job 的 check
+  建得晚，在它出现之前，同名里最新的一条还是上一次运行的（被取消的红，或即将被取代的绿）。这种 check 按 in_progress、
+  没有结论返回。更晚指运行编号更大，或同一次运行在该 check 开始之后又被重新启动。
 #>
 function Get-RinneCheckRuns {
     param([Parameter(Mandatory)][string]$Sha, [switch]$PullRequestEventOnly)
@@ -739,7 +750,7 @@ function Get-RinneCheckRuns {
     if ($PullRequestEventOnly) {
         $runPages = Get-RinneApi "repos/$($script:Repo)/actions/runs?event=pull_request&head_sha=$Sha&per_page=100" -Paginate
         foreach ($w in @($runPages | ForEach-Object { $_.workflow_runs } | ForEach-Object { $_ })) {
-            if ([string](Get-RinneProp $w 'event') -eq 'pull_request' -and [string](Get-RinneProp $w 'head_sha') -eq $Sha) { $prRuns[[string]$w.id] = $true }
+            if ([string](Get-RinneProp $w 'event') -eq 'pull_request' -and [string](Get-RinneProp $w 'head_sha') -eq $Sha) { $prRuns[[string]$w.id] = $w }
         }
     }
     $latest = @{}
@@ -749,6 +760,21 @@ function Get-RinneCheckRuns {
             if (-not $runId -or -not $prRuns.ContainsKey($runId)) { continue }
         }
         if (-not $latest.ContainsKey($c.name) -or [long]$c.id -gt [long]$latest[$c.name].id) { $latest[$c.name] = $c }
+    }
+    $open = @($prRuns.Values | Where-Object { [string](Get-RinneProp $_ 'status') -cne 'completed' })
+    if ($open.Count) {
+        foreach ($checkName in @($latest.get_Keys())) {
+            $check = $latest[$checkName]
+            $own = $prRuns[[regex]::Match([string]$check.details_url, '/actions/runs/(\d+)').Groups[1].Value]
+            $later = @($open | Where-Object {
+                    [string](Get-RinneProp $_ 'path') -ceq [string](Get-RinneProp $own 'path') -and
+                    ([long]$_.id -gt [long]$own.id -or ([long]$_.id -eq [long]$own.id -and (Test-RunStartedAgain $_ $check))) })
+            if ($later.Count) {
+                $latest[$checkName] = $check | Select-Object -Property *
+                $latest[$checkName].status = 'in_progress'
+                $latest[$checkName].conclusion = $null
+            }
+        }
     }
     return $latest
 }
