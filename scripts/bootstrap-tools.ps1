@@ -1,4 +1,4 @@
-#Requires -Version 7.0
+#Requires -Version 7.3
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # 按钉版文件把本机工具装进 -ToolsDir，或检查本机的 hooks 配置。
@@ -133,7 +133,8 @@ function Test-Installed([string]$Exe, [string[]]$Arguments, [string]$Version, [s
 
 # 档案（zip 或 tgz）里每个普通文件都要在 Dest 下有一份逐字节相同的（按 sha256 比），Dest 下也不许有档案里没有的文件
 # （塞进工具目录的 DLL 会被程序优先加载）。返回对不上、缺失与多出来的个数；档案里一个文件都没有也算 1。
-# 留在 Dest/.rinne-archive/ 下的这份档案自己不算多出来的；指向别处的链接一律算（遍历不会跟进去）。
+# 留在 Dest/.rinne-archive/ 下的这份档案自己不算多出来的；链接一律算（遍历不会跟进去），名字与档案条目相同也算：
+# 现在内容一样，之后改链接目标就能绕开核对。清单里的档案都不含链接条目。
 function Test-Unpacked([string]$Archive, [string]$Dest) {
     $entries = [System.Collections.Generic.List[object]]::new()
     $hash = { param($s) [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($s ?? [IO.MemoryStream]::new())) }
@@ -157,14 +158,19 @@ function Test-Unpacked([string]$Archive, [string]$Dest) {
             $null = $known.Add($p)
             -not (Test-Path -LiteralPath $p -PathType Leaf) -or (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne $_[1]
         }).Count
-    $extra = @(Get-ChildItem -LiteralPath $root -Recurse -Force | Where-Object {
-            (-not $_.PSIsContainer -or $_.Attributes.HasFlag([IO.FileAttributes]::ReparsePoint)) -and -not $known.Contains($_.FullName)
-        }).Count
-    $bad + $extra
+    $bad + @(Get-ChildItem -LiteralPath $root -Recurse -Force | Where-Object { Test-ExtraItem $_ $known }).Count
+}
+
+# 目录里的这一项算不算多出来的：链接一律算，普通目录不算，普通文件看在不在 $Known 里。
+function Test-ExtraItem($Item, $Known) {
+    $Item.Attributes.HasFlag([IO.FileAttributes]::ReparsePoint) -or (-not $Item.PSIsContainer -and -not $Known.Contains($Item.FullName))
 }
 
 # Test-Unpacked 的自测：在临时目录里做一份小档案（zip 与 tgz 各一遍），解开后逐项动手脚。返回用例 @(标签, 该判红, 判出的个数)。
 function Get-UnpackedCases {
+    # Windows 上建文件链接要额外权限，这一条直接用属性判；目录链接在下面真建一个 junction
+    $link = [pscustomobject]@{ FullName = 'tool.exe'; PSIsContainer = $false; Attributes = [IO.FileAttributes]'Archive, ReparsePoint' }
+    , @('工具目录：与档案条目同名的文件链接', $true, [int](Test-ExtraItem $link @('tool.exe')))
     foreach ($kind in 'zip', 'tgz') {
         $tmp = New-RinneTempDir -Prefix 'rinne-bootstrap-'
         try {
@@ -189,6 +195,10 @@ function Get-UnpackedCases {
                 , @("工具目录（$kind）：多出 $rel", $true, (Test-Unpacked $kept $dest))
                 [IO.File]::Delete($f)
             }
+            $f = Join-Path $dest 'linked'
+            $null = New-Item -ItemType ($IsWindows ? 'Junction' : 'SymbolicLink') -Path $f -Value (Join-Path $src 'bin')
+            , @("工具目录（$kind）：多出目录链接", $true, (Test-Unpacked $kept $dest))
+            [IO.Directory]::Delete($f)
             Set-Content -LiteralPath (Join-Path $dest 'tool.exe') -Value 'changed'
             , @("工具目录（$kind）：文件被改过", $true, (Test-Unpacked $kept $dest))
             [IO.File]::Delete((Join-Path $dest 'tool.exe'))

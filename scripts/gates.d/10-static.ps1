@@ -232,7 +232,10 @@ function Test-WorkflowParity([string]$Yaml, [string[]]$Only) {
 function Test-RinneGates([string]$Root) {
     $yml = Get-Content -LiteralPath (Join-Path $Root '.github/workflows/compliance.yml') -Raw
     $plus = { param($line) Test-WorkflowParity "$yml`n          $line" $script:ComplianceOnly }
-    [pscustomobject]@{ Label = 'G3 的 --only 清单与 compliance.yml 逐项一致，每一处 run-checks 都认得出'; Bad = $false; Passed = Test-WorkflowParity $yml $script:ComplianceOnly }
+    $same = Test-WorkflowParity $yml $script:ComplianceOnly
+    # 对不上时把认出来的调用写进用例名，看得出是哪一处
+    $why = $same ? '' : "；workflow 里认出：$(@(Get-WorkflowCalls $yml | ForEach-Object { "[$($_.Kind)] $($_.Text)" }) -join '；')"
+    [pscustomobject]@{ Label = "G3 的 --only 清单与 compliance.yml 逐项一致，每一处 run-checks 都认得出$why"; Bad = $false; Passed = $same }
     [pscustomobject]@{ Label = 'G3 少跑一项时对不上'; Bad = $true; Passed = -not (Test-WorkflowParity $yml @($script:ComplianceOnly | Select-Object -SkipLast 1)) }
     # compliance.yml 里多出一处调用：不管用哪种写法都要对不上
     $rc = 'node scripts/run-checks.mjs'
