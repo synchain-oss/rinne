@@ -3,7 +3,7 @@
 // 评审 bot 的结构检查（docs-truth 的一部分），守住三个评审 workflow 的安全前提：
 //   - claude-review.yml：claude-pr-review 里恰好一个 claude-code-action 步骤；prompt 与 claude_args 过
 //     review-bot.mjs 的结构核对（PR NUMBER 行、三节与机读尾注的格式、不可信数据声明是最后一节、只读的 --tools、
-//     限定在工作目录的 --allowedTools、--disallowedTools 黑名单、无 Bash 放行），--model 是 claude-opus-5-5；
+//     限定在工作目录的 --allowedTools、--disallowedTools 黑名单、无 Bash 放行），--model 是 claude-opus-5-6；
 //     不按 paths 过滤；job 级 if 恰好是「非 draft、同仓、非 dependabot」三项；
 //   - deepseek-review.yml（调用 Synchain-oss/ci-workflows 的共享手动审查）：只许 workflow_dispatch 触发，永不自己跑；
 //     job 级 if 恰好是 vars.ENABLE_DEEPSEEK == 'true'（没建变量时 skipped）；focus 与 claude-review.yml prompt 的
@@ -24,7 +24,7 @@ import { argValue, checkConfig, stepConfig, FIXTURE, selfTest as scriptSelfTest 
 import { selfTest as maintSelfTest } from "../maintainer/lib/maint.mjs";
 import { jobMap, parseWorkflow } from "./workflows.mjs";
 
-export const MODEL = "claude-opus-5-5";
+export const MODEL = "claude-opus-5-6";
 const SAME_REPO = [
     "github.event.pull_request.draft == false",
     "github.event.pull_request.head.repo.full_name == github.repository",
@@ -374,7 +374,7 @@ export default {
         );
         const cases = [
             ["结构齐全的三个 workflow", false, check()],
-            ["claude-review 换了模型", true, swap("claude", "--model claude-opus-5-5", "--model claude-haiku-5-5")],
+            ["claude-review 换了模型", true, swap("claude", "--model claude-opus-5-6", "--model claude-haiku-5-5")],
             ["claude-review 按 paths 过滤", true, swap("claude", "    types:", '    paths: ["src/**"]\n    types:')],
             ["claude-review 放行 fork PR", true, swap("claude", `      ${SAME_REPO[1]} &&\n`, "")],
             ["claude-review 的 job 改了名", true, swap("claude", "    name: claude-pr-review", "    name: review")],
