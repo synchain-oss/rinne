@@ -474,6 +474,15 @@ export default {
                 true,
                 swap("dispatch", 'allow_fork_prs: "true"', 'allow_fork_prs: "false"'),
             ],
+            [
+                "dispatch 有第二个审查步骤，没写 allow_fork_prs",
+                true,
+                swap(
+                    "dispatch",
+                    "      - name: Next",
+                    `      - uses: anthropics/claude-code-action@${"a".repeat(40)} # v1\n      - name: Next`,
+                ),
+            ],
             ["dispatch 签出 PR head", true, swap("dispatch", "steps.pr.outputs.base", "steps.pr.outputs.head")],
             [
                 "dispatch 的 checkout 没写 ref",
