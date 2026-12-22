@@ -145,7 +145,7 @@ std::unique_ptr<juce::PropertiesFile> openFile(juce::InterProcessLock* heldLock)
     return std::make_unique<juce::PropertiesFile>(options);
 }
 
-// 一次读或写的作用域：先拿进程间锁，再开文件；析构时先关文件（没落盘的写在这一步落盘），后放锁。
+// 一次读或写的作用域：先拿进程间锁，再开文件；析构时先关文件，后放锁。
 // 每个对外函数只开这样一个作用域，读写都整段在锁里。拿不到锁（超时，或系统不给）时不带锁照常做
 class StoreSession
 {
@@ -220,6 +220,16 @@ bool readBool(const char* key)
     return f != nullptr && boolOf(*f, key);
 }
 
+// 落盘并回报结果。即刻落盘模式下 setValue 已经写过；显式再来一次，免得以后改了选项就静默丢写。
+// 失败就放弃这次写：PropertiesFile 析构时还会再存一次，那次写成了就和已经给出的回执对不上
+bool saveNow(juce::PropertiesFile& f)
+{
+    if (f.saveIfNeeded())
+        return true;
+    f.setNeedsToBeSaved(false);
+    return false;
+}
+
 bool writeBool(const char* key, bool value)
 {
     const StoreSession session(Access::write);
@@ -227,7 +237,7 @@ bool writeBool(const char* key, bool value)
     if (f == nullptr)
         return false;
     f->setValue(key, value);
-    return f->saveIfNeeded(); // 即刻落盘模式下已经写过；显式再来一次，免得以后改了选项就静默丢写。落盘失败回假
+    return saveNow(*f);
 }
 
 int readPercent(const char* key)
@@ -246,7 +256,7 @@ bool writePercent(const char* key, int percent)
     if (f == nullptr)
         return false;
     f->setValue(key, percent);
-    return f->saveIfNeeded();
+    return saveNow(*f);
 }
 
 } // namespace
@@ -283,7 +293,7 @@ bool setLangGlobal(const juce::String& lang)
     if (f == nullptr)
         return false;
     f->setValue(kKeyLang, lang);
-    return f->saveIfNeeded();
+    return saveNow(*f);
 }
 
 bool chooseLangGlobal(const juce::String& lang)
@@ -299,7 +309,7 @@ bool chooseLangGlobal(const juce::String& lang)
     // 先写语言再写「选过」：中途被强杀时宁可有语言没「选过」（起始卡多问一次），也不要有「选过」没语言
     f->setValue(kKeyLang, lang);
     f->setValue(kKeyLangChosen, true);
-    return f->saveIfNeeded();
+    return saveNow(*f);
 }
 
 int rulesAckVersion()
@@ -318,7 +328,7 @@ bool setRulesAckVersion(int version)
     if (f == nullptr)
         return false;
     f->setValue(kKeyRulesAck, version);
-    return f->saveIfNeeded();
+    return saveNow(*f);
 }
 
 bool guideSeenGlobalInput()
