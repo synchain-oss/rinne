@@ -210,7 +210,7 @@ function Get-MergeFacts {
         Pr = $Pr; Card = $card; Pull = $pull; Head = $head; Files = @($files); Activity = $activity
         Commits = $commits
         State = $state; Items = @(Get-RinneCommentItems -Activity $activity -State $state); Threads = @($activity.Threads)
-        Run = $run; Jobs = $jobs; Posted = $posted; Checks = Get-RinneCheckRuns $head -PullRequestEventOnly; Required = Get-RinneRequiredChecks
+        Run = $run; Jobs = $jobs; Posted = $posted; Checks = Get-RinneCheckRuns $head; Required = Get-RinneRequiredChecks
         Gates = $gates; Records = Read-Records $Pr
         MainClone = [pscustomobject]@{
             Head = [string]$clone.Sha

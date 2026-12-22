@@ -83,7 +83,7 @@ function Get-WaitState {
     param([int]$Pr, [string]$Head)
     $pull = Get-RinneApi "repos/$(Get-RinneRepo)/pulls/$Pr"
     if ($pull.head.sha -ne $Head) { return [pscustomobject]@{ State = 'moved'; Head = $pull.head.sha; Checks = @() } }
-    $runs = Get-RinneCheckRuns $Head -PullRequestEventOnly
+    $runs = Get-RinneCheckRuns $Head
     $required = Get-RinneRequiredChecks
     $want = @($required) + @('claude-pr-review')
     # pr-agent-claude 不是 required check：只在这次 head 上已经出现时才等它；任何 completed 结论都接受
