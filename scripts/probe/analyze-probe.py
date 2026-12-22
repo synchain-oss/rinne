@@ -1805,7 +1805,7 @@ def render_observations(obs):
         out.append(f"- Smart {m['cell']}：最长回调间隙 {m['max_gap_ms']} ms，重同步 {m['resync_total']} 次（含 stall_resume），ping {m['pings']} 条")
     for m in obs["misplaced"]:
         if m["verdict"] == "无法判断":
-            out.append(f"- 错放 {m['cell']}：只有一端有块，无法判断")
+            out.append(f"- 错放 {m['cell']}：没有两端都采到块，无法判断")
         else:
             out.append(f"- 错放 {m['cell']}：成对 {m['pairs']}，In 先于 Out {m['in_first']}，hostNs 相等 {m['host_ns_equal']}；"
                        f"off In {m['off_in']}、Out {m['off_out']}")  # fmt: skip
@@ -2410,6 +2410,8 @@ def _self_test(tmp):
     check("异常：w 停滞 3 次、回退 1 次、跳变 2 次", (ob["bypass"][0]["o_w_stalls"], ob["bypass"][0]["o_w_regress"], ob["bypass"][0]["o_w_jumps"]) == (3, 1, 2), True)
     check("异常：Smart 最长间隙大于 1 s 且 ping 不足", ob["smart"][0]["max_gap_ms"] >= 1200 and ob["status"] == "INCOMPLETE", True)
     check("异常：错放只有一端时写无法判断", ob["misplaced"][0]["verdict"] == "无法判断", True)
+    txt = "\n".join(render_observations(analyze(os.path.join(tmp, "cb08-misplaced-no-blocks"), salt)["observations"]))
+    check("错放两端都没有块时，报告不写成只有一端有块", "没有两端都采到块，无法判断" in txt and "只有一端有块" not in txt, True)
     # 5. F1：缺矩阵格、块早于第一个 C 行都要被指出
     res = analyze(os.path.join(tmp, "f1-missing-cell"), salt)
     check("缺一格 CB-01 时 F1 指出矩阵缺格", (not res["f1"]["ok"]) and any("矩阵缺格" in m for m in res["f1"]["missing"]), True)
