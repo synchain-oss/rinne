@@ -217,7 +217,7 @@ const CONNECTEDISH = new Set([
 ]);
 
 /** 等待音频而且已经有组：对端就在同一组（没有对端时原生报 searching），不再让人去插入另一端。 */
-const waitingAsPair = (pairState, group) => pairState === "waitingAudio" && group !== null;
+const waitingAsPair = (pairState, group) => pairState === "waitingAudio" && Boolean(group);
 
 export function hintKind(pairState, group = null) {
     if (pairState === "conflict") return "conflict";

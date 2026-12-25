@@ -6,7 +6,8 @@
 //   ① 静默：场景稳定后，对页面连发 1.5 s 的 rinne.state / rinne.pair / rinne.params / rinne.meters（模型不变），
 //      iframe 内整棵文档树的 MutationObserver 记录数必须为 0；同时要求每路事件确实到达（防空转）；
 //   ② 自动化收敛：宿主把反馈改到新值（正对照：这时必须有写入），收敛之后同样的恒定回声回到 0 写入；
-//   ③ 坏样例：观察者自检（人为写一个属性必须被抓到）；一个对每帧 rinne.state 都重写文本的假渲染器必须被判红。
+//   ③ 页脚跟着组走：等待音频时，还没有组提示插入 Rinne Output，选好组（对端已在同组）之后变成就绪；
+//   ④ 坏样例：观察者自检（人为写一个属性必须被抓到）；一个对每帧 rinne.state 都重写文本的假渲染器必须被判红。
 // 浏览器缺失时整套跳过（退出码 2），不是通过。本机同时只能有一个浏览器冒烟。
 //
 // 用法：node web-preview/tests/smoke-input-automation-page.mjs [仓库根]
@@ -122,7 +123,22 @@ try {
         run.eq(writes.length, 0, `自动化收敛后恒定回声不应再写 DOM，抓到 ${sample(writes)}`);
     }
 
-    // ---- ③ 坏样例
+    // ---- ③ 页脚跟着组走
+    await openInput(page, server, "in-waiting-audio", { lang: "zh" });
+    {
+        const hint = () =>
+            inFrame(page, (doc) => doc.querySelector('[data-gb="input.footer.hint"]').getAttribute("data-state"));
+        run.eq(await hint(), "unpaired", "等待音频、还没有组：页脚提示插入 Rinne Output");
+        await page.eval(`(() => {
+            const s = window.__RINNE_PREVIEW__;
+            s.model.group = "A";
+            for (const n of ["rinne.state", "rinne.pair"]) s.core.push(n);
+        })()`);
+        await sleep(page, 200);
+        run.eq(await hint(), "ready", "等待音频、对端已在同组：页脚不再提示插入 Rinne Output");
+    }
+
+    // ---- ④ 坏样例
     // 观察者自检：人为写一个属性必须被抓到
     await openInput(page, server, "in-playing", { lang: "zh" });
     await inFrame(page, startObserving);
