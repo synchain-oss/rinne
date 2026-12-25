@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// 智能默认配对的规则表：触发五项、Output 的同名/最近/空组三级回落、Input 先加入等待中的 Output，
-// 以及两条一键修复路径。格子用端点快照的小工厂拼出来，未列出的组一律全空；每个格子都带名字，
+// 智能默认配对的规则表：触发条件（有、没有实时音频两条）、Output 的同名/最近/空组三级回落、Input 先加入等待中的
+// Output， 以及两条一键修复路径。格子用端点快照的小工厂拼出来，未列出的组一律全空；每个格子都带名字，
 // 失败时能直接看出是哪条规则坏了。
 #include <catch2/catch_test_macros.hpp>
 
@@ -131,7 +131,8 @@ PairingSelf selfOf(Role role, u32 nameHash = 0, u32 heldGroup = 0)
     return self;
 }
 
-PairingTrigger triggerOf(bool prepared, u32 realtimeBlocks, u64 sincePrepareMs, bool hasSavedGroup, bool userPicked)
+PairingTrigger triggerOf(bool prepared, u32 realtimeBlocks, u64 sincePrepareMs, bool hasSavedGroup, bool userPicked,
+                         u64 preparedForMs = 0)
 {
     PairingTrigger trigger;
     trigger.prepared = prepared;
@@ -139,6 +140,7 @@ PairingTrigger triggerOf(bool prepared, u32 realtimeBlocks, u64 sincePrepareMs, 
     trigger.sincePrepareMs = sincePrepareMs;
     trigger.hasSavedGroup = hasSavedGroup;
     trigger.userPicked = userPicked;
+    trigger.preparedForMs = preparedForMs;
     return trigger;
 }
 
@@ -178,7 +180,8 @@ void checkRepair(const RepairCase& c, const RepairPlan& actual)
 
 } // namespace
 
-TEST_CASE("the smart default needs every trigger condition", "[ipc][pairing][policy]")
+TEST_CASE("the smart default needs realtime audio, or a full second of being prepared without it",
+          "[ipc][pairing][policy]")
 {
     struct TriggerCase
     {
@@ -187,12 +190,17 @@ TEST_CASE("the smart default needs every trigger condition", "[ipc][pairing][pol
         bool expected;
     };
     const std::vector<TriggerCase> cases = {
-        {"all five conditions met", triggerOf(true, 8, 300, false, false), true},
+        {"realtime audio: every condition met", triggerOf(true, 8, 300, false, false), true},
         {"not prepared yet", triggerOf(false, 8, 300, false, false), false},
         {"only seven realtime blocks", triggerOf(true, 7, 300, false, false), false},
         {"only 299 ms since prepare", triggerOf(true, 8, 299, false, false), false},
         {"project state already has a group", triggerOf(true, 8, 300, true, false), false},
         {"the user picked a group this session", triggerOf(true, 8, 300, false, true), false},
+        {"no audio at all, prepared for 1000 ms", triggerOf(true, 0, 1000, false, false, 1000), true},
+        {"no audio at all, prepared for only 999 ms", triggerOf(true, 0, 999, false, false, 999), false},
+        {"no audio and released since", triggerOf(true, 0, 60000, false, false, 0), false},
+        {"no audio, but the project state already has a group", triggerOf(true, 0, 1000, true, false, 1000), false},
+        {"no audio, but the user picked a group", triggerOf(true, 0, 1000, false, true, 1000), false},
     };
     for (const TriggerCase& c : cases)
     {

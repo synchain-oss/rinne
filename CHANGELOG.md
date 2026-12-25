@@ -116,6 +116,13 @@ All notable user-facing changes to Rinne are recorded here. The format follows
 
 ### Fixed
 
+- A new pair now connects even if the host has not sent any realtime audio. Before, the group was picked only after
+  eight realtime blocks, so inserting both plug-ins and exporting straight away, without playing first, gave the dry
+  signal only when the host was not running the plug-ins (seen in REAPER while its audio device was closed). Now each
+  plug-in also picks its group once the host has kept it prepared for one second. The lamp still reads "Waiting for
+  audio" until audio arrives, and the message below it now says that playing or exporting starts the loop. An end whose
+  partner is not there yet says so, with the next step, instead of "Waiting for audio".
+- Rinne Output no longer says that Rinne Input has muted the return when the host has simply stopped.
 - The return no longer drops out and fades back in when nothing about the loop's segment changed: when a smart default
   claim is confirmed (for example by the first project save), when one end is re-prepared at the same sample rate, or
   when both ends resume after being stopped. The stream carries on sample for sample; after a long stop only the

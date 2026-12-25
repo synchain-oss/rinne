@@ -2,7 +2,7 @@
 //
 // 智能默认：插入顺序（Input 先 / Output 先）、同名轨优先、两个 Input 一个 Output、同一拍里看见前一个刚建的段、
 // 不做决定的拍子按扫描间隔重开只读视图、卡在初始化一半的段做决定时也按扫描间隔重开、state 读入期间不认领、8 组全满、
-// 五项触发条件各缺一次、Output 等待中每秒重评、手选之后永不迁组。
+// 触发条件各缺一次、宿主不送实时音频时满 1 s 也决定、Output 等待中每秒重评、手选之后永不迁组。
 // 规则以 ipc/PairingPolicy.h 与 ADR 0004 为准，这里只验接线。
 #include <catch2/catch_test_macros.hpp>
 
@@ -194,13 +194,13 @@ TEST_CASE("pairing: while no smart decision is due an unopenable view is retried
     CHECK(backend.readOnlyOpens <= 5);
     CHECK(groupOf(input) == 0);
 
-    // prepare 之后五项一齐就决定，照常认领（段由它自己的会合建）
+    // prepare 之后触发条件一齐就决定，照常认领（段由它自己的会合建）
     input.prepareToPlay(kRate, kBlock);
     bench.run(400);
     CHECK(holds(input, 1));
 }
 
-// 别的实例建了会合段、初始化到一半就停住（段头一直没发布）：快照一直不能用，五项齐了之后每一拍都要做决定、都做不成。
+// 别的实例建了会合段、初始化到一半就停住（段头一直没发布）：快照一直不能用，触发条件齐了之后每一拍都要做决定、都做不成。
 // 强制重开只对「段不存在」生效，这时照样按扫描间隔：1 s 里 25 拍只开 4 次左右，不是每拍一次打开、校验、解映射
 TEST_CASE("pairing: a rendezvous segment stuck mid-initialisation is reopened at the scan interval while a decision is "
           "due",
@@ -247,7 +247,7 @@ TEST_CASE("pairing: no smart claim lands while a project state is being loaded",
     InputProcessor& input = bench.addInput();
     bench.run(280); // 最后一拍在 280 ms
     bench.step();
-    bench.step(); // 300 ms：五项已齐，下一拍还没到
+    bench.step(); // 300 ms：触发条件已齐，下一拍还没到
     REQUIRE(groupOf(input) == 0);
 
     TickOnParameterChange ticker(input);
@@ -309,9 +309,9 @@ TEST_CASE("pairing: each trigger condition held back once keeps the instance out
     SECTION("never prepared")
     {
         InputProcessor& input = bench.addInput(false);
-        bench.run(1000);
+        bench.run(3000);
         CHECK(groupOf(input) == 0);
-        input.prepareToPlay(kRate, kBlock); // 五项齐了
+        input.prepareToPlay(kRate, kBlock); // 条件齐了
         bench.run(400);
         CHECK(holds(input, 1));
     }
@@ -320,7 +320,7 @@ TEST_CASE("pairing: each trigger condition held back once keeps the instance out
         InputProcessor& input = bench.addInput();
         bench.run(70); // 7 块
         bench.setRunning(input, false);
-        bench.idle(1000);
+        bench.idle(800); // 距 prepare 870 ms：还没满 1 s
         CHECK(groupOf(input) == 0);
         bench.setRunning(input, true);
         bench.run(10); // 第 8 块
@@ -331,10 +331,12 @@ TEST_CASE("pairing: each trigger condition held back once keeps the instance out
     {
         InputProcessor& input = bench.addInput();
         input.setNonRealtime(true);
-        bench.run(1000);
+        bench.run(600); // 60 个离线块，远超 8 块与 300 ms
         CHECK(groupOf(input) == 0);
         input.setNonRealtime(false);
-        bench.run(200);
+        bench.run(40); // 4 个实时块
+        CHECK(groupOf(input) == 0);
+        bench.run(40); // 第 8 块，这一拍距 prepare 680 ms，没到不等音频的 1 s
         CHECK(holds(input, 1));
     }
     SECTION("less than 300 ms since the first prepare")
@@ -378,6 +380,67 @@ TEST_CASE("pairing: each trigger condition held back once keeps the instance out
         bench.run(1000);
         CHECK(groupOf(input) == 0);
     }
+}
+
+// 声卡没打开时，有的宿主一个块都不送，还把插件标成离线；这时直接导出，两端必须已经配好
+TEST_CASE("pairing: without any audio callback a prepared pair claims after one second",
+          "[host][pairing][smart][trigger][no-audio]")
+{
+    formalOnly();
+    needsSharedMemory();
+    for (const bool offline : {false, true})
+    {
+        CAPTURE(offline);
+        Bench bench;
+        InputProcessor& input = bench.addInput();
+        OutputProcessor& output = bench.addOutput();
+        input.setNonRealtime(offline);
+        output.setNonRealtime(offline);
+        bench.idle(960);
+        CHECK(groupOf(input) == 0);
+        CHECK(groupOf(output) == 0);
+        bench.idle(40); // 距 prepare 1000 ms 的那一拍
+        CHECK(holds(input, 1));
+        CHECK(holds(output, 1));
+        CHECK(provisional(input)); // 与有音频时一样，工程 state 的恢复可以抢占
+        CHECK(configsOf(input).groupOrigin == state::GroupOrigin::Smart);
+        CHECK(configsOf(output).group == 1);
+        bench.idle(40); // Input 先认领，下一拍才看到对端
+        CHECK(pairStateOf(input) == PairState::kWaitingAudio); // 指示灯照实说：还没有实时音频
+        CHECK(pairStateOf(output) == PairState::kWaitingAudio);
+
+        input.setNonRealtime(false);
+        output.setNonRealtime(false);
+        bench.run(100);
+        CHECK(holds(input, 1));
+        CHECK(pairStateOf(input) == PairState::kConnectedUnverified);
+    }
+}
+
+// 停用的实例认领不了槽：让它按时间决定组号，两个停用的实例就会挑中同一个空组，启用时互相冲突
+TEST_CASE("pairing: a released instance decides nothing until it is prepared again",
+          "[host][pairing][smart][trigger][no-audio]")
+{
+    formalOnly();
+    needsSharedMemory();
+    Bench bench;
+    InputProcessor& first = bench.addInput();
+    InputProcessor& second = bench.addInput();
+    bench.idle(80);
+    first.releaseResources();
+    second.releaseResources();
+    bench.idle(5000);
+    CHECK(groupOf(first) == 0);
+    CHECK(groupOf(second) == 0);
+    CHECK(configsOf(first).group == 0);
+
+    first.prepareToPlay(kRate, kBlock);
+    second.prepareToPlay(kRate, kBlock);
+    bench.idle(960); // 从这一次 prepare 起重新算
+    CHECK(groupOf(first) == 0);
+    bench.idle(40);
+    CHECK(holds(first, 1));
+    CHECK(holds(second, 2));
 }
 
 TEST_CASE("pairing: a waiting Output re-evaluates once a second and stops once paired", "[host][pairing][smart]")

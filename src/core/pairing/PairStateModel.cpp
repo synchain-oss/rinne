@@ -151,7 +151,7 @@ PairModel buildPairModel(const PairInputs& in, const rinne::ipc::GroupViews& gro
     {
         state = PairState::kCrossTrack;
     }
-    else if (!in.realtimeAudioSeen)
+    else if (!in.realtimeAudioSeen && (in.group == 0 || in.peer.present))
     {
         state = PairState::kWaitingAudio;
     }

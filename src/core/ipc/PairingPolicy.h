@@ -4,7 +4,10 @@
 // 触发条件满足时用观察者的样本和标签拼出快照，调用这里拿到组号，再经 Rendezvous::setGroup(group, kSmart) 去认领。
 //
 // 规则：
-// - 触发：首次 prepare 之后，累计 >= 8 个实时块，距 prepare >= 300 ms；没有存档组号；本会话没有手选过组。
+// - 触发：没有存档组号、本会话没有手选过组，并且下面两条有一条成立：
+//   有实时音频：首次 prepare 之后累计 >= 8 个实时块，距首次 prepare >= 300 ms；
+//   没有实时音频：正处在 prepare 之后、release 之前，这一次 prepare 已满 1 s。宿主停着时可能一个实时块都不送
+//   （例如声卡没打开，这时有的宿主还把插件标成离线），只等实时块的话，插好就直接导出会只有干声。
 // - 作用域：只看与本实例同 pid 的对端；别的进程占着的端点算占着，不参与匹配，也不当空位。
 // - 新 Output：同名轨上唯一的未配对 Input（两端名字都已知、哈希相等、恰好一个）；否则最近认领的未配对 Input；
 //   否则编号最小的空组，并进入等待，壳每 kPairingReevalMs 重评一次。
@@ -25,6 +28,7 @@ namespace rinne::ipc
 
 inline constexpr u32 kPairingMinBlocks = 8;
 inline constexpr u64 kPairingMinPrepareMs = 300;
+inline constexpr u64 kPairingNoAudioMs = 1000;
 inline constexpr u64 kPairingReevalMs = 1000;
 
 // 触发条件的各项，由壳填
@@ -33,11 +37,14 @@ struct PairingTrigger
     bool prepared = false; // 已经 prepare 过
     u32 realtimeBlocks = 0; // prepare 以来累计的实时块数（离线渲染的块不算）
     u64 sincePrepareMs = 0; // 距首次 prepare 的毫秒数
+    // 正处在 prepare 之后、release 之前时，距最近一次 prepare 的毫秒数；已经 release 就是 0：停用的实例不能认领槽，
+    // 给它决定组号会让两个停用的实例挑中同一个空组
+    u64 preparedForMs = 0;
     bool hasSavedGroup = false; // 工程 state 里带了组号
     bool userPicked = false; // 本会话里用户手选过组
 };
 
-// 五项条件同时满足才做一次决定
+// 条件见文件头；成立才做一次决定
 bool pairingTriggered(const PairingTrigger& t) noexcept;
 
 // 一个端点槽的快照。phase 取 SegmentLayout.h 的 kCtlPhase*；fresh 表示心跳新鲜、没有被判陈旧

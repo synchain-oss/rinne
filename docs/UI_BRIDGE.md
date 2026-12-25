@@ -104,13 +104,13 @@ The bridge between the web UI and the native plugin: function names, event names
 | `stale` | amber | 两端 | 失联：心跳陈旧超过 2 s 且 block_seq 静止 2 s 以上；离线导出期间不报。 |
 | `crossProcess` | amber | 两端 | 对端在另一个进程里。 |
 | `crossTrack` | amber | 两端 | 两端不在同一条轨道上。 |
-| `searching` | gray | 两端 | 还没找到对端。 |
-| `waitingAudio` | gray | 两端 | 宿主还没送实时音频（例如 Smart Plug-in Processing 挂起）。 |
+| `searching` | gray | 两端 | 有组，还没找到对端；有没有实时音频都一样。 |
+| `waitingAudio` | gray | 两端 | 宿主还没送实时音频（例如声卡没打开、Smart Plug-in Processing 挂起），而且还没有组，或对端已在同一组。后一种情形直接导出也有回送。 |
 | `validator` | gray | 两端 | 验证工具中，只出干声。 |
 | `bypassed` | gray | 仅 Output | Output 被宿主旁路：写静音，回送为零。 |
 | `connectedUnverified` | green | 两端 | 已连接，但宿主不给轨道名，无法核验。 |
 | `connected` | green | 两端 | 已连接。 |
-| `connectedStill` | green | 两端 | 已连接，回送静音。 |
+| `connectedStill` | green | 两端 | 已连接，回送静音。宿主停下超过 250 ms 时只有 Input 报这个状态；Output 仍报 `connected`，停没停看 `send.hostPaused`，这样「Rinne Input 已静音回送」只在 Input 真的静音时出现。 |
 
 ### 诊断文本（rinne-diag v1）
 
@@ -360,4 +360,4 @@ Output 目前只发一种：保存工程时 state 编码失败（交出了空块
 - 配对卡另读两个可缺省字段：`self.color`（本轨颜色点，缺省用默认点色）、`peer.channels`（对端声道，`1` / `2` 或 `"MONO"` / `"ST"`，缺省不画声道徽标）。`srMismatch` 消息里对端的采样率读 `peer.sampleRate`（字段登记在 common 节），缺省显示「—」。
 - 消息位里「查看说明」按钮（版本不匹配、IPC 不可用、沙盒拒绝、跨进程四条消息带它）经 `openExternal` 打开当前版本钉死的用户指南（`docs/USER_GUIDE.zh-CN.md`，不带片段），地址必须通过原生白名单。
 - `conflict` 时的修复按钮文案是「重新配对」（按智能默认重选组）。界面文字里不出现「自动配对」。
-- 智能默认只看本进程内的实例，新 Output 的选组顺序是：同名轨上未配对的 Input、最近认领的未配对 Input、编号最小的空组等待（每 1 s 重评）。用户手选组之后永不自动迁组。
+- 智能默认只看本进程内的实例，新 Output 的选组顺序是：同名轨上未配对的 Input、最近认领的未配对 Input、编号最小的空组等待（每 1 s 重评）。宿主一直不送实时音频时，插入约 1 s 后也会选组。用户手选组之后永不自动迁组。

@@ -230,6 +230,7 @@ void InstanceHost::prepare(double sampleRate, int maxBlock)
         firstPrepared_ = true;
         firstPrepareMs_ = ms;
     }
+    lastPrepareMs_ = ms;
     onPrepared();
     ready_.store(true, std::memory_order_release);
 }
@@ -621,8 +622,8 @@ std::uint32_t InstanceHost::trackNameHash() const
 
 // ---- 配对层：智能默认与重评 ----
 
-// 这一拍要不要做智能决定（含 Output 等待中的重评）：没决定过、或在等而且到了重评的点；没在读工程 state；五项触发
-// 条件齐了。为真时 tick 先让快照强制再试一次打开（上一次是段不存在时），再交给 smartTick
+// 这一拍要不要做智能决定（含 Output 等待中的重评）：没决定过、或在等而且到了重评的点；没在读工程 state；触发条件
+// 成立（见 ipc/PairingPolicy.h）。为真时 tick 先让快照强制再试一次打开（上一次是段不存在时），再交给 smartTick
 bool InstanceHost::smartDue(std::uint64_t ms) const noexcept
 {
     if ((smartDecided_ && !smartWaiting_) || stateLoads_ > 0)
@@ -634,6 +635,8 @@ bool InstanceHost::smartDue(std::uint64_t ms) const noexcept
     trigger.prepared = firstPrepared_;
     trigger.realtimeBlocks = realtimeBlocks_.load(std::memory_order_relaxed);
     trigger.sincePrepareMs = firstPrepared_ && ms > firstPrepareMs_ ? ms - firstPrepareMs_ : 0u;
+    // ready_ 只在本类的锁内改（prepare、release），这里也在锁内
+    trigger.preparedForMs = ready_.load(std::memory_order_relaxed) && ms > lastPrepareMs_ ? ms - lastPrepareMs_ : 0u;
     trigger.hasSavedGroup = savedGroup_;
     trigger.userPicked = userPicked_;
     return ipc::pairingTriggered(trigger);
@@ -728,29 +731,22 @@ void InstanceHost::foldPairState(std::uint64_t ns, std::uint64_t ms)
 }
 
 // 回送静音（PairStateModel 的 loopSilent）。Input：本端被宿主旁路（Input 没有自己的旁路状态，并进这里）、环路关、
-// 安全链跳闸或断档、对端 Output 旁路；Output：对端 Input 旁路、断档或跳闸。两端都算「宿主停了音频回调超过 250 ms」。
-// Output 看不到 Input 的环路开关（槽里没有这一位）
+// 安全链跳闸或断档、对端 Output 旁路、宿主停了音频回调超过 250 ms。Output：对端 Input 旁路或跳闸。Output 的界面把静音
+// 说成「Rinne Input 已静音回送」，所以宿主停着、断档（多半是 Output 自己没被调用）都不算，停没停由发送行说；
+// Input 的环路开关它看不到（槽里没有这一位）
 bool InstanceHost::loopSilent(std::uint64_t ns, const pairing::EndFacts& peer) const noexcept
 {
+    const bool peerActive = peer.stable && peer.phase == ipc::kCtlPhaseActive;
+    const bool peerBypassed = peerActive && (peer.rtFlags & ipc::kRtBypassed) != 0u;
+    if (!isInput())
+        return peerBypassed || (peerActive && (peer.safetyState & 0xffu) == ipc::kSafetyTripped);
+
     const std::uint64_t last = lastAudioNs_.load(std::memory_order_relaxed);
     const bool stopped = last != 0u && ns > last && ns - last > kSuspendFlushNs;
-    std::uint32_t peerFlags = 0;
-    bool peerTripped = false;
-    if (peer.stable && peer.phase == ipc::kCtlPhaseActive)
-    {
-        peerFlags = peer.rtFlags;
-        // 安全状态只有 Input 端有：对端是 Input（本端是 Output）才看它跳没跳闸
-        peerTripped = !isInput() && (peer.safetyState & 0xffu) == ipc::kSafetyTripped;
-    }
-    if (isInput())
-    {
-        const engine::SafetyState safety =
-            engine::PackedSafety::state(input_.meters().safety.load(std::memory_order_relaxed));
-        return lastBypassed_.load(std::memory_order_relaxed) || !lastLoopOn_.load(std::memory_order_relaxed) ||
-               safety == engine::SafetyState::Tripped || safety == engine::SafetyState::Stalled ||
-               (peerFlags & ipc::kRtBypassed) != 0u || stopped;
-    }
-    return (peerFlags & (ipc::kRtBypassed | ipc::kRtStalled)) != 0u || peerTripped || stopped;
+    const engine::SafetyState safety =
+        engine::PackedSafety::state(input_.meters().safety.load(std::memory_order_relaxed));
+    return lastBypassed_.load(std::memory_order_relaxed) || !lastLoopOn_.load(std::memory_order_relaxed) ||
+           safety == engine::SafetyState::Tripped || safety == engine::SafetyState::Stalled || peerBypassed || stopped;
 }
 
 // 诊断的各项，逐项来源见 design：会合与对端视图（锁内）、prepare 的账（锁内）、块计数与引擎读出（音频线程发布的

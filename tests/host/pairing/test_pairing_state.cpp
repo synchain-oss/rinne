@@ -41,18 +41,31 @@ TEST_CASE("pairing: in a validation host the pair state is validator and nothing
     }
 }
 
-TEST_CASE("pairing: without realtime audio the state waits for audio, then searches for the peer",
+TEST_CASE("pairing: without realtime audio an end without a peer searches, a pair waits for audio",
           "[host][pairing][state]")
 {
     formalOnly();
     needsSharedMemory();
     Bench bench;
     InputProcessor& input = bench.addInput();
-    REQUIRE(input.selectGroup(1));
     bench.setRunning(input, false);
     bench.idle(200);
+    CHECK(input.pairState().group == 0);
+    CHECK(pairStateOf(input) == PairState::kWaitingAudio); // 还没有组
+    REQUIRE(input.selectGroup(1));
+    bench.idle(200);
     REQUIRE(holds(input, 1));
-    CHECK(pairStateOf(input) == PairState::kWaitingAudio);
+    CHECK(pairStateOf(input) == PairState::kSearching); // 有组没有对端：等来音频也不会有回送
+    {
+        OutputProcessor& early = bench.addOutput();
+        bench.setRunning(early, false);
+        REQUIRE(early.selectGroup(1));
+        bench.idle(200);
+        CHECK(pairStateOf(input) == PairState::kWaitingAudio);
+        CHECK(pairStateOf(early) == PairState::kWaitingAudio);
+        bench.remove(early);
+        bench.idle(200);
+    }
 
     bench.setRunning(input, true);
     bench.run(100);
@@ -75,7 +88,7 @@ TEST_CASE("pairing: without realtime audio the state waits for audio, then searc
     CHECK(input.pairState().peerVersion.empty());
 }
 
-TEST_CASE("pairing: a bypassed or stopped end turns a connected pair still on both sides", "[host][pairing][state]")
+TEST_CASE("pairing: a connected pair turns still when bypassed, cut or stopped", "[host][pairing][state]")
 {
     formalOnly();
     needsSharedMemory();
@@ -116,11 +129,30 @@ TEST_CASE("pairing: a bypassed or stopped end turns a connected pair still on bo
         CHECK(pairStateOf(input) == PairState::kConnected); // 200 ms 还不算停
         bench.idle(200);
         CHECK(pairStateOf(input) == PairState::kConnectedStill);
-        CHECK(pairStateOf(output) == PairState::kConnectedStill);
+        CHECK(pairStateOf(output) == PairState::kConnected); // 宿主停着不是 Input 静音了回送
         bench.setRunning(input, true);
         bench.setRunning(output, true);
         bench.run(100);
         CHECK(pairStateOf(input) == PairState::kConnected);
+        CHECK(pairStateOf(output) == PairState::kConnected);
+    }
+    SECTION("only the Output is no longer called")
+    {
+        bench.setRunning(output, false);
+        bench.run(400);
+        CHECK(pairStateOf(input) == PairState::kConnectedStill); // 断档
+        CHECK(pairStateOf(output) == PairState::kConnected); // 断档是自己停了造成的，不说成 Input 静音了回送
+    }
+    SECTION("a cut on the Input stays visible on the Output after the host stops")
+    {
+        input.panic();
+        bench.run(100);
+        CHECK(pairStateOf(input) == PairState::kConnectedStill);
+        CHECK(pairStateOf(output) == PairState::kConnectedStill);
+        bench.setRunning(input, false);
+        bench.setRunning(output, false);
+        bench.idle(400);
+        CHECK(pairStateOf(output) == PairState::kConnectedStill);
     }
 }
 

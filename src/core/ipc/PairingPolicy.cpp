@@ -67,9 +67,13 @@ u32 pickEmptyGroup(u32 held, const GroupViews& groups, Role role) noexcept
 
 bool pairingTriggered(const PairingTrigger& t) noexcept
 {
-    // 五项缺一不可：刚打开的工程、离线渲染、以及用户已经表过态的情形都不该被自动改掉组号
-    return t.prepared && t.realtimeBlocks >= kPairingMinBlocks && t.sincePrepareMs >= kPairingMinPrepareMs &&
-           !t.hasSavedGroup && !t.userPicked;
+    // 工程或用户已经表过态的，不自动改掉组号
+    if (!t.prepared || t.hasSavedGroup || t.userPicked)
+    {
+        return false;
+    }
+    const bool withAudio = t.realtimeBlocks >= kPairingMinBlocks && t.sincePrepareMs >= kPairingMinPrepareMs;
+    return withAudio || t.preparedForMs >= kPairingNoAudioMs;
 }
 
 PairingDecision decideOutput(const PairingSelf& self, const GroupViews& groups) noexcept

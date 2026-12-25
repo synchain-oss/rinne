@@ -49,6 +49,10 @@
     "out.send.idle": {
       "fr": "Hôte inactif : en pause",
       "status": "待抽检"
+    },
+    "band.out.waitingAudio": {
+      "fr": "En attente d’audio : lancez la lecture ou l’export.",
+      "status": "待抽检"
     }
   }
 }
