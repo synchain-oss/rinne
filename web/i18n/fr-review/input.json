@@ -153,6 +153,10 @@
     "in.preset.user": {
       "fr": "Mes préréglages",
       "status": "待抽检"
+    },
+    "band.in.waitingAudio": {
+      "fr": "En attente d’audio : lancez la lecture ou l’export.",
+      "status": "待抽检"
     }
   }
 }

@@ -230,6 +230,7 @@ void InstanceHost::prepare(double sampleRate, int maxBlock)
         firstPrepared_ = true;
         firstPrepareMs_ = ms;
     }
+    lastPrepareMs_ = ms;
     onPrepared();
     ready_.store(true, std::memory_order_release);
 }
@@ -621,8 +622,8 @@ std::uint32_t InstanceHost::trackNameHash() const
 
 // ---- 配对层：智能默认与重评 ----
 
-// 这一拍要不要做智能决定（含 Output 等待中的重评）：没决定过、或在等而且到了重评的点；没在读工程 state；五项触发
-// 条件齐了。为真时 tick 先让快照强制再试一次打开（上一次是段不存在时），再交给 smartTick
+// 这一拍要不要做智能决定（含 Output 等待中的重评）：没决定过、或在等而且到了重评的点；没在读工程 state；触发条件
+// 成立（见 ipc/PairingPolicy.h）。为真时 tick 先让快照强制再试一次打开（上一次是段不存在时），再交给 smartTick
 bool InstanceHost::smartDue(std::uint64_t ms) const noexcept
 {
     if ((smartDecided_ && !smartWaiting_) || stateLoads_ > 0)
@@ -634,6 +635,8 @@ bool InstanceHost::smartDue(std::uint64_t ms) const noexcept
     trigger.prepared = firstPrepared_;
     trigger.realtimeBlocks = realtimeBlocks_.load(std::memory_order_relaxed);
     trigger.sincePrepareMs = firstPrepared_ && ms > firstPrepareMs_ ? ms - firstPrepareMs_ : 0u;
+    // ready_ 只在本类的锁内改（prepare、release），这里也在锁内
+    trigger.preparedForMs = ready_.load(std::memory_order_relaxed) && ms > lastPrepareMs_ ? ms - lastPrepareMs_ : 0u;
     trigger.hasSavedGroup = savedGroup_;
     trigger.userPicked = userPicked_;
     return ipc::pairingTriggered(trigger);

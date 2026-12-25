@@ -287,6 +287,7 @@ private:
     std::uint32_t channels_ = 0; // prepare 时发布的声道数
     bool firstPrepared_ = false;
     std::uint64_t firstPrepareMs_ = 0;
+    std::uint64_t lastPrepareMs_ = 0;
     bool savedGroup_ = false; // 最近一次全量应用的 state 里组号已定
     bool userPicked_ = false; // 本会话手选过组（或一键修复过）
     bool smartDecided_ = false; // 已做过一次智能决定

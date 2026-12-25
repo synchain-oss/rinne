@@ -379,6 +379,36 @@ TEST_CASE("invariant 7: with constant parameters the Input output does not depen
     CHECK(firstDiff(a, c) == -1);
 }
 
+// 声卡没打开时插好一对、不播放就直接导出：一个实时块都没有过，导出里也要有回声
+TEST_CASE("an offline render that starts before any realtime audio still carries the echoes", "[host][wiring][audio]")
+{
+    formalOnly();
+    needsSharedMemory();
+    static constexpr std::uint64_t kImpulse = 48000; // 导出开始 1 s 之后：500 ms 淡入已走完
+    constexpr std::size_t kDelay = 4800; // delay_ms 100
+    Rig rig;
+    rig.source = [](std::uint64_t i, int) { return i == kImpulse ? 0.5f : 0.0f; };
+    rig.input = rig.makeInput();
+    rig.output = rig.makeOutput();
+    rig.input->setNonRealtime(true);
+    rig.output->setNonRealtime(true);
+    rig.input->prepareToPlay(kRate, kBlock);
+    rig.output->prepareToPlay(kRate, kBlock);
+    hostSetParam(*rig.input, "feedback", 50.0f);
+    hostSetParam(*rig.input, "mix", 50.0f);
+    hostSetParam(*rig.input, "delay_ms", 100.0f);
+    rig.advance(1'000'000'000); // 宿主一个块都没送
+    REQUIRE(rig.ringsBound());
+
+    rig.playHead.playing = true;
+    startRecording(rig);
+    rig.cycles(200);
+    CHECK(std::fabs(rig.outLeft[kImpulse]) > 0.2f);
+    CHECK(std::fabs(rig.outLeft[kImpulse + kDelay]) > 0.05f);
+    CHECK(std::fabs(rig.outLeft[kImpulse + 2 * kDelay]) > 0.02f);
+    CHECK(rig.outputTouched == 0);
+}
+
 TEST_CASE("the wired audio callbacks neither allocate nor free while paired, bypassed or past the declared length",
           "[host][wiring][audio]")
 {

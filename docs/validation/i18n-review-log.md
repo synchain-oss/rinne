@@ -340,3 +340,11 @@ en / fr 的小标、标签和状态词改为句首大写，保留缩写、专名
 | `tour.out.step2.body`（改） | guide · tour | 中文不变 | …(marked Auto)… | …(marqué Auto)… | 括号里引用组旁边的徽标，跟着徽标的新写法改，其余文字不变 |
 
 `docs/hard-rules.i18n.json` 第 4 条规则（每组一对）引用了状态灯的「冲突」，en 与 fr 跟着界面改成 Conflict、Conflit，其余文字与中文都没动，`frReview` 的审校记录不变。
+
+## 追加：等待宿主送来音频（改动的 fr，待抽检）
+
+没有实时音频时插件也会自己选组，原来那句「播放后自动选组，也可手动选组」不再成立，三语都改写。两条 fr 登记在 `web/i18n/fr-review/` 的 `input.json` 与 `output.json`（状态「待抽检」），抽检通过后从那里删掉。
+
+| key | 位置 | 中文 | English | Français | 说明 |
+|---|---|---|---|---|---|
+| `band.in.waitingAudio`、`band.out.waitingAudio`（改） | 消息位，宿主还没送实时音频时 | 等待宿主送来音频：播放或导出时开始工作。 | Waiting for host audio: play or export to start. | En attente d’audio : lancez la lecture ou l’export. | 与原句同长；「export」与导出提示同词 |
