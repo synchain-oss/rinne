@@ -26,6 +26,7 @@ import {
     hasPixels,
     itemsDrift,
     rectsDrift,
+    shootTwice,
     skipSummary,
     unexpectedSkips,
     worstContrast,
@@ -733,8 +734,12 @@ export async function measure(page) {
                 HIDE_TEXT_STYLE,
             );
             await raf2(page);
-            whole = (await shotRect(page, origin, { x: 0, y: 0, w: origin.w, h: origin.h })).png;
-            last = rectsDrift(items, await inFrame(page, (doc, win) => win.__cpRects()));
+            const all = { x: 0, y: 0, w: origin.w, h: origin.h };
+            ({ png: whole, drift: last } = await shootTwice(
+                async () => (await shotRect(page, origin, all)).png,
+                items,
+            ));
+            last ||= rectsDrift(items, await inFrame(page, (doc, win) => win.__cpRects()));
             if (!last) break;
             await dropHide(page);
         }

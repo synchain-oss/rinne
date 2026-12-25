@@ -552,8 +552,46 @@ export function rectsDrift(items, rects) {
     return "";
 }
 
+/** 两张截图同一像素允许的单通道差：插入链示意上的流动动画从文字底下经过时差 10 左右，画面不对时差 40 以上。 */
+const DRIFT_RGB = 24;
+
 /**
- * 页内量尺的完整一遍：采样（两遍确认页面已静止）→ 文字透明 → 整页截图量视野内的 →
+ * 比较连着截的两张整页图，返回第一处不一致的说明；一致返回空串。只看 items 里文字所在的矩形，别处的动画（连接点的脉冲）不算。
+ * 为什么要有这条：页面已经静止、矩形也没挪，截图偶尔仍会是一张和页面对不上的画面，紧接着再截就正常（几百次里一次，
+ * 原因没有查明）。只截一张会把那次的错颜色当成真的量出来。
+ */
+export function pixelsDrift(a, b, items) {
+    if (a.w !== b.w || a.h !== b.h) return `两张截图大小不同：${a.w}×${a.h} → ${b.w}×${b.h}`;
+    for (const { r, text, sel, scrolled } of items) {
+        if (scrolled) continue;
+        for (let y = Math.max(0, Math.floor(r.y)); y < Math.min(a.h, Math.ceil(r.y + r.h)); y++) {
+            for (let x = Math.max(0, Math.floor(r.x)); x < Math.min(a.w, Math.ceil(r.x + r.w)); x++) {
+                const i = (y * a.w + x) * a.ch;
+                const j = (y * b.w + x) * b.ch;
+                for (let k = 0; k < 3; k++) {
+                    if (Math.abs(a.data[i + k] - b.data[j + k]) <= DRIFT_RGB) continue;
+                    const [p, q] = [a.data.subarray(i, i + 3), b.data.subarray(j, j + 3)];
+                    return `${JSON.stringify(text)}（${sel}）处两张截图颜色不同：(${x}, ${y}) rgb(${p.join()}) → rgb(${q.join()})`;
+                }
+            }
+        }
+    }
+    return "";
+}
+
+/**
+ * 截两张整页图互相核对，返回 { png, drift }：drift 是第一处不一致的说明，一致为空串。shoot() 截一张并解码。
+ * 不一致时往标准错误写一行：重量一遍多半就过了，不写出来就没人知道它发生过。
+ */
+export async function shootTwice(shoot, items) {
+    const png = await shoot();
+    const drift = pixelsDrift(png, await shoot(), items);
+    if (drift) console.error(`[量尺] ${drift}；重量一遍`);
+    return { png, drift };
+}
+
+/**
+ * 页内量尺的完整一遍：采样（两遍确认页面已静止）→ 文字透明 → 连截两张整页图互相核对，量视野内的 →
  * 核对截图期间没有挪位 → 在可滚动区域里的逐段滚进视野、截取那一小块再量。
  * 页面一直不静止（重试 5 次）就抛错并带上第一处差异，不拿一张拼凑的画面去量。
  * 调用前页面必须已经打开夹具场景。
@@ -574,8 +612,8 @@ export async function measureContrastOnPage(page) {
                 `(() => { const s = document.createElement("style"); s.id = "fx-hide-text"; s.textContent = ${JSON.stringify(HIDE_TEXT_STYLE)}; document.head.append(s); })()`,
             );
             await page.eval("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))");
-            png = decodePng(await page.screenshot());
-            last = rectsDrift(items, await page.eval("window.__cpRects()"));
+            ({ png, drift: last } = await shootTwice(async () => decodePng(await page.screenshot()), items));
+            last ||= rectsDrift(items, await page.eval("window.__cpRects()"));
             if (!last) break;
             await dropHideText(page);
         }

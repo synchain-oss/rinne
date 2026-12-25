@@ -10,6 +10,7 @@ import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { makeTempDir, removeTempDir } from "../../../scripts/lib/safe-rm.mjs";
+import { isBlockedPort } from "./ports.mjs";
 
 const CANDIDATES = [
     process.env.RINNE_BROWSER,
@@ -181,10 +182,10 @@ class Page {
 }
 
 /**
- * 起一次浏览器：新的临时 profile，等 waitMs 看它写不写出调试端口。写出来了返回 { port, cleanup }；没写出来就收掉这一次的进程树与
- * profile，返回 null（由 withLaunchRetry 决定还起不起）。
+ * 起一次浏览器：新的临时 profile，等 waitMs 看它写不写出调试端口。写出来了返回 { port, cleanup }；没写出来，或者写出来的是 blocked
+ * 认定不能用的端口（见 ports.mjs），就收掉这一次的进程树与 profile，返回 null（由 withLaunchRetry 决定还起不起）。
  */
-async function launchOnce(exe, waitMs) {
+async function launchOnce(exe, waitMs, blocked) {
     const profile = makeTempDir("rinne-pv-");
     const proc = spawn(
         exe,
@@ -240,8 +241,9 @@ async function launchOnce(exe, waitMs) {
     process.once("exit", () => {
         removeTempDir(profile);
     });
-    if (!port) {
+    if (!port || blocked(port)) {
         await cleanup();
+        if (port) console.error(`[浏览器] 调试端口 ${port} 在 fetch 的禁用表里，连不上`);
         if (spawnError) console.error(`[浏览器] 这一次没起来：${spawnError.message}`);
         return null;
     }
@@ -252,15 +254,15 @@ async function launchOnce(exe, waitMs) {
  * 启动无头浏览器。返回 { newPage(), close(), launch }；launch 是 { attempts, retries, ms }：第几次起来的、重试了几次、用了多久。
  * 开调试端口按 LAUNCH_POLICY 有界重试，每次重试与「重试之后才起来」都往标准错误写一行（run-all 会把它当作这一套的最后一行显示），
  * 便于与 CI 上的偶发对拍；重试完仍没起来照常抛错。
- * @param {object} [o] width、height：初始视口。
+ * @param {object} [o] width、height：初始视口；blocked(port)：哪些端口不能用（自测时注入）。
  */
-export async function launchBrowser({ width = 1280, height = 900 } = {}) {
+export async function launchBrowser({ width = 1280, height = 900, blocked = isBlockedPort } = {}) {
     const exe = findBrowser();
     if (!exe) throw new Error("找不到 Chromium 系浏览器（可用环境变量 RINNE_BROWSER 指定）");
-    const got = await withLaunchRetry(() => launchOnce(exe, LAUNCH_POLICY.waitMs), LAUNCH_POLICY, {
+    const got = await withLaunchRetry(() => launchOnce(exe, LAUNCH_POLICY.waitMs, blocked), LAUNCH_POLICY, {
         onRetry: (k, pause) =>
             console.error(
-                `[浏览器] 第 ${k} 次启动没在 ${LAUNCH_POLICY.waitMs / 1000} 秒内开出调试端口，${pause / 1000} 秒后重起（最多起 ${LAUNCH_POLICY.attempts} 次）`,
+                `[浏览器] 第 ${k} 次启动没在 ${LAUNCH_POLICY.waitMs / 1000} 秒内开出可用的调试端口，${pause / 1000} 秒后重起（最多起 ${LAUNCH_POLICY.attempts} 次）`,
             ),
     });
     const { port, cleanup } = got.value;

@@ -22,6 +22,7 @@ import {
     measureContrastOnPage,
     measureAll,
     itemsDrift,
+    pixelsDrift,
     rectsDrift,
     TIER_MIN,
 } from "./shared-measure.mjs";
@@ -206,6 +207,35 @@ try {
         );
         const scrolledItem = [{ ...base(), scrolled: true }];
         run.check(rectsDrift(scrolledItem, [null]) === "", "静止判据自检：滚动区内的项不参与截图后核对");
+        // 两张截图互相核对：文字矩形之内变了要判漂，之外（连接点的脉冲）不管，大小不同直接判漂
+        const shot = (w = 60, h = 40) => ({ w, h, ch: 3, data: Buffer.alloc(w * h * 3, 200) });
+        const dot = (png, x, y, v) => (png.data.fill(v, (y * png.w + x) * 3, (y * png.w + x) * 3 + 3), png);
+        run.check(pixelsDrift(shot(), shot(), items1) === "", "两张截图：相同应判一致");
+        run.check(pixelsDrift(shot(), dot(shot(), 20, 25, 212), items1) === "", "两张截图：差 12 是动画经过，不该判漂");
+        run.check(
+            /已连接.*\(20, 25\) rgb\(200,200,200\) → rgb\(150,150,150\)/.test(
+                pixelsDrift(shot(), dot(shot(), 20, 25, 150), items1),
+            ),
+            "两张截图：文字矩形里有一点变了应判漂，并写明位置与两个颜色",
+        );
+        run.check(pixelsDrift(shot(), dot(shot(), 5, 5, 0), items1) === "", "两张截图：文字矩形之外变了不算");
+        run.check(pixelsDrift(shot(), dot(shot(), 20, 25, 0), scrolledItem) === "", "两张截图：滚动区内的项不参与");
+        run.check(pixelsDrift(shot(), shot(61), items1).includes("大小不同"), "两张截图：大小不同应判漂");
+    }
+    {
+        // 坏样例：第一张截图是别的场景的画面。量尺必须认出来重量一遍，量出的结果与平时一样
+        const byId = (id) => SCENES.find((s) => s.id === id);
+        await openScene(page, server, design, "input", "zh", byId("window"));
+        const wrong = await page.screenshot();
+        const pill = (xs) => xs.find((it) => it.sel.startsWith("rn-pair__text")).worst.min.toFixed(2);
+        const want = pill(await measureScene(page, "input", "zh", byId("window-unassigned")));
+        await openScene(page, server, design, "input", "zh", byId("window-unassigned"));
+        const real = page.screenshot;
+        let shots = 0;
+        page.screenshot = () => (++shots === 1 ? Promise.resolve(wrong) : real.call(page));
+        const got = pill(await measureContrastOnPage(page));
+        page.screenshot = real;
+        run.eq([got, shots], [want, 4], "第一张截图画面不对：应重量一遍（共截四张），结果与平时一样");
     }
 
     run.check(page.errors.length === 0, `页面不应有错误：${page.errors.slice(0, 3).join("；")}`);
