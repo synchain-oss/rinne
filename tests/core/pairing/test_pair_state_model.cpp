@@ -265,8 +265,13 @@ TEST_CASE("the state priority is first match wins", "[pairing][model]")
     cases.push_back({"crossTrack beats waitingAudio", crossTrack, PairState::kCrossTrack});
 
     PairInputs waiting = baseInputs();
-    waiting.realtimeAudioSeen = false; // 没有对端，但 waitingAudio 排在 searching 之前
-    cases.push_back({"waitingAudio beats searching", waiting, PairState::kWaitingAudio});
+    waiting.group = 0;
+    waiting.realtimeAudioSeen = false; // 还没有组也没有对端：waitingAudio 排在 searching 之前
+    cases.push_back({"waitingAudio beats searching while there is no group", waiting, PairState::kWaitingAudio});
+
+    PairInputs alone = waiting;
+    alone.group = 1; // 有组没有对端：没有音频也报 searching
+    cases.push_back({"searching without audio once there is a group", alone, PairState::kSearching});
 
     for (const PriorityCase& c : cases)
     {

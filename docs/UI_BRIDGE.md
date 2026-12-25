@@ -104,13 +104,13 @@ The bridge between the web UI and the native plugin: function names, event names
 | `stale` | amber | 两端 | 失联：心跳陈旧超过 2 s 且 block_seq 静止 2 s 以上；离线导出期间不报。 |
 | `crossProcess` | amber | 两端 | 对端在另一个进程里。 |
 | `crossTrack` | amber | 两端 | 两端不在同一条轨道上。 |
-| `searching` | gray | 两端 | 还没找到对端。 |
-| `waitingAudio` | gray | 两端 | 宿主还没送实时音频（例如声卡没打开、Smart Plug-in Processing 挂起）。组可能已经选好（`group` 有值），这时直接导出也有回送。 |
+| `searching` | gray | 两端 | 有组，还没找到对端；有没有实时音频都一样。 |
+| `waitingAudio` | gray | 两端 | 宿主还没送实时音频（例如声卡没打开、Smart Plug-in Processing 挂起），而且还没有组，或对端已在同一组。后一种情形直接导出也有回送。 |
 | `validator` | gray | 两端 | 验证工具中，只出干声。 |
 | `bypassed` | gray | 仅 Output | Output 被宿主旁路：写静音，回送为零。 |
 | `connectedUnverified` | green | 两端 | 已连接，但宿主不给轨道名，无法核验。 |
 | `connected` | green | 两端 | 已连接。 |
-| `connectedStill` | green | 两端 | 已连接，回送静音。宿主停下超过 250 ms 也是这个状态，所以 Output 的副行在 `send.hostPaused` 时不说成 Input 静音了回送。 |
+| `connectedStill` | green | 两端 | 已连接，回送静音。宿主停下超过 250 ms 时只有 Input 报这个状态；Output 仍报 `connected`，停没停看 `send.hostPaused`，这样「Rinne Input 已静音回送」只在 Input 真的静音时出现。 |
 
 ### 诊断文本（rinne-diag v1）
 

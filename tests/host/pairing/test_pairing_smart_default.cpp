@@ -194,13 +194,13 @@ TEST_CASE("pairing: while no smart decision is due an unopenable view is retried
     CHECK(backend.readOnlyOpens <= 5);
     CHECK(groupOf(input) == 0);
 
-    // prepare 之后五项一齐就决定，照常认领（段由它自己的会合建）
+    // prepare 之后触发条件一齐就决定，照常认领（段由它自己的会合建）
     input.prepareToPlay(kRate, kBlock);
     bench.run(400);
     CHECK(holds(input, 1));
 }
 
-// 别的实例建了会合段、初始化到一半就停住（段头一直没发布）：快照一直不能用，五项齐了之后每一拍都要做决定、都做不成。
+// 别的实例建了会合段、初始化到一半就停住（段头一直没发布）：快照一直不能用，触发条件齐了之后每一拍都要做决定、都做不成。
 // 强制重开只对「段不存在」生效，这时照样按扫描间隔：1 s 里 25 拍只开 4 次左右，不是每拍一次打开、校验、解映射
 TEST_CASE("pairing: a rendezvous segment stuck mid-initialisation is reopened at the scan interval while a decision is "
           "due",
@@ -247,7 +247,7 @@ TEST_CASE("pairing: no smart claim lands while a project state is being loaded",
     InputProcessor& input = bench.addInput();
     bench.run(280); // 最后一拍在 280 ms
     bench.step();
-    bench.step(); // 300 ms：五项已齐，下一拍还没到
+    bench.step(); // 300 ms：触发条件已齐，下一拍还没到
     REQUIRE(groupOf(input) == 0);
 
     TickOnParameterChange ticker(input);
@@ -405,6 +405,7 @@ TEST_CASE("pairing: without any audio callback a prepared pair claims after one 
         CHECK(provisional(input)); // 与有音频时一样，工程 state 的恢复可以抢占
         CHECK(configsOf(input).groupOrigin == state::GroupOrigin::Smart);
         CHECK(configsOf(output).group == 1);
+        bench.idle(40); // Input 先认领，下一拍才看到对端
         CHECK(pairStateOf(input) == PairState::kWaitingAudio); // 指示灯照实说：还没有实时音频
         CHECK(pairStateOf(output) == PairState::kWaitingAudio);
 

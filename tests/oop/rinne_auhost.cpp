@@ -638,7 +638,7 @@ int runPair(const Options& opt)
     const auto start = std::chrono::steady_clock::now();
     for (std::uint64_t n = 0; n < blocks; ++n)
     {
-        // 实时节奏：智能默认配对要「距 prepare 300 ms」「累计 8 个实时块」，离线狂渲染会让这两条永远不满足
+        // 实时节奏：智能默认配对按时间触发（有实时音频时距 prepare 300 ms，没有时 1 s），一口气渲染完就等不到
         std::this_thread::sleep_until(
             start + std::chrono::duration_cast<std::chrono::steady_clock::duration>(
                         std::chrono::duration<double>(static_cast<double>(n * kBlock) / kSampleRate)));

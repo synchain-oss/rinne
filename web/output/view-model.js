@@ -178,12 +178,8 @@ export const SUB_KEYS = Object.freeze({
     notice: "out.pair.sub.notice",
 });
 
-/**
- * 配对状态 → 副行的哪一种。没有专句的状态（冲突、版本、采样率、等待音频……）一律指向下面的消息位。
- * 宿主停着时原生也报 connectedStill，而且对端停下前的最后一块可能还留着断档标志：这时说不出是不是 Input 切断了
- * 回送，副行用已连接那句，停没停由发送行说。
- */
-export function subKind(pairState, hostPaused = false) {
+/** 配对状态 → 副行的哪一种。没有专句的状态（冲突、版本、采样率、等待音频……）一律指向下面的消息位。 */
+export function subKind(pairState) {
     switch (pairState) {
         case "searching":
             return "searching";
@@ -192,7 +188,7 @@ export function subKind(pairState, hostPaused = false) {
         case "connectedUnverified":
             return "connectedUnverified";
         case "connectedStill":
-            return hostPaused ? "connected" : "inputMuted";
+            return "inputMuted";
         case "stale":
             return "stale";
         case "bypassed":
@@ -398,7 +394,7 @@ export function deriveView(state, pair) {
             state: ps,
             // 宿主有音频在走才脉冲：宿主暂停或本实例被旁路时静止
             flowing: !state.send.hostPaused && !bypass,
-            sub: subKind(ps, state.send.hostPaused),
+            sub: subKind(ps),
         },
         tracks: {
             thisTrack: { name: pair.self.name, color: pair.self.color },

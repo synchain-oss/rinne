@@ -45,7 +45,7 @@ Rinne Output also has to be after Rinne Input. If the order is reversed, the not
 
 ## Pairing
 
-The two plugins find each other through a group, A to H. They connect only when both are in the same group, and a group holds one Rinne Input and one Rinne Output. A new plugin picks a group for itself (a new Rinne Output follows the most recent unpaired Rinne Input, preferring one on a track with the same name) and marks it Auto; click any group to choose by hand.
+The two plugins find each other through a group, A to H. They connect only when both are in the same group, and a group holds one Rinne Input and one Rinne Output. Within about a second a new plugin picks a group for itself (a new Rinne Output follows the most recent unpaired Rinne Input, preferring one on a track with the same name) and marks it Auto, with no need to start playback first; click any group to choose by hand.
 
 Below the group row Rinne shows the track names it can see: "Track names match", "Different track names" or "Can’t verify". Matching names are a good sign that both ends are on one track. A host that gives no names is fine; it only means Rinne cannot check.
 
@@ -149,7 +149,7 @@ Steady self-oscillation at a moderate loop gain is held at the limiter ceiling; 
 ## Export, render and Freeze
 
 - **Same loop time.** D is a fixed number of samples, so offline export and realtime playback use the same loop time. Rinne’s sound does not depend on whether the host is rendering offline; it only uses that fact to watch for export problems.
-- **No need to play first.** Insert the pair, wait until the group row says "Auto", then export. This also holds while the lamp reads "Waiting for audio", for example when the audio device is closed.
+- **No need to play first.** Insert the pair, wait until the group row says "Auto", then export. This also holds while the lamp reads "Waiting for audio", for example when the audio device is closed; in that case the first 0.5 s of the export has a faded-in return.
 - **Clean start.** By default the loop is cleared when playback starts ("Clear the loop when playback starts" under Advanced in About), so every playback or export begins from an empty loop.
 - **Fade-in at the start.** An export that starts within about 0.5 s after the project loads or the pair connects has a faded-in return at its start, unlike later realtime playback. This is the price of the fade-in rule above. Wait a second after loading or re-pairing before you export.
 - **Export notices.** If the host breaks its own limits, the notice bar says "Last export may differ" with the cause: oversized blocks, D below the block size, the Output host broke its limit, or the loop resynced. Raise D and export again.

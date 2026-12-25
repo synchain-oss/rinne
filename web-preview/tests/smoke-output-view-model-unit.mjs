@@ -225,11 +225,6 @@ for (const [st, [sub, hint, send, danger]] of Object.entries(TABLE)) {
         "idle",
         "宿主暂停：暂停写入",
     );
-    run.eq(
-        vm.deriveView(mkState({ send: { hostPaused: true } }), mkPair("connectedStill")).pair.sub,
-        "connected",
-        "宿主暂停时原生也报 connectedStill：副行不说成 Rinne Input 静音了回送",
-    );
     run.eq(vm.deriveView(mkState({ send: { channels: "MONO" } }), mkPair("connected")).send.ch, "MONO", "单声道发送");
     run.eq(
         vm.deriveView(mkState({ send: { sampleRate: 44100 } }), mkPair("connected")).send.sr,

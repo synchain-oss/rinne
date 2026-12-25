@@ -5,7 +5,8 @@
 // 判定顺序固定（先到先得），与设计稿的优先级表一致：
 //   validator, ipcUnavailable, abiMismatch, srMismatch, conflict, unassigned, stale, bypassed,
 //   crossProcess, crossTrack, waitingAudio, searching, connectedUnverified, connected / connectedStill。
-// 其中 stale、crossProcess、crossTrack 以「有对端」为前提；waitingAudio 不需要对端。bypassed 只对 Output 判：
+// 其中 stale、crossProcess、crossTrack 以「有对端」为前提；waitingAudio 只在还没有组、或对端已在时报：
+// 有了组却没有对端，播放或导出也不会有回送，报 searching，界面给下一步。bypassed 只对 Output 判：
 // Input 被宿主旁路时没有自己的配对状态，由壳把它并入 loopSilent（已连接时落在 connectedStill），旁路提示走消息条。
 // buildPairModel 与 formatVersion 会分配内存（std::string），只能在消息线程调用，不得进音频线程。
 #pragma once
@@ -98,7 +99,7 @@ struct PairInputs
     bool allGroupsFull = false; // 智能默认找不到组
     bool realtimeAudioSeen = false; // 已经收到过实时块
     bool selfBypassed = false; // 宿主旁路了本端；只有 Output 据此判 bypassed，Input 的旁路并入 loopSilent
-    bool loopSilent = false; // 回送静音：切断、锁定、环路关、任一端旁路、宿主暂停、断档
+    bool loopSilent = false; // 回送静音：切断、锁定、环路关、任一端旁路；断档与宿主暂停只有 Input 算
     PeerFacts peer;
     std::string occupantName; // 冲突时占着本角色槽的实例的轨道名；可空
 };
