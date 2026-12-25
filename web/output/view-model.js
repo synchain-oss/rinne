@@ -216,9 +216,12 @@ const CONNECTEDISH = new Set([
     "bypassed",
 ]);
 
-export function hintKind(pairState) {
+/** 等待音频而且已经有组：对端就在同一组（没有对端时原生报 searching），不再让人去插入另一端。 */
+const waitingAsPair = (pairState, group) => pairState === "waitingAudio" && group !== null;
+
+export function hintKind(pairState, group = null) {
     if (pairState === "conflict") return "conflict";
-    return CONNECTEDISH.has(pairState) ? "connected" : "unpaired";
+    return CONNECTEDISH.has(pairState) || waitingAsPair(pairState, group) ? "connected" : "unpaired";
 }
 
 /** 有对端可核对的状态：这些状态下第二条轨道行才带核验徽标与声道徽标。 */
@@ -374,7 +377,7 @@ export function isDanger(pairState) {
 export function deriveView(state, pair) {
     const ps = pair.state;
     const send = sendView(state, pair);
-    const peerHere = PEER_PRESENT.has(ps);
+    const peerHere = PEER_PRESENT.has(ps) || waitingAsPair(ps, state.group);
     const peerName = pair.peer.name;
     const bypass = state.send.bypassed || ps === "bypassed";
     return {
@@ -409,6 +412,6 @@ export function deriveView(state, pair) {
         send,
         messages: messagesFor(state, pair),
         confirm: state.takeover ? { key: TAKEOVER_KEY, g: state.group || MISSING } : null,
-        hint: hintKind(ps),
+        hint: hintKind(ps, state.group),
     };
 }

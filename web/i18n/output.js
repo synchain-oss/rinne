@@ -29,7 +29,7 @@ export default {
         "out.pair.sub.searching": "在本轨插入链第一格插入 Rinne Input，并选同一个组。",
         "out.pair.sub.connected": "正在把环路尾端的信号送回本轨第一格的 Rinne Input。",
         "out.pair.sub.connectedUnverified": "已连接，但宿主没有提供轨道名，无法核验两端在同一条轨上；不影响使用。",
-        "out.pair.sub.inputMuted": "Rinne Input 已静音回送（紧急切断、异常值保护或环路关闭）。",
+        "out.pair.sub.inputMuted": "Rinne Input 已静音回送（紧急切断、安全保护或被宿主旁路）。",
         "out.pair.sub.stale": "Rinne Input 没有响应：本插件照常发送。",
         "out.pair.sub.bypassed": "宿主旁路了本插件：正在发送静音，回送为零。",
         "out.pair.sub.notice": "详见下方提示。",
@@ -87,7 +87,7 @@ export default {
         "out.pair.sub.connected": "Sending the end of the loop back to Rinne Input on this track’s first insert slot.",
         "out.pair.sub.connectedUnverified":
             "Connected, but the host gives no track names, so Rinne can’t check that both ends share a track; this doesn’t affect use.",
-        "out.pair.sub.inputMuted": "Rinne Input has muted the return (Panic, invalid-value protection or Loop off).",
+        "out.pair.sub.inputMuted": "Rinne Input has muted the return (Panic, a safety cut or bypassed by the host).",
         "out.pair.sub.stale": "Rinne Input isn’t responding; this plug-in keeps sending.",
         "out.pair.sub.bypassed": "The host has bypassed this plug-in: it sends silence, so the return is silent.",
         "out.pair.sub.notice": "See the notice below.",
@@ -148,7 +148,7 @@ export default {
         "out.pair.sub.connectedUnverified":
             "Connecté, mais sans noms de piste de l’hôte, Rinne ne peut pas vérifier que les deux extrémités sont sur la même piste ; sans incidence.",
         "out.pair.sub.inputMuted":
-            "Rinne Input a coupé le retour (coupure d’urgence, protection contre les valeurs invalides ou boucle désactivée).",
+            "Rinne Input a coupé le retour (coupure d’urgence, sécurité déclenchée ou contournement par l’hôte).",
         "out.pair.sub.stale": "Rinne Input ne répond pas ; ce plug-in continue d’émettre.",
         "out.pair.sub.bypassed": "L’hôte a contourné ce plug-in : il émet du silence, le retour est donc muet.",
         "out.pair.sub.notice": "Voir l’avis ci-dessous.",

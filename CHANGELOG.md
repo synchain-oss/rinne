@@ -122,7 +122,10 @@ All notable user-facing changes to Rinne are recorded here. The format follows
   plug-in also picks its group once the host has kept it prepared for one second. The lamp still reads "Waiting for
   audio" until audio arrives, and the message below it now says that playing or exporting starts the loop. An end whose
   partner is not there yet says so, with the next step, instead of "Waiting for audio".
-- Rinne Output no longer says that Rinne Input has muted the return when the host has simply stopped.
+- Rinne Output no longer says that Rinne Input has muted the return when the host has simply stopped. When the return
+  really is muted, the line now names the causes Rinne Output can see: Panic, a safety cut, or Rinne Input bypassed by
+  the host.
+- While both ends are in place and only waiting for audio, the footer no longer asks you to insert the other end.
 - The return no longer drops out and fades back in when nothing about the loop's segment changed: when a smart default
   claim is confirmed (for example by the first project save), when one end is re-prepared at the same sample rate, or
   when both ends resume after being stopped. The stream carries on sample for sample; after a long stop only the

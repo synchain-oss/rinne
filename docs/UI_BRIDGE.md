@@ -110,7 +110,7 @@ The bridge between the web UI and the native plugin: function names, event names
 | `bypassed` | gray | 仅 Output | Output 被宿主旁路：写静音，回送为零。 |
 | `connectedUnverified` | green | 两端 | 已连接，但宿主不给轨道名，无法核验。 |
 | `connected` | green | 两端 | 已连接。 |
-| `connectedStill` | green | 两端 | 已连接，回送静音。宿主停下超过 250 ms 时只有 Input 报这个状态；Output 仍报 `connected`，停没停看 `send.hostPaused`，这样「Rinne Input 已静音回送」只在 Input 真的静音时出现。 |
+| `connectedStill` | green | 两端 | 已连接，回送静音。Output 只在对端 Input 被旁路或跳闸时报；宿主停下超过 250 ms 与断档都只有 Input 报，Output 仍报 `connected`，停没停看 `send.hostPaused`。 |
 
 ### 诊断文本（rinne-diag v1）
 

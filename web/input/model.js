@@ -493,12 +493,14 @@ export function isDanger({ cut, pairState, l2 }) {
 }
 
 /**
- * 页脚提示：切断 > 没配上 > 已连接而反馈为 0 > 拖动中 > 就绪。
+ * 页脚提示：切断 > 没配上 > 拖动中 > 已连接而反馈为 0 > 就绪。
+ * 等待音频而且已经有组时对端就在同一组（没有对端时原生报 searching），不算没配上。
  * 返回 { state, key }，state 是页脚锚点的 data-state。
  */
-export function footerHint({ cut, pairState, feedback, dragging }) {
+export function footerHint({ cut, pairState, group = null, feedback, dragging }) {
     if (cut) return { state: "cut", key: "in.hint.cut" };
-    if (UNPAIRED.includes(pairState)) return { state: "unpaired", key: "in.hint.unpaired" };
+    if (UNPAIRED.includes(pairState) && !(pairState === "waitingAudio" && group))
+        return { state: "unpaired", key: "in.hint.unpaired" };
     if (dragging) return { state: "drag", key: "in.hint.drag" };
     if (isConnected(pairState) && feedback === 0) return { state: "zero", key: "in.hint.zero" };
     return { state: "ready", key: "in.hint.ready" };

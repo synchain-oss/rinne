@@ -348,3 +348,11 @@ en / fr 的小标、标签和状态词改为句首大写，保留缩写、专名
 | key | 位置 | 中文 | English | Français | 说明 |
 |---|---|---|---|---|---|
 | `band.in.waitingAudio`、`band.out.waitingAudio`（改） | 消息位，宿主还没送实时音频时 | 等待宿主送来音频：播放或导出时开始工作。 | Waiting for host audio: play or export to start. | En attente d’audio : lancez la lecture ou l’export. | 与原句同长；「export」与导出提示同词 |
+
+## 追加：Output 的静音原因（改动的 fr，待抽检）
+
+Output 看不到 Input 的环路开关，「环路关闭」不会触发这句；会触发的「被宿主旁路」原来没有写。三语一起改。fr 登记在 `web/i18n/fr-review/output.json`（状态「待抽检」），抽检通过后从那里删掉。
+
+| key | 位置 | 中文 | English | Français | 说明 |
+|---|---|---|---|---|---|
+| `out.pair.sub.inputMuted`（改） | Output 配对卡副行，Input 已静音回送时 | Rinne Input 已静音回送（紧急切断、安全保护或被宿主旁路）。 | Rinne Input has muted the return (Panic, a safety cut or bypassed by the host). | Rinne Input a coupé le retour (coupure d’urgence, sécurité déclenchée ou contournement par l’hôte). | 「coupure d’urgence」「contournement」照术语表；「sécurité déclenchée」指异常值、超大值与失控保护跳闸 |
