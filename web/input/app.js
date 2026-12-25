@@ -514,6 +514,7 @@ function boot() {
         const h = footerHint({
             cut: safety.cut,
             pairState: pair.state,
+            group: state.group,
             feedback: values.feedback,
             dragging: S.dragging.size > 0,
         });

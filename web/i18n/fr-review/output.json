@@ -53,6 +53,10 @@
     "band.out.waitingAudio": {
       "fr": "En attente d’audio : lancez la lecture ou l’export.",
       "status": "待抽检"
+    },
+    "out.pair.sub.inputMuted": {
+      "fr": "Rinne Input a coupé le retour (coupure d’urgence, sécurité déclenchée ou contournement par l’hôte).",
+      "status": "待抽检"
     }
   }
 }

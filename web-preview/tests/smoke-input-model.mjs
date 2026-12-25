@@ -462,6 +462,14 @@ const pairing = ({ M, ok, eq }) => {
         "unpaired",
         "没配上提示优先于拖动",
     );
+    const waiting = { cut: null, pairState: "waitingAudio", feedback: 0, dragging: false };
+    eq(M.footerHint({ ...waiting, group: null }).state, "unpaired", "等待音频、还没有组：提示插入另一端");
+    eq(M.footerHint({ ...waiting, group: "A" }).state, "ready", "等待音频、对端已在同组：不再提示插入另一端");
+    eq(
+        M.footerHint({ cut: null, pairState: "searching", group: "A", feedback: 0, dragging: false }).state,
+        "unpaired",
+        "有组没有对端：提示插入另一端",
+    );
     eq(M.footerHint({ cut: null, pairState: "connected", feedback: 0, dragging: true }).state, "drag", "拖动中提示");
     eq(
         M.footerHint({ cut: null, pairState: "connected", feedback: 0, dragging: false }).state,

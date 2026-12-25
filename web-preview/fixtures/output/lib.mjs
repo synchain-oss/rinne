@@ -15,6 +15,7 @@ import {
     itemsDrift,
     rectsDrift,
     settleScene,
+    shootTwice,
     worstContrast,
 } from "../../tests/shared-measure.mjs";
 import {
@@ -349,8 +350,8 @@ export async function measureOutputContrast(page, probe = OUT_CONTRAST_PROBE) {
                 `(() => { const s = document.createElement("style"); s.id = "fx-hide-text"; s.textContent = ${JSON.stringify(HIDE_TEXT_STYLE)}; document.head.append(s); })()`,
             );
             await page.eval("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))");
-            png = decodePng(await page.screenshot());
-            last = rectsDrift(items, await page.eval("window.__cpRects()"));
+            ({ png, drift: last } = await shootTwice(async () => decodePng(await page.screenshot()), items));
+            last ||= rectsDrift(items, await page.eval("window.__cpRects()"));
             await dropHideText(page);
             if (!last) break;
         }

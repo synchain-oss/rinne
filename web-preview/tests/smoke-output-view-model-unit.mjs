@@ -202,7 +202,7 @@ const TABLE = {
     crossProcess: ["notice", "connected", "ok", false],
     crossTrack: ["notice", "connected", "ok", false],
     searching: ["searching", "unpaired", "none", false],
-    waitingAudio: ["notice", "unpaired", "idle", false],
+    waitingAudio: ["notice", "connected", "idle", false], // 有组：对端已在同组
     validator: ["notice", "unpaired", "none", false],
     bypassed: ["bypassed", "connected", "bypassed", false],
     connectedUnverified: ["connectedUnverified", "connected", "ok", false],
@@ -248,6 +248,15 @@ for (const [st, [sub, hint, send, danger]] of Object.entries(TABLE)) {
         "非 searching 且没有对端名：画「未提供轨道名」",
     );
     run.eq(vm.deriveView(mkState(), mkPair("searching")).tracks.verify, null, "没有对端：不带核验徽标");
+    const waiting = mkPair("waitingAudio", { verify: "match", peer: { name: "Vox", channels: "st" } });
+    const inGroup = vm.deriveView(mkState(), waiting);
+    run.eq(
+        [inGroup.hint, inGroup.tracks.verify, inGroup.tracks.peerChannel],
+        ["connected", "match", "st"],
+        "等待音频、已有组：对端在，不再提示插入，核验与声道照常显示",
+    );
+    const noGroup = vm.deriveView(mkState({ group: null }), mkPair("waitingAudio"));
+    run.eq([noGroup.hint, noGroup.tracks.verify], ["unpaired", null], "等待音频、还没有组：提示先插入 Rinne Input");
     run.eq(
         vm.deriveView(mkState(), mkPair("connected", { verify: "match" })).tracks.verify,
         "match",

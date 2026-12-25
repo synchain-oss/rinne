@@ -7,6 +7,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { isBlockedPort } from "./ports.mjs";
 
 const MIME = {
     ".html": "text/html; charset=utf-8",
@@ -18,6 +19,19 @@ const MIME = {
     ".woff2": "font/woff2",
     ".png": "image/png",
 };
+
+/**
+ * 在 127.0.0.1 上监听一个能用的临时端口：分到 blocked 认定不能用的（见 ports.mjs）就放掉、重新要一个，最多 tries 次。返回端口号。
+ */
+export async function listenUsable(server, { blocked = isBlockedPort, tries = 20 } = {}) {
+    for (let k = 1; ; k++) {
+        await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+        const { port } = server.address();
+        if (!blocked(port)) return port;
+        await new Promise((resolve) => server.close(resolve));
+        if (k >= tries) throw new Error(`连着 ${k} 次分到的端口都在 fetch 的禁用表里，最后一个是 ${port}`);
+    }
+}
 
 /** 启动服务器，返回 { url, close() }。 */
 export async function startStaticServer(root) {
@@ -56,8 +70,7 @@ export async function startStaticServer(root) {
             res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("404");
         }
     });
-    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-    const { port } = server.address();
+    const port = await listenUsable(server);
     return {
         url: `http://127.0.0.1:${port}`,
         close: () => new Promise((resolve) => server.close(resolve)),
