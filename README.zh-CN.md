@@ -23,7 +23,7 @@ Rinne 读作 "RIN-neh"（两个音节），取自日文「輪廻」，与中文�
 ## 它做什么
 
 <!-- entity:begin -->
-回环（Synchain Rinne）是一对开源（GPL-3.0-or-later）音频插件——Rinne Input 与 Rinne Output——把一条混音通道插入链上两者之间的那一段变成反馈环路。Rinne Input 放在你想纳入环路的第一个插件之前（最简单：插入链第一格），承载全部调节；Rinne Output 放在你想纳入环路的最后一个插件之后、推子分隔线之上，只负责配对。两者之间的插件输出，会在你设定的环路延迟 D 之后送回 Rinne Input（D 不小于宿主的最大块长），环内插件自身的延迟另计。环路延迟不随缓冲大小和导出方式变化，这已在 Windows 上的 Cubase Pro 15 实测，Audio Unit 版本也在 macOS 上的 LUNA 实测（测试记录见 docs/validation）。反馈量从 0 开始，限制器与失控保护默认开启，紧急切断（Panic）随时切断回送。Windows 10/11（x64）上为 VST3 格式；macOS 11 及以上（Apple Silicon）上为 VST3 与 Audio Unit 格式（Audio Unit 为 beta）。目前为预发布：Windows 上的 Cubase Pro 15 在预览构建上通过了验收矩阵；macOS 上的 LUNA 有第一份部分测试记录，仍有一个发现未解决；其他宿主尚未测试。Rinne 本身不发起任何网络连接，无需账号。
+回环（Synchain Rinne）是一对开源（GPL-3.0-or-later）音频插件——Rinne Input 与 Rinne Output——把一条混音通道插入链上两者之间的那一段变成反馈环路。Rinne Input 放在你想纳入环路的第一个插件之前（最简单：插入链第一格），承载全部调节；Rinne Output 放在你想纳入环路的最后一个插件之后、推子分隔线之上，只负责配对。两者之间的插件输出，会在你设定的环路延迟 D 之后送回 Rinne Input（D 不小于宿主的最大块长），环内插件自身的延迟另计。环路延迟不随缓冲大小和导出方式变化，这已在 Windows 上的 Cubase Pro 15 实测，Audio Unit 版本也在 macOS 上的 LUNA 实测（测试记录见 docs/validation）。反馈量从 0 开始，限制器与失控保护默认开启，紧急切断（Panic）随时切断回送。Windows 10/11（x64）上为 VST3 格式；macOS 11 及以上（Apple Silicon）上为 VST3 与 Audio Unit 格式（Audio Unit 为 beta）。目前为预发布：Windows 上的 Cubase Pro 15 在预览构建上通过了验收矩阵；Windows 与 macOS 上的 LUNA 3（macOS 只测了 Audio Unit 版本）、Windows 上的 REAPER 7 在预览构建上有部分测试记录；其他宿主尚未测试。Rinne 本身不发起任何网络连接，无需账号。
 <!-- entity:end -->
 
 环路里的延迟、失真、均衡或混响，每一圈都会再被听到一次。环路延迟是固定的样本数，两个插件也都不向宿主上报插件延迟。回送路径上有一条安全链，对信号限幅、清理。
