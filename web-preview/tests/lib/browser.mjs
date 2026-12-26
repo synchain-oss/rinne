@@ -31,18 +31,33 @@ export function findBrowser() {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** 起来了，但调试端口在 fetch 的禁用表里、连不上（见 ports.mjs）：attempt 返回它，withLaunchRetry 另行计数。 */
+export class BlockedPort {
+    constructor(port) {
+        this.port = port;
+    }
+}
+
 /**
  * 开调试端口的有界重试。无头浏览器偶尔在负载下 10 秒内写不出 DevToolsActivePort（CI 与本机都见过），这一次没起来不等于页面坏了，
  * 所以换一个新 profile 重起；但次数与总时长都有上界，重试完仍没起来照常抛错判红，不改成跳过：页面冒烟是 required check。
- * attempts：最多起几次（含第一次）；waitMs：每次等端口文件多久；backoffMs：第 k 次失败后等多久再起（不够长就重复最后一项）；
- * totalMs：从第一次起算的总时长上界，下一次起不完就不再起。
+ * attempts：没在时限内开出端口的，最多几次（含第一次）；waitMs：每次等端口文件多久；backoffMs：第 k 次没开出之后等多久再起（不够长就
+ * 重复最后一项）；blockedAttempts：开出来的端口不能用的，最多几次，单独计数、不退避（换个端口就好，等也没用）；
+ * totalMs：从第一次起算的总时长上界，两种合在一起算，下一次起不完就不再起。
  */
-export const LAUNCH_POLICY = Object.freeze({ attempts: 3, waitMs: 10000, backoffMs: [1000, 2000], totalMs: 45000 });
+export const LAUNCH_POLICY = Object.freeze({
+    attempts: 3,
+    waitMs: 10000,
+    backoffMs: [1000, 2000],
+    blockedAttempts: 8,
+    totalMs: 45000,
+});
 
 /**
- * 按 policy 有界重试 attempt(k)（k 从 1 起）：返回非 null 就算起来了，返回 null 就退避再起。返回 { value, attempts, retries, ms }；
- * 次数用完或总时长不够再起一次时抛错，错误里写明起了几次、重试了几次、用了多久（err.launchAttempts 是起的次数）。
- * onRetry(k, pauseMs) 在每次退避之前调用（打日志用）；now、wait 可以注入假时钟（自测用）。
+ * 按 policy 有界重试 attempt(k)（k 从 1 起）：返回 null 是没在时限内开出端口，退避再起；返回 BlockedPort 是端口不能用，立刻再起；
+ * 其他值算起来了。返回 { value, attempts, retries, ms }；次数用完或总时长不够再起一次时抛错，错误里分开写明两种原因各几次、
+ * 重试了几次、用了多久（err.launchAttempts 是起的次数）。
+ * onRetry(k, pauseMs, blockedPort) 在每次再起之前调用（打日志用；blockedPort 只在端口不能用时有）；now、wait 可以注入假时钟（自测用）。
  */
 export async function withLaunchRetry(
     attempt,
@@ -50,19 +65,30 @@ export async function withLaunchRetry(
     { now = Date.now, wait = sleep, onRetry = () => {} } = {},
 ) {
     const t0 = now();
+    const blockedMax = policy.blockedAttempts ?? LAUNCH_POLICY.blockedAttempts;
+    const blockedPorts = [];
+    let slow = 0;
     for (let k = 1; ; k++) {
         const value = await attempt(k);
-        if (value != null) return { value, attempts: k, retries: k - 1, ms: now() - t0 };
-        const pause = policy.backoffMs[Math.min(k - 1, policy.backoffMs.length - 1)] ?? 0;
+        const isBlocked = value instanceof BlockedPort;
+        if (value != null && !isBlocked) return { value, attempts: k, retries: k - 1, ms: now() - t0 };
+        if (isBlocked) blockedPorts.push(value.port);
+        else slow++;
+        const pause = isBlocked ? 0 : (policy.backoffMs[Math.min(slow - 1, policy.backoffMs.length - 1)] ?? 0);
         const spent = now() - t0;
-        if (k >= policy.attempts || spent + pause + policy.waitMs > policy.totalMs) {
+        const usedUp = isBlocked ? blockedPorts.length >= blockedMax : slow >= policy.attempts;
+        if (usedUp || spent + pause + policy.waitMs > policy.totalMs) {
+            const why = [];
+            if (slow) why.push(`${slow} 次没在 ${policy.waitMs / 1000} 秒内开出调试端口`);
+            if (blockedPorts.length)
+                why.push(`${blockedPorts.length} 次的调试端口在 fetch 的禁用表里（${blockedPorts.join("、")}）`);
             const err = new Error(
-                `浏览器起了 ${k} 次，每次都没在 ${policy.waitMs / 1000} 秒内开出调试端口（重试 ${k - 1} 次，共 ${(spent / 1000).toFixed(1)} 秒）`,
+                `浏览器起了 ${k} 次都不能用：${why.join("，")}（重试 ${k - 1} 次，共 ${(spent / 1000).toFixed(1)} 秒）`,
             );
             err.launchAttempts = k;
             throw err;
         }
-        onRetry(k, pause);
+        onRetry(k, pause, isBlocked ? value.port : undefined);
         await wait(pause);
     }
 }
@@ -182,8 +208,8 @@ class Page {
 }
 
 /**
- * 起一次浏览器：新的临时 profile，等 waitMs 看它写不写出调试端口。写出来了返回 { port, cleanup }；没写出来，或者写出来的是 blocked
- * 认定不能用的端口（见 ports.mjs），就收掉这一次的进程树与 profile，返回 null（由 withLaunchRetry 决定还起不起）。
+ * 起一次浏览器：新的临时 profile，等 waitMs 看它写不写出调试端口。写出来了返回 { port, cleanup }；没写出来返回 null，写出来的是 blocked
+ * 认定不能用的端口（见 ports.mjs）返回 BlockedPort。后两种都先收掉这一次的进程树与 profile，还起不起由 withLaunchRetry 决定。
  */
 async function launchOnce(exe, waitMs, blocked) {
     const profile = makeTempDir("rinne-pv-");
@@ -243,33 +269,39 @@ async function launchOnce(exe, waitMs, blocked) {
     });
     if (!port || blocked(port)) {
         await cleanup();
-        if (port) console.error(`[浏览器] 调试端口 ${port} 在 fetch 的禁用表里，连不上`);
         if (spawnError) console.error(`[浏览器] 这一次没起来：${spawnError.message}`);
-        return null;
+        return port ? new BlockedPort(port) : null;
     }
     return { port, cleanup };
 }
 
 /**
  * 启动无头浏览器。返回 { newPage(), close(), launch }；launch 是 { attempts, retries, ms }：第几次起来的、重试了几次、用了多久。
- * 开调试端口按 LAUNCH_POLICY 有界重试，每次重试与「重试之后才起来」都往标准错误写一行（run-all 会把它当作这一套的最后一行显示），
+ * 开调试端口按 policy 有界重试，每次重试与「重试之后才起来」都往标准错误写一行（run-all 会把它当作这一套的最后一行显示），
  * 便于与 CI 上的偶发对拍；重试完仍没起来照常抛错。
- * @param {object} [o] width、height：初始视口；blocked(port)：哪些端口不能用（自测时注入）。
+ * @param {object} [o] width、height：初始视口；blocked(port)：哪些端口不能用；policy：重试的上界。后两个只在自测时注入。
  */
-export async function launchBrowser({ width = 1280, height = 900, blocked = isBlockedPort } = {}) {
+export async function launchBrowser({
+    width = 1280,
+    height = 900,
+    blocked = isBlockedPort,
+    policy = LAUNCH_POLICY,
+} = {}) {
     const exe = findBrowser();
     if (!exe) throw new Error("找不到 Chromium 系浏览器（可用环境变量 RINNE_BROWSER 指定）");
-    const got = await withLaunchRetry(() => launchOnce(exe, LAUNCH_POLICY.waitMs, blocked), LAUNCH_POLICY, {
-        onRetry: (k, pause) =>
+    const got = await withLaunchRetry(() => launchOnce(exe, policy.waitMs, blocked), policy, {
+        onRetry: (k, pause, blockedPort) =>
             console.error(
-                `[浏览器] 第 ${k} 次启动没在 ${LAUNCH_POLICY.waitMs / 1000} 秒内开出可用的调试端口，${pause / 1000} 秒后重起（最多起 ${LAUNCH_POLICY.attempts} 次）`,
+                blockedPort
+                    ? `[浏览器] 第 ${k} 次启动的调试端口 ${blockedPort} 在 fetch 的禁用表里，连不上，立刻重起（这一种最多 ${policy.blockedAttempts} 次）`
+                    : `[浏览器] 第 ${k} 次启动没在 ${policy.waitMs / 1000} 秒内开出调试端口，${pause / 1000} 秒后重起（这一种最多 ${policy.attempts} 次）`,
             ),
     });
     const { port, cleanup } = got.value;
     const launch = { attempts: got.attempts, retries: got.retries, ms: got.ms };
     if (launch.retries)
         console.error(
-            `[浏览器] 调试端口第 ${launch.attempts} 次启动才开出（重试 ${launch.retries} 次，共 ${(launch.ms / 1000).toFixed(1)} 秒）`,
+            `[浏览器] 第 ${launch.attempts} 次启动才开出可用的调试端口（重试 ${launch.retries} 次，共 ${(launch.ms / 1000).toFixed(1)} 秒）`,
         );
     const pages = [];
     return {

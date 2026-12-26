@@ -16,7 +16,7 @@ const RULE_TEXT = {
     zh: [
         {
             lead: "放置位置",
-            body: "Rinne Input 插在通道插入链的第一格；Rinne Output 插在你想放进环路的最后一个插件之后、推子分隔线之上（最简单：推子前区最后一格；宿主没有推子前区时，插在插入链最后一格）。两者之间的插件，包括宿主自带的插入效果器，都在环路里，它们自身的延迟会叠加到环路延迟 D 上；Output 之后的插件、推子、声像和发送都不在环路里。",
+            body: "Rinne Input 插在你想放进环路的第一个插件之前（最简单：插入链第一格）；Rinne Output 插在你想放进环路的最后一个插件之后、推子分隔线之上（最简单：推子前区最后一格；宿主没有推子前区时，插在插入链最后一格）。两者之间的插件，包括宿主自带的插入效果器，都在环路里，它们自身的延迟会叠加到环路延迟 D 上；Input 之前的插件只处理一次原声，不在环路里，Output 之后的插件、推子、声像和发送也不在。",
         },
         {
             lead: "从 0 开始",
@@ -34,7 +34,7 @@ const RULE_TEXT = {
     en: [
         {
             lead: "Placement",
-            body: "Put Rinne Input on the first insert slot of the channel. Put Rinne Output after the last plug-in you want in the loop and above the fader divider (simplest: the last pre-fader slot; if your host has no pre-fader section, the last insert slot). Every plug-in between them — including the host’s own insert effects — is inside the loop, and its own latency adds to the loop delay D; plug-ins after Output, the fader, pan and sends are not.",
+            body: "Put Rinne Input before the first plug-in you want in the loop (simplest: the first insert slot). Put Rinne Output after the last plug-in you want in the loop and above the fader divider (simplest: the last pre-fader slot; if your host has no pre-fader section, the last insert slot). Every plug-in between them — including the host’s own insert effects — is inside the loop, and its own latency adds to the loop delay D; plug-ins before Input (they process the dry signal once), plug-ins after Output, the fader, pan and sends are not.",
         },
         {
             lead: "Start from 0",
@@ -52,7 +52,7 @@ const RULE_TEXT = {
     fr: [
         {
             lead: "Placement",
-            body: "Placez Rinne Input dans le premier slot d’insert de la voie. Placez Rinne Output après le dernier plug-in voulu dans la boucle et au-dessus de la séparation du fader (le plus simple : dernier slot pré-fader ; si votre hôte n’a pas de section pré-fader, dernier slot d’insert). Tout plug-in situé entre les deux — y compris les effets d’insert propres à l’hôte — est dans la boucle, et sa propre latence s’ajoute au délai de boucle D ; les plug-ins après Output, le fader, le panoramique et les envois n’y sont pas.",
+            body: "Placez Rinne Input avant le premier plug-in voulu dans la boucle (le plus simple : premier slot d’insert). Placez Rinne Output après le dernier plug-in voulu dans la boucle et au-dessus de la séparation du fader (le plus simple : dernier slot pré-fader ; si votre hôte n’a pas de section pré-fader, dernier slot d’insert). Tout plug-in situé entre les deux — y compris les effets d’insert propres à l’hôte — est dans la boucle, et sa propre latence s’ajoute au délai de boucle D ; les plug-ins avant Input (ils ne traitent le signal sec qu’une fois), les plug-ins après Output, le fader, le panoramique et les envois n’y sont pas.",
         },
         {
             lead: "Partir de 0",
@@ -102,7 +102,7 @@ export default {
         // Input 导览 6 步
         "tour.in.step1.title": "欢迎使用 Rinne Input",
         "tour.in.step1.body":
-            "这是回环的返回端，插在通道插入链的第一格：读回环路尾端送回的信号，再和干声混合。所有调节都在这一页，花半分钟认一下这几件东西。",
+            "这是回环的返回端，插在环路第一个插件之前（最简单：插入链第一格）：读回环路尾端送回的信号，再和干声混合。所有调节都在这一页，花半分钟认一下这几件东西。",
         "tour.in.step2.title": "组与配对",
         "tour.in.step2.body":
             "在你想放进环路的最后一个插件之后插入 Rinne Output（最简单：推子前区最后一格），它会自动加入一个组。灯变绿就是已连接；下面的轨道名与本轨一致，说明两端很可能在同一条轨上。",
@@ -154,7 +154,7 @@ export default {
         // Input 导览 6 步
         "tour.in.step1.title": "Welcome to Rinne Input",
         "tour.in.step1.body":
-            "This is the return end of the loop. It sits on the first insert slot, reads back what the end of the loop sends, and mixes it with the dry signal. Every control is on this page — take thirty seconds to meet them.",
+            "This is the return end of the loop. It goes before the first plug-in of the loop (simplest: the first insert slot), reads back what the end of the loop sends, and mixes it with the dry signal. Every control is on this page — take thirty seconds to meet them.",
         "tour.in.step2.title": "Group and pairing",
         "tour.in.step2.body":
             "Insert Rinne Output after the last plug-in you want in the loop (simplest: the last pre-fader slot); it joins a group by itself. Green means connected; if the track name below matches this one, both ends are most likely on one track.",
@@ -206,7 +206,7 @@ export default {
         // Input 导览 6 步
         "tour.in.step1.title": "Bienvenue dans Rinne Input",
         "tour.in.step1.body":
-            "Voici l’extrémité retour de la boucle. Placée dans le premier slot d’insert, elle relit ce qu’envoie la fin de la boucle et le mélange au signal sec. Tous les réglages sont sur cette page — prenez trente secondes pour les découvrir.",
+            "Voici l’extrémité retour de la boucle. Placée avant le premier plug-in de la boucle (le plus simple : premier slot d’insert), elle relit ce qu’envoie la fin de la boucle et le mélange au signal sec. Tous les réglages sont sur cette page — prenez trente secondes pour les découvrir.",
         "tour.in.step2.title": "Groupe et appairage",
         "tour.in.step2.body":
             "Insérez Rinne Output après le dernier plug-in voulu dans la boucle (le plus simple : dernier slot pré-fader) ; il rejoint un groupe de lui-même. Vert = connecté ; un nom de piste identique ci-dessous indique très probablement la même piste.",

@@ -57,6 +57,18 @@
     "out.pair.sub.inputMuted": {
       "fr": "Rinne Input a coupé le retour (coupure d’urgence, sécurité déclenchée ou contournement par l’hôte).",
       "status": "待抽检"
+    },
+    "out.pair.sub.searching": {
+      "fr": "Insérez Rinne Input sur cette piste, avant les plug-ins voulus dans la boucle, et choisissez le même groupe.",
+      "status": "待抽检"
+    },
+    "out.pair.sub.connected": {
+      "fr": "Le signal de fin de boucle est renvoyé vers Rinne Input, sur cette piste.",
+      "status": "待抽检"
+    },
+    "out.hint.unpaired": {
+      "fr": "Insérez Rinne Input avant les plug-ins de la boucle",
+      "status": "待抽检"
     }
   }
 }

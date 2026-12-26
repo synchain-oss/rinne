@@ -1,9 +1,9 @@
 # Contributing to Rinne
 
-欢迎参与。Rinne（回环）是一对开源的 DAW 插件：Rinne Input 放插入链第一格，Rinne Output 放推子前区最后一格，两者之间的整段插件链就成了一个反馈环路。issue 与 PR 可以用中文或英文，维护者用你使用的语言回复。下面的规则以英文为准；开工之前请读完，尤其是「Changes that will be rejected」一节。
+欢迎参与。Rinne（回环）是一对开源的 DAW 插件：Rinne Input 放在环路开头（通常是插入链第一格），Rinne Output 放推子前区最后一格，两者之间的整段插件链就成了一个反馈环路。issue 与 PR 可以用中文或英文，维护者用你使用的语言回复。下面的规则以英文为准；开工之前请读完，尤其是「Changes that will be rejected」一节。
 
-Rinne is a pair of open-source DAW plugins: **Rinne Input** goes in the first insert slot (the return end) and holds
-all the controls; **Rinne Output** goes in the last pre-fader slot (the send end) and only handles grouping and
+Rinne is a pair of open-source DAW plugins: **Rinne Input** goes at the start of the loop, usually the first insert slot
+(the return end), and holds all the controls; **Rinne Output** goes in the last pre-fader slot (the send end) and only handles grouping and
 pairing. Everything between them on the insert chain becomes a feedback loop. Issues and pull requests in English or
 Chinese are welcome.
 
@@ -11,7 +11,7 @@ Chinese are welcome.
 
 | Term | Meaning |
 | --- | --- |
-| Rinne Input | return end, **first insert slot**; all controls |
+| Rinne Input | return end, **start of the loop** (usually the first insert slot); all controls |
 | Rinne Output | send end, **last pre-fader slot**; group and pairing only |
 | loop delay *D* | fixed delay of one trip around the loop |
 | group A–H | which Input and Output form a pair |

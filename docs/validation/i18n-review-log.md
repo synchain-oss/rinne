@@ -6,7 +6,7 @@
 - **Result**: 32 UI strings and the lead paragraph of the hard rules were changed (wording, terminology, grammar, decimal point); the other 303 registered strings and the four rule bodies were kept as they were. No Chinese or English text was touched.
 - **Length**: compared with the first-draft French, 29 of the 32 changed strings grew by 15 % or less (three are shorter); the three that grow more are explained below. Every string stays inside its text budget, and `check-i18n`, `check-text-fit` and the font coverage check all pass.
 - **Factory presets**: the French names of the eight presets are now identical to the English names (the maintainer's call); the preset test table follows.
-- **Status**: cross-check finished and the maintainer spot-check **passed** (answers in the last section). `frReview.status` in `docs/hard-rules.i18n.json` is `reviewed`, and the four `web/i18n/fr-review/*.json` files have empty `entries`.
+- **Status**: the cross-check above is finished and the maintainer spot-check **passed** (answers in 「维护者抽检结果」). French added or changed after that spot-check has **not** been checked yet: it is listed in the 「追加」 sections below and registered in `web/i18n/fr-review/*.json`, and `frReview.status` in `docs/hard-rules.i18n.json` is `pending` again because the first rule changed.
 
 ## 范围与口径
 
@@ -356,3 +356,17 @@ Output 看不到 Input 的环路开关，「环路关闭」不会触发这句；
 | key | 位置 | 中文 | English | Français | 说明 |
 |---|---|---|---|---|---|
 | `out.pair.sub.inputMuted`（改） | Output 配对卡副行，Input 已静音回送时 | Rinne Input 已静音回送（紧急切断、安全保护或被宿主旁路）。 | Rinne Input has muted the return (Panic, a safety cut or bypassed by the host). | Rinne Input a coupé le retour (coupure d’urgence, sécurité déclenchée ou contournement par l’hôte). | 「coupure d’urgence」「contournement」照术语表；「sécurité déclenchée」指异常值、超大值与失控保护跳闸 |
+
+## 追加：Rinne Input 之前可以放插件（改动的 fr，待抽检）
+
+原来各处写「Rinne Input 插在插入链第一格」，读起来像硬性要求。实际的要求只有一条：Input 在 Output 之前，两者之间是环路。Input 之前的插件只处理一次原声，不在环路里。三语一起改成「放在环路第一个插件之前，最简单是第一格」。
+
+规则页第 1 条的 fr 登记在 `docs/hard-rules.i18n.json`（`frReview` 改回 `pending`）；其余 fr 登记在 `web/i18n/fr-review/` 的 `output.json` 与 `guide.json`（状态「待抽检」），抽检通过后从那里删掉。规则含义没有收紧，`rulesVersion` 不变，已确认过规则的用户不会再看到规则页。
+
+| key | 位置 | 中文 | English | Français | 说明 |
+|---|---|---|---|---|---|
+| `out.pair.sub.searching`（改） | Output 配对卡副行，没找到 Input 时 | 把 Rinne Input 插在本轨要进环路的插件之前，并选同一个组。 | Insert Rinne Input on this track before the plug-ins you want in the loop, and choose the same group. | Insérez Rinne Input sur cette piste, avant les plug-ins voulus dans la boucle, et choisissez le même groupe. | 说位置，不说格号 |
+| `out.pair.sub.connected`（改） | Output 配对卡副行，已连接时 | 正在把环路尾端的信号送回本轨的 Rinne Input。 | Sending the end of the loop back to Rinne Input on this track. | Le signal de fin de boucle est renvoyé vers Rinne Input, sur cette piste. | 去掉「第一格」 |
+| `out.hint.unpaired`（改） | Output 页脚提示，没配上时 | 先把 Rinne Input 插在本轨要进环路的插件之前 | First insert Rinne Input before the loop’s plug-ins | Insérez Rinne Input avant les plug-ins de la boucle | 说位置，不说格号；一行放得下 |
+| `tour.in.step1.body`（改） | Input 导览第 1 步 | 只改第一句 | 只改第二句 | Placée avant le premier plug-in de la boucle (le plus simple : premier slot d’insert), elle relit ce qu’envoie la fin de la boucle et le mélange au signal sec. | 与规则页第 1 条同一说法 |
+| `rules.r1.body`（改） | 规则页第 1 条 | 见 USER_GUIDE.zh-CN | 见 hard-rules.i18n.json | 见 hard-rules.i18n.json | 首句改位置，末句补「Input 之前的插件」 |

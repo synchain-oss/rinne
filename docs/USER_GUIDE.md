@@ -8,7 +8,7 @@
 <!-- END gen:safety-warning:en -->
 
 <!-- BEGIN gen:hard-rules:en -->
-1. **Placement**: Put Rinne Input on the first insert slot of the channel. Put Rinne Output after the last plug-in you want in the loop and above the fader divider (simplest: the last pre-fader slot; if your host has no pre-fader section, the last insert slot). Every plug-in between them — including the host’s own insert effects — is inside the loop, and its own latency adds to the loop delay D; plug-ins after Output, the fader, pan and sends are not.
+1. **Placement**: Put Rinne Input before the first plug-in you want in the loop (simplest: the first insert slot). Put Rinne Output after the last plug-in you want in the loop and above the fader divider (simplest: the last pre-fader slot; if your host has no pre-fader section, the last insert slot). Every plug-in between them — including the host’s own insert effects — is inside the loop, and its own latency adds to the loop delay D; plug-ins before Input (they process the dry signal once), plug-ins after Output, the fader, pan and sends are not.
 2. **Start from 0**: A new instance starts at 0% feedback, and the return fades in from 0 when a project or preset loads. Turn your monitors down, then raise feedback slowly from 0: the more return, the easier the loop self-oscillates. With Mix at 50% or more and nothing attenuating in the loop, feedback above 100% always self-oscillates; gain-adding plug-ins in the loop (EQ boosts, compressor make-up, saturation) can make it happen lower. The limiter and runaway protection are on by default, but they can’t protect you from sustained loud levels.
 3. **Cut it first**: If you hear howling or anything odd, press Panic first: it cuts only the return, and the dry signal keeps playing; restore it with Restore return in the notice bar. With the window closed, the fastest way is to bypass Rinne Input in the host. The fader isn’t in the loop — pulling it down only hides the sound while the loop keeps growing, and stopping playback or muting won’t stop self-oscillation either.
 4. **One pair per group**: A group (A–H) holds one Rinne Input and one Rinne Output, and they connect only when their groups match. Duplicating a track copies its group too: the copy shows Conflict — click Move to free group on the copy’s Rinne Input, then Re-pair on the copy’s Rinne Output.
@@ -20,7 +20,7 @@ Download and installation steps, including the extra unlock step on macOS, are i
 
 ## Five-minute start
 
-1. Pick a channel with some sound on it. Put Rinne Input in the first insert slot.
+1. Pick a channel with some sound on it. Put Rinne Input before the first plugin you want in the loop; the first insert slot is simplest.
 2. Put the plugins you want in the loop after it (a delay, a filter, a distortion), then Rinne Output after the last of them, above the fader divider.
 3. Check the lamp on both plugins: it should say Connected. If not, see "Pairing" below.
 4. Turn your monitors down. Start playback and give it a moment: the loop is cleared when playback starts, and the return needs at least one loop delay D to come around.
@@ -33,13 +33,16 @@ Rinne Input is the return end: it reads back what arrives from the loop and mixe
 
 | Position | What goes there | In the loop? |
 |---|---|---|
-| First insert slot | Rinne Input | Start of the loop |
+| Slots before Rinne Input | Plugins that should process the dry signal once, such as a compressor on a vocal | No |
+| Before the first plugin of the loop (simplest: the first insert slot) | Rinne Input | Start of the loop |
 | Slots after it | The plugins you want in the loop, including the host's own insert effects | Yes |
 | After the last of those | Rinne Output | End of the loop |
 | Slots after Rinne Output | Anything else | No |
 | Fader, pan, sends | Mixer controls | No |
 
 Keep Rinne Output above the fader divider in the insert chain (simplest: the last pre-fader slot). If your host has no pre-fader section, use the last insert slot. The latency of every plugin in the loop adds to the loop time, so the loop takes D plus that latency to come around.
+
+You can put plugins before Rinne Input. They process the dry signal once, and their latency does not become part of the loop time: compress a vocal there, for example, and then send it into the loop. A compressor or gate that is meant to hold the feedback down belongs between the two, because only there does the signal pass through it on every trip.
 
 Rinne Output also has to be after Rinne Input. If the order is reversed, the notice bar says "Plug-in order reversed: move Rinne Output later."
 
@@ -159,7 +162,7 @@ Steady self-oscillation at a moderate loop gain is held at the limiter ceiling; 
 
 ### Cubase
 
-Put Rinne Input in the first insert slot. Rinne Output goes above the fader divider of the same channel (the last pre-fader slot is simplest). ASIO-Guard can raise the minimum D; the Min mark shows by how much. Cubase Pro 15 on Windows has passed the written acceptance test on preview builds, and a Cubase insert effect between the two ends is part of the loop; see [host compatibility](DAW_COMPATIBILITY.md) for the details.
+Put Rinne Input in the first insert slot, or right before the first plugin you want in the loop. Rinne Output goes above the fader divider of the same channel (the last pre-fader slot is simplest). ASIO-Guard can raise the minimum D; the Min mark shows by how much. Cubase Pro 15 on Windows has passed the written acceptance test on preview builds, and a Cubase insert effect between the two ends is part of the loop; see [host compatibility](DAW_COMPATIBILITY.md) for the details.
 
 ### LUNA
 
@@ -228,6 +231,7 @@ Know what it is and is not. Loop off fades the return out; it is not latched and
 ## FAQ
 
 - **Why does Feedback start at 0?** Because a loop can grow very fast. A new instance, a new pairing and a loaded preset all start from 0.
+- **Can I put plugins before Rinne Input?** Yes. They process the dry signal once and are not in the loop. A compressor or gate that should control the feedback goes between Input and Output.
 - **Can Output be on a different track?** It can, but the delay may then vary and the interface says so.
 - **Does Rinne add latency in the host?** No: both plugins report no latency, so the host does not shift anything. The loop itself takes D plus the latency of the plugins inside it.
 - **Where do I report a problem?** On the project’s issue tracker, or by mail to contact@synchain.ca if you have no GitHub account.

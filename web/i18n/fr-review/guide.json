@@ -5,6 +5,10 @@
     "tour.out.step2.body": {
       "fr": "Un nouveau Rinne Output rejoint le groupe du dernier Rinne Input non appairé (marqué Auto), de préférence sur une piste de même nom. Si ce n’est pas le bon, cliquez sur un groupe pour le choisir à la main.",
       "status": "待抽检"
+    },
+    "tour.in.step1.body": {
+      "fr": "Voici l’extrémité retour de la boucle. Placée avant le premier plug-in de la boucle (le plus simple : premier slot d’insert), elle relit ce qu’envoie la fin de la boucle et le mélange au signal sec. Tous les réglages sont sur cette page — prenez trente secondes pour les découvrir.",
+      "status": "待抽检"
     }
   }
 }
