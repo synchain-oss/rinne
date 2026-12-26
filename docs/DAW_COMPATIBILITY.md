@@ -24,9 +24,9 @@ The acceptance matrix has seven items: realtime playback, offline export, Freeze
 | Host | Version | Platform | Formats | Tier | Status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | Cubase Pro | 15 | Windows | VST3 | Tier 2 | Partial | Real-host records on two preview builds. All seven acceptance items passed (2026-11-03), and a Cubase insert effect inside the loop adds its delay to the loop delay (2026-11-07). Tier 1 needs the same matrix on a release build. |
-| LUNA | 3.x | macOS | VST3 / AU | Tier 2 | Partial | Real-host records on two preview builds, the Audio Unit builds only. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25). Not run: the VST3 builds, Freeze, buffer sizes 256 and 1024. LUNA's real-time export sometimes drops short stretches by itself; use the offline export or Bounce. The Audio Unit build is beta. |
-| LUNA | 3.x | Windows | VST3 | Tier 2 | Partial | Real-host record on a preview build, at buffer size 1024 only. Loop period, first-echo level and real-time against offline export passed (2026-12-20). Not run: other buffer sizes, Freeze, save and reopen. LUNA's real-time export sometimes drops short stretches by itself; use the offline export or Bounce. |
-| REAPER | 7 | Windows | VST3 | Tier 2 | Partial | Real-host record on a preview build. Loop period, first-echo level, buffer sizes 64, 512 and 2048, full-speed against 1x render, save and reopen, and a compressor before Rinne Input passed (2026-12-25). Not run: live playback recorded and measured, Freeze, buffer sizes 256 and 1024. |
+| LUNA | 3.x | macOS | VST3 / AU | Tier 2 | Partial | Real-host records on two preview builds, the Audio Unit builds only. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen (2026-11-07) passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25). Not run: the VST3 builds, Freeze, buffer sizes 256 and 1024. The Audio Unit build is beta. |
+| LUNA | 3.x | Windows | VST3 | Tier 2 | Partial | Real-host record on a preview build, at buffer size 1024 only. Loop period, first-echo level and real-time against offline export passed (2026-12-20). Not run: live playback recorded and measured, other buffer sizes, Freeze, save and reopen. The real-time export sometimes dropped short stretches, also with no plug-in inserted; use the offline export or Bounce. |
+| REAPER | 7 | Windows | VST3 | Tier 2 | Partial | Real-host record on a preview build. Loop period, first-echo level, buffer sizes 64, 512 and 2048, full-speed against 1x offline render, save and reopen, and a compressor before Rinne Input passed (2026-12-25). Not run: live playback recorded and measured, the online render, Freeze, buffer sizes 256 and 1024. |
 | Cubase Pro | 14 | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
 | Cubase Artist | 15 | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
 | Cubase Elements | 15 | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
@@ -79,25 +79,25 @@ Target: Tier 1. Current: Tier 2, for the Audio Unit builds only.
 - On macOS, LUNA lists VST3 plug-ins only from the system folder `/Library/Audio/Plug-Ins/VST3`, not from the one in your user Library, and VST3 scanning is off by default (switch it on). The installer's default puts the plug-ins in your user Library, so for the VST3 build run `uninstall-macos.sh` first (so the same plug-in is not registered in two places), then `bash install-macos.sh --system`, which asks for an administrator password. A newly installed VST3 plug-in appears only after you quit and reopen LUNA and scan in its plug-in settings. The Audio Unit build is found in either place and does not need `--system`. Steps: [INSTALL](INSTALL.md#macos).
 - The Audio Unit build is beta. [First record](validation/2026-11-07-luna-3-macos.md), 2026-11-07, preview build 0.9.0-preview.2 (commit 51bec023), LUNA 3.1.0.4581 on macOS 15.6.1: loop period, buffer sizes 64, 512 and 2048, realtime against offline export, and save and reopen passed.
 - [Second record](validation/2026-12-25-luna-3-macos.md), 2026-12-25, preview build 0.9.0-preview.4 (commit 09edda3a), LUNA 3.1.4.4731, scripted: the finding of the first record (the first echo after playback starts was 13 to 21 dB too quiet) is fixed; the first echo is now at the expected level at buffer sizes 64, 512 and 2048. The offline export, the real-time export and a track Bounce are sample-identical.
-- LUNA's real-time export sometimes drops short stretches of audio by itself, also with no plug-in inserted (seen on Windows; the cause is not known). Use the offline export or Bounce.
-- Not run: the VST3 builds, Freeze, and buffer sizes 256 and 1024. After an uninstall and a reinstall in the same run, macOS listed the Audio Units again at once but LUNA did not; the cause is not known, and the check will be repeated.
+- The real-time export dropouts seen in LUNA on Windows (next section) did not show up in this run.
+- Not run: the VST3 builds, Freeze, and buffer sizes 256 and 1024. After an uninstall and a reinstall in the same run, macOS listed the Audio Units again after about 20 seconds but LUNA did not; the cause is not known, and the check will be repeated.
 
 ### LUNA 3.x (Windows, VST3)
 
 Target: Tier 1. Current: Tier 2.
 
 - [Record of 2026-12-20](validation/2026-12-20-luna-3-win.md), preview build 0.9.0-preview.4 (commit 09edda3a), LUNA 3.1.3.4723, scripted: every echo interval equalled D, the first echo was at the expected level, and the offline export, the real-time export and a track Bounce were sample-identical, all at buffer size 1024.
-- The real-time export dropouts described above were measured here: 2 of 15 exports with no plug-in, 4 of 16 with a Rinne pair. The offline export and Bounce never showed them.
-- Not run: other buffer sizes, Freeze, save and reopen.
+- The real-time export sometimes dropped short stretches of audio: in 2 of 15 exports with no plug-in inserted and in 4 of 16 with a Rinne pair. The cause is not known, and the counts are too small to say whether the pair makes a difference. The offline export and Bounce never showed it; use one of them. Because it also happens without Rinne, it is not counted as an open finding on Rinne, but the realtime playback item is not counted as passed either.
+- Not run: live playback recorded and measured, other buffer sizes, Freeze, save and reopen.
 
 ### REAPER 7 (Windows, VST3)
 
 Target: Tier 1. Current: Tier 2.
 
-- [Record of 2026-12-25](validation/2026-12-25-reaper-7-win.md), preview build 0.9.0-preview.5 (commit 7b0cacc9), REAPER 7.82, scripted: every echo interval equalled D at buffer sizes 64, 512 and 2048 and in exports at 44.1, 48 and 96 kHz, the first echo was at the expected level, a full-speed and a 1x render were sample-identical, and so were renders before and after save and reopen.
+- [Record of 2026-12-25](validation/2026-12-25-reaper-7-win.md), preview build 0.9.0-preview.5 (commit 7b0cacc9), REAPER 7.82, scripted: every echo interval equalled D at buffer sizes 64, 512 and 2048 and in exports at 44.1, 48 and 96 kHz, the first echo was at the expected level, a full-speed and a 1x offline render were sample-identical, and so were renders before and after save and reopen.
 - A compressor before Rinne Input, with and without look-ahead, did not change the loop time.
 - A pair inserted while the audio device is closed connects, and an export right after that contains the echoes.
-- Not run: live playback recorded and measured, Freeze, and buffer sizes 256 and 1024.
+- Not run: live playback recorded and measured, the online render (the one that runs the plug-ins in real-time mode), Freeze, and buffer sizes 256 and 1024.
 - The smoke tool in this repository (see [the REAPER notes](testing/REAPER.md)) is separate; it counts as development testing only and does not feed conclusions about any host.
 
 REAPER on macOS is waiting for its first record.

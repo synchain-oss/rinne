@@ -112,7 +112,7 @@ It passes the host's audio through untouched, so putting it in a chain does not 
 
 ## Loop delay D
 
-D is a fixed number of samples. The loop delay does not change with buffer size or export mode (measured in Cubase Pro 15 and REAPER 7 on Windows and, for the Audio Unit build, in LUNA on macOS; see [host compatibility](DAW_COMPATIBILITY.md)), and both plugins report no latency to the host, so the host does not compensate for the loop.
+D is a fixed number of samples. The loop delay does not change with buffer size or export mode (measured in Cubase Pro 15 on Windows and, for the Audio Unit build, in LUNA on macOS; in REAPER 7 on Windows for buffer sizes only; see [host compatibility](DAW_COMPATIBILITY.md)), and both plugins report no latency to the host, so the host does not compensate for the loop.
 
 - **Minimum.** D cannot be lower than the larger of the host’s declared maximum block and the largest block seen in this session. The Min mark shows it; it changes with your buffer settings, and Cubase’s ASIO-Guard can raise it. If you ask for less, Rinne runs at the minimum and shows "Actual".
 - **Total.** The loop time is D plus the latency of every plugin in the loop (the interface says "Total = D + in-loop plug-in latency").
@@ -163,9 +163,9 @@ Put Rinne Input in the first insert slot. Rinne Output goes above the fader divi
 
 ### LUNA
 
-VST3 scanning is off by default in LUNA, so switch it on if you want the VST3 build. LUNA lists VST3 plugins only from the system folder, so install with `install-macos.sh --system` (run `uninstall-macos.sh` first if you installed the default way); [INSTALL](INSTALL.md#macos) has the steps. Or use the Audio Unit build, which is beta and needs no `--system`. LUNA has partial test records on macOS (the Audio Unit build) and on Windows: see [host compatibility](DAW_COMPATIBILITY.md).
+VST3 scanning is off by default in LUNA, so switch it on if you want the VST3 build. On macOS, LUNA lists VST3 plugins only from the system folder, so install with `install-macos.sh --system` (run `uninstall-macos.sh` first if you installed the default way), then quit and reopen LUNA and scan in its plug-in settings; [INSTALL](INSTALL.md#macos) has the install steps. Or use the Audio Unit build, which is beta and needs no `--system`. LUNA has partial test records on macOS (the Audio Unit build) and on Windows: see [host compatibility](DAW_COMPATIBILITY.md).
 
-LUNA’s real-time export sometimes drops short stretches of audio by itself, also with no plugin inserted. Use the offline export or Bounce.
+In our tests on Windows, LUNA’s real-time export sometimes dropped short stretches of audio, also with no plugin inserted; the cause is not known. Use the offline export or Bounce.
 
 ### REAPER
 

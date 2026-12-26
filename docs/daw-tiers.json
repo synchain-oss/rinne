@@ -67,8 +67,8 @@
         "loopPeriod": true
       },
       "notes": {
-        "en": "Real-host records on two preview builds, the Audio Unit builds only. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25). Not run: the VST3 builds, Freeze, buffer sizes 256 and 1024. LUNA's real-time export sometimes drops short stretches by itself; use the offline export or Bounce. The Audio Unit build is beta.",
-        "zh": "两个预览构建上的真机记录，只测了 Audio Unit 版本。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、实时对离线导出、保存重开都通过；2026-11-07 发现的首回声偏低已修复并复测（2026-12-25）。没有测：VST3 版本、Freeze、缓冲 256 与 1024。LUNA 的实时导出偶尔会自己丢段，建议用离线导出或 Bounce。Audio Unit 版本是 beta。"
+        "en": "Real-host records on two preview builds, the Audio Unit builds only. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen (2026-11-07) passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25). Not run: the VST3 builds, Freeze, buffer sizes 256 and 1024. The Audio Unit build is beta.",
+        "zh": "两个预览构建上的真机记录，只测了 Audio Unit 版本。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、实时对离线导出、保存重开（2026-11-07）都通过；2026-11-07 发现的首回声偏低已修复并复测（2026-12-25）。没有测：VST3 版本、Freeze、缓冲 256 与 1024。Audio Unit 版本是 beta。"
       }
     },
     {
@@ -81,7 +81,7 @@
       "status": "partial",
       "evidence": ["ci:build-win", "validation:docs/validation/2026-12-20-luna-3-win.md"],
       "checks": {
-        "realtime": true,
+        "realtime": false,
         "offline": true,
         "freeze": false,
         "reopen": false,
@@ -90,8 +90,8 @@
         "loopPeriod": true
       },
       "notes": {
-        "en": "Real-host record on a preview build, at buffer size 1024 only. Loop period, first-echo level and real-time against offline export passed (2026-12-20). Not run: other buffer sizes, Freeze, save and reopen. LUNA's real-time export sometimes drops short stretches by itself; use the offline export or Bounce.",
-        "zh": "预览构建上的真机记录，只测了缓冲 1024。环路周期、首回声电平、实时对离线导出都通过（2026-12-20）。没有测：其他缓冲、Freeze、保存重开。LUNA 的实时导出偶尔会自己丢段，建议用离线导出或 Bounce。"
+        "en": "Real-host record on a preview build, at buffer size 1024 only. Loop period, first-echo level and real-time against offline export passed (2026-12-20). Not run: live playback recorded and measured, other buffer sizes, Freeze, save and reopen. The real-time export sometimes dropped short stretches, also with no plug-in inserted; use the offline export or Bounce.",
+        "zh": "预览构建上的真机记录，只测了缓冲 1024。环路周期、首回声电平、实时对离线导出都通过（2026-12-20）。没有测：录下实时播放来量、其他缓冲、Freeze、保存重开。实时导出有时会丢段，不插插件也会，建议用离线导出或 Bounce。"
       }
     },
     {
@@ -113,8 +113,8 @@
         "loopPeriod": true
       },
       "notes": {
-        "en": "Real-host record on a preview build. Loop period, first-echo level, buffer sizes 64, 512 and 2048, full-speed against 1x render, save and reopen, and a compressor before Rinne Input passed (2026-12-25). Not run: live playback recorded and measured, Freeze, buffer sizes 256 and 1024.",
-        "zh": "预览构建上的真机记录。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、全速对 1x 渲染、保存重开、Rinne Input 之前放压缩器都通过（2026-12-25）。没有测：录下实时播放来量、Freeze、缓冲 256 与 1024。"
+        "en": "Real-host record on a preview build. Loop period, first-echo level, buffer sizes 64, 512 and 2048, full-speed against 1x offline render, save and reopen, and a compressor before Rinne Input passed (2026-12-25). Not run: live playback recorded and measured, the online render, Freeze, buffer sizes 256 and 1024.",
+        "zh": "预览构建上的真机记录。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、全速对 1x 离线渲染、保存重开、Rinne Input 之前放压缩器都通过（2026-12-25）。没有测：录下实时播放来量、在线渲染、Freeze、缓冲 256 与 1024。"
       }
     },
     {

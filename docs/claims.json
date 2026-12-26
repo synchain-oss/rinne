@@ -27,7 +27,7 @@
         "validation:docs/validation/2026-12-25-luna-3-macos.md"
       ],
       "pending": [],
-      "note": "Cubase Pro 15 on Windows: the offline export and the real-time export null to a residual peak of -162.56 dBFS, lag 0, same length; in LUNA 3 (macOS and Windows) the two exports are bit-identical"
+      "note": "Cubase Pro 15 on Windows: the offline export and the real-time export null to a residual peak of -162.56 dBFS, lag 0, same length; in LUNA 3 (macOS and Windows) the compared exports are bit-identical; on Windows some other real-time exports had dropouts, also with no plug-in inserted"
     },
     {
       "id": "builtins-in-loop",
