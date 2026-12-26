@@ -4,7 +4,7 @@
 //   ① 禁用表里的每个端口，Node 的 fetch 确实当场拒绝（bad port）；
 //   ② 静态服务器分到禁用端口会换一个，一直分到就抛错；
 //   ③ 浏览器的调试端口落在禁用端口上会重起，单独计数、不占「没开出端口」的重试次数，重起后能正常开页；一直落在上面就抛错写明端口。
-// 浏览器缺失时整套跳过（退出码 2），不是通过。本机同时只能有一个浏览器冒烟。
+// 只有 ③ 的最后一段要真浏览器：没有浏览器时那一段记成跳过项，其余照跑、照样判红。本机同时只能有一个浏览器冒烟。
 //
 // 用法：node web-preview/tests/smoke-ports-page.mjs [仓库根]
 
@@ -15,7 +15,6 @@ import { BLOCKED_PORTS, isBlockedPort } from "./lib/ports.mjs";
 import { listenUsable } from "./lib/static-server.mjs";
 
 const run = createRun("页面冒烟的端口");
-if (!findBrowser()) run.skip("没有 Chromium 系浏览器");
 
 /** 前 n 次说「不能用」，之后都能用；seen 记下问过的端口。 */
 const blockFirst = (n) => {
@@ -93,7 +92,9 @@ const retryCase = async (script) => {
         `重试计数：端口一直不能用，起满 ${LAUNCH_POLICY.blockedAttempts} 次后抛错，只写真实原因与端口，实得 ${never.why}`,
     );
 }
-{
+if (!findBrowser()) {
+    run.skipItem("真浏览器换端口", "没有 Chromium 系浏览器");
+} else {
     // 「没开出端口」只许 2 次，端口不能用也给 2 次：混在一起算的话这里就已经抛错了。总时长放宽：满载的机器上收掉一次要十几秒
     const n = 2;
     const { seen, blocked } = blockFirst(n);

@@ -48,7 +48,7 @@ One mixer channel - inserts (Cubase shown)
 ```
 <!-- END gen:placement:en -->
 
-Not the same as SCVB: in Rinne, Input goes FIRST and Output goes LAST.
+Not the same as SCVB: in Rinne, Input comes before Output in the insert chain.
 
 Rinne Output goes after the last plugin you want in the loop. Keep it above the fader divider in the insert chain (simplest: the last pre-fader slot). Every plugin between the two is in the loop, including the host's own insert effects; its latency adds to *D*. The fader, pan and sends are not.
 

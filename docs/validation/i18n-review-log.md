@@ -6,7 +6,7 @@
 - **Result**: 32 UI strings and the lead paragraph of the hard rules were changed (wording, terminology, grammar, decimal point); the other 303 registered strings and the four rule bodies were kept as they were. No Chinese or English text was touched.
 - **Length**: compared with the first-draft French, 29 of the 32 changed strings grew by 15 % or less (three are shorter); the three that grow more are explained below. Every string stays inside its text budget, and `check-i18n`, `check-text-fit` and the font coverage check all pass.
 - **Factory presets**: the French names of the eight presets are now identical to the English names (the maintainer's call); the preset test table follows.
-- **Status**: cross-check finished and the maintainer spot-check **passed** (answers in the last section). `frReview.status` in `docs/hard-rules.i18n.json` is `reviewed`, and the four `web/i18n/fr-review/*.json` files have empty `entries`.
+- **Status**: the cross-check above is finished and the maintainer spot-check **passed** (answers in 「维护者抽检结果」). French added or changed after that spot-check has **not** been checked yet: it is listed in the 「追加」 sections below and registered in `web/i18n/fr-review/*.json`, and `frReview.status` in `docs/hard-rules.i18n.json` is `pending` again because the first rule changed.
 
 ## 范围与口径
 
