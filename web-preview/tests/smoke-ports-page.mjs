@@ -94,10 +94,14 @@ const retryCase = async (script) => {
     );
 }
 {
-    const { seen, blocked } = blockFirst(1);
-    const browser = await launchBrowser({ width: 200, height: 100, blocked });
+    // 「没开出端口」只许 2 次，端口不能用也给 2 次：混在一起算的话这里就已经抛错了。总时长放宽：满载的机器上收掉一次要十几秒
+    const n = 2;
+    const { seen, blocked } = blockFirst(n);
+    const policy = { ...LAUNCH_POLICY, attempts: n, totalMs: 150000 };
+    const browser = await launchBrowser({ width: 200, height: 100, blocked, policy });
     try {
-        run.eq([browser.launch.retries, seen.length], [1, 2], "浏览器：第一次的调试端口不能用，重起一次");
+        run.eq(seen.length, n + 1, "浏览器：前两次的调试端口不能用，换到第三个端口");
+        run.check(browser.launch.retries >= n, `浏览器：重起次数记进 launch，实得 ${browser.launch.retries}`);
         const page = await browser.newPage();
         run.eq(await page.eval("1 + 1"), 2, "浏览器：重起之后能正常开页");
     } finally {

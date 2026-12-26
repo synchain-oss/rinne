@@ -277,19 +277,24 @@ async function launchOnce(exe, waitMs, blocked) {
 
 /**
  * 启动无头浏览器。返回 { newPage(), close(), launch }；launch 是 { attempts, retries, ms }：第几次起来的、重试了几次、用了多久。
- * 开调试端口按 LAUNCH_POLICY 有界重试，每次重试与「重试之后才起来」都往标准错误写一行（run-all 会把它当作这一套的最后一行显示），
+ * 开调试端口按 policy 有界重试，每次重试与「重试之后才起来」都往标准错误写一行（run-all 会把它当作这一套的最后一行显示），
  * 便于与 CI 上的偶发对拍；重试完仍没起来照常抛错。
- * @param {object} [o] width、height：初始视口；blocked(port)：哪些端口不能用（自测时注入）。
+ * @param {object} [o] width、height：初始视口；blocked(port)：哪些端口不能用；policy：重试的上界。后两个只在自测时注入。
  */
-export async function launchBrowser({ width = 1280, height = 900, blocked = isBlockedPort } = {}) {
+export async function launchBrowser({
+    width = 1280,
+    height = 900,
+    blocked = isBlockedPort,
+    policy = LAUNCH_POLICY,
+} = {}) {
     const exe = findBrowser();
     if (!exe) throw new Error("找不到 Chromium 系浏览器（可用环境变量 RINNE_BROWSER 指定）");
-    const got = await withLaunchRetry(() => launchOnce(exe, LAUNCH_POLICY.waitMs, blocked), LAUNCH_POLICY, {
+    const got = await withLaunchRetry(() => launchOnce(exe, policy.waitMs, blocked), policy, {
         onRetry: (k, pause, blockedPort) =>
             console.error(
                 blockedPort
-                    ? `[浏览器] 第 ${k} 次启动的调试端口 ${blockedPort} 在 fetch 的禁用表里，连不上，立刻重起（这一种最多 ${LAUNCH_POLICY.blockedAttempts} 次）`
-                    : `[浏览器] 第 ${k} 次启动没在 ${LAUNCH_POLICY.waitMs / 1000} 秒内开出调试端口，${pause / 1000} 秒后重起（这一种最多 ${LAUNCH_POLICY.attempts} 次）`,
+                    ? `[浏览器] 第 ${k} 次启动的调试端口 ${blockedPort} 在 fetch 的禁用表里，连不上，立刻重起（这一种最多 ${policy.blockedAttempts} 次）`
+                    : `[浏览器] 第 ${k} 次启动没在 ${policy.waitMs / 1000} 秒内开出调试端口，${pause / 1000} 秒后重起（这一种最多 ${policy.attempts} 次）`,
             ),
     });
     const { port, cleanup } = got.value;
