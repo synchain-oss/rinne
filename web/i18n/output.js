@@ -26,8 +26,8 @@ export default {
         "out.pair.searching": "未找到 Input",
         "out.pair.bypassed": "已旁路",
         "out.pair.eyebrow": "配对",
-        "out.pair.sub.searching": "在本轨插入链第一格插入 Rinne Input，并选同一个组。",
-        "out.pair.sub.connected": "正在把环路尾端的信号送回本轨第一格的 Rinne Input。",
+        "out.pair.sub.searching": "把 Rinne Input 插在本轨要进环路的插件之前，并选同一个组。",
+        "out.pair.sub.connected": "正在把环路尾端的信号送回本轨的 Rinne Input。",
         "out.pair.sub.connectedUnverified": "已连接，但宿主没有提供轨道名，无法核验两端在同一条轨上；不影响使用。",
         "out.pair.sub.inputMuted": "Rinne Input 已静音回送（紧急切断、安全保护或被宿主旁路）。",
         "out.pair.sub.stale": "Rinne Input 没有响应：本插件照常发送。",
@@ -43,7 +43,7 @@ export default {
         "out.send.none": "未接入环路",
         // 页脚提示与消息位空闲灰字
         "out.hint.idle": "反馈量、延迟、音色和安全设置都在本轨的 Rinne Input 里。",
-        "out.hint.unpaired": "先在本轨插入链第一格插入 Rinne Input",
+        "out.hint.unpaired": "先把 Rinne Input 插在本轨要进环路的插件之前",
         "out.hint.connected": "全部调节都在 Rinne Input",
         "out.hint.conflict": "换一个组，或删掉多出来的那个",
         // 消息位：Output 的 14 条消息与接管确认条
@@ -83,8 +83,8 @@ export default {
         "out.pair.bypassed": "Bypassed",
         "out.pair.eyebrow": "Pairing",
         "out.pair.sub.searching":
-            "Insert Rinne Input on the first insert slot of this track and choose the same group.",
-        "out.pair.sub.connected": "Sending the end of the loop back to Rinne Input on this track’s first insert slot.",
+            "Insert Rinne Input on this track before the plug-ins you want in the loop, and choose the same group.",
+        "out.pair.sub.connected": "Sending the end of the loop back to Rinne Input on this track.",
         "out.pair.sub.connectedUnverified":
             "Connected, but the host gives no track names, so Rinne can’t check that both ends share a track; this doesn’t affect use.",
         "out.pair.sub.inputMuted": "Rinne Input has muted the return (Panic, a safety cut or bypassed by the host).",
@@ -101,7 +101,7 @@ export default {
         "out.send.none": "Not in the loop",
         // 页脚提示与消息位空闲灰字
         "out.hint.idle": "Feedback, delay, tone and safety settings all live in the Rinne Input on this track.",
-        "out.hint.unpaired": "First insert Rinne Input on this track’s first insert slot",
+        "out.hint.unpaired": "First insert Rinne Input before the loop’s plug-ins",
         "out.hint.connected": "All controls are in Rinne Input",
         "out.hint.conflict": "Pick another group, or remove the extra one",
         // 消息位：Output 的 14 条消息与接管确认条
@@ -142,9 +142,8 @@ export default {
         "out.pair.bypassed": "Contourné",
         "out.pair.eyebrow": "Appairage",
         "out.pair.sub.searching":
-            "Insérez Rinne Input dans le premier slot d’insert de cette piste et choisissez le même groupe.",
-        "out.pair.sub.connected":
-            "Le signal de fin de boucle est renvoyé vers Rinne Input, dans le premier slot d’insert de cette piste.",
+            "Insérez Rinne Input sur cette piste, avant les plug-ins voulus dans la boucle, et choisissez le même groupe.",
+        "out.pair.sub.connected": "Le signal de fin de boucle est renvoyé vers Rinne Input, sur cette piste.",
         "out.pair.sub.connectedUnverified":
             "Connecté, mais sans noms de piste de l’hôte, Rinne ne peut pas vérifier que les deux extrémités sont sur la même piste ; sans incidence.",
         "out.pair.sub.inputMuted":
@@ -163,7 +162,7 @@ export default {
         // 页脚提示与消息位空闲灰字
         "out.hint.idle":
             "La réinjection, le délai, le timbre et la sécurité se règlent tous dans le Rinne Input de cette piste.",
-        "out.hint.unpaired": "Insérez d’abord Rinne Input en premier slot d’insert",
+        "out.hint.unpaired": "Insérez Rinne Input avant les plug-ins de la boucle",
         "out.hint.connected": "Tous les réglages sont dans Rinne Input",
         "out.hint.conflict": "Changez de groupe, ou retirez l’instance en trop",
         // 消息位：Output 的 14 条消息与接管确认条

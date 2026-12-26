@@ -26,6 +26,11 @@ All notable user-facing changes to Rinne are recorded here. The format follows
 
 ### Changed
 
+- Plugins may sit before Rinne Input, and the guidance now says so. The usage rules, the tour, the hints on Rinne Output,
+  the README and the user guide used to say "first insert slot", which read like a requirement. They now say that Rinne
+  Input goes before the first plug-in you want in the loop, and that the first insert slot is simply the easiest place.
+  Plug-ins before it process the dry signal once and are not in the loop. How the plug-ins work has not changed, and the
+  usage rules do not come up again for anyone who has confirmed them.
 - New Latin interface fonts in both plug-ins. Rinne Sans is now Source Sans 3 (one variable file, weights 400 to 600)
   and Rinne Mono is DM Mono at weight 500, replacing IBM Plex Sans and IBM Plex Mono at weight 400, which read too thin
   and stiff. Words and sentences, including headings, small labels, status pills, badges, buttons, dialog titles and the
