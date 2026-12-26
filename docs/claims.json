@@ -8,10 +8,12 @@
       "hedgeWhilePending": true,
       "evidence": [
         "validation:docs/validation/2026-11-03-cubase-pro-15-win.md",
-        "validation:docs/validation/2026-11-07-luna-3-macos.md"
+        "validation:docs/validation/2026-11-07-luna-3-macos.md",
+        "validation:docs/validation/2026-12-25-luna-3-macos.md",
+        "validation:docs/validation/2026-12-25-reaper-7-win.md"
       ],
       "pending": [],
-      "note": "Cubase Pro 15 on Windows, buffers 64 to 2048 and ASIO-Guard Off / Normal / High: every echo interval equals D, deviation 0 samples; the Audio Unit pair in LUNA 3 shows the same at buffer sizes 64, 512 and 2048"
+      "note": "Cubase Pro 15 on Windows, buffers 64 to 2048 and ASIO-Guard Off / Normal / High: every echo interval equals D, deviation 0 samples; the Audio Unit pair in LUNA 3 on macOS and the VST3 pair in REAPER 7 on Windows show the same at buffer sizes 64, 512 and 2048"
     },
     {
       "id": "render-matches-playback",
@@ -20,10 +22,12 @@
       "hedgeWhilePending": true,
       "evidence": [
         "validation:docs/validation/2026-11-03-cubase-pro-15-win.md",
-        "validation:docs/validation/2026-11-07-luna-3-macos.md"
+        "validation:docs/validation/2026-11-07-luna-3-macos.md",
+        "validation:docs/validation/2026-12-20-luna-3-win.md",
+        "validation:docs/validation/2026-12-25-luna-3-macos.md"
       ],
       "pending": [],
-      "note": "Cubase Pro 15 on Windows: the offline export and the real-time export null to a residual peak of -162.56 dBFS, lag 0, same length; in LUNA 3 the two exports are bit-identical"
+      "note": "Cubase Pro 15 on Windows: the offline export and the real-time export null to a residual peak of -162.56 dBFS, lag 0, same length; in LUNA 3 (macOS and Windows) the two exports are bit-identical"
     },
     {
       "id": "builtins-in-loop",
@@ -61,7 +65,7 @@
       "hedgeWhilePending": true,
       "evidence": [],
       "pending": ["validation:docs/validation/*-luna-macos.md"],
-      "note": "pending on purpose: the first LUNA record (docs/validation/2026-11-07-luna-3-macos.md) covers the Audio Unit builds only and leaves one finding open, so it does not back an unhedged statement that Rinne works in LUNA; the record that does is added with the retest, and this entry moves with it"
+      "note": "pending on purpose: the LUNA records on macOS (docs/validation/2026-11-07-luna-3-macos.md and 2026-12-25-luna-3-macos.md) cover the Audio Unit builds only, so they do not back an unhedged statement that Rinne works in LUNA; this entry moves when a record covers the VST3 builds too"
     },
     {
       "id": "min-macos",
@@ -70,7 +74,7 @@
       "hedgeWhilePending": true,
       "evidence": [],
       "pending": ["validation:docs/validation/*-luna-macos.md"],
-      "note": "pending on purpose: the only real-host record on macOS (docs/validation/2026-11-07-luna-3-macos.md) was made on macOS 15.6.1; nothing has been run on a real host on macOS 11 to 14, the range the build targets"
+      "note": "pending on purpose: the real-host records on macOS (docs/validation/2026-11-07-luna-3-macos.md and 2026-12-25-luna-3-macos.md) were made on macOS 15.6.1; nothing has been run on a real host on macOS 11 to 14, the range the build targets"
     },
     {
       "id": "host-audio-untouched",

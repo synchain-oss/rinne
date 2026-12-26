@@ -3,7 +3,7 @@
 用途：在上 Cubase 之前，先在本机用 REAPER 把「两个插件放进同一条插入链、渲染、存盘重开」这一类能自动化的事跑一遍，早点挡掉明显的退化。它是预检与本机回归，**不替代 Cubase / LUNA**。
 
 - REAPER 的数据**不计入** Cubase 的结论：这里的绿不能当作 Cubase 的绿，日志也与 Cubase 的分开存放。
-- REAPER 在 DAW 分级里仍是 Tier 3（见 `docs/daw-tiers.json`），本工具不改分级。
+- REAPER 在 DAW 分级里的等级（见 `docs/daw-tiers.json`）只看 `docs/validation/` 里的实测记录，本工具的结果不改分级。
 - REAPER 的评估许可只在本机使用；评估期过后按 EULA 须购买许可，本工具不会自动点掉许可提示窗。本工具不进 CI，不挂 gates，不进 ctest。要上 CI 须先向 Cockos 确认许可条款。
 - 第一段只测本机构建的 `dev` 风味（段名前缀 D），第二段只测本机构建的探针风味（`build.ps1 -Probe`，段名前缀 P）。都是插件的副本，不测装机版；两种产物不能混用，预检按这一段要的风味核对构建清单与类 ID。
 

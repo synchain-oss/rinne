@@ -64,13 +64,14 @@ One mixer channel - inserts (Cubase shown)
 | 宿主 | 版本 | 平台 | 格式 | 等级 | 状态 | 备注 |
 | --- | --- | --- | --- | --- | --- | --- |
 | Cubase Pro | 15 | Windows | VST3 | Tier 2 | 部分验证 | 两个预览构建上的真机记录。七项验收全部通过（2026-11-03），环内的 Cubase 自带插入效果器把它的延迟叠加到环路延迟上（2026-11-07）。升到 Tier 1 要在发布构建上重做同一套矩阵。 |
-| LUNA | 3.x | macOS | VST3 / AU | Tier 3 | 部分验证 | 第一份真机记录，预览构建，只测了 Audio Unit 版本。环路周期、64 / 512 / 2048 三档缓冲、实时对离线导出、保存重开都通过。有一个发现未解决：开播后第一个回声比应有电平低 13 到 21 dB。没有测：VST3 版本（LUNA 只列系统级的 VST3）、Bounce、卸载重装、Freeze。发现修复并复测之前停在 Tier 3。Audio Unit 版本是 beta。 |
+| LUNA | 3.x | macOS | VST3 / AU | Tier 2 | 部分验证 | 两个预览构建上的真机记录，只测了 Audio Unit 版本。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、实时对离线导出、保存重开都通过；2026-11-07 发现的首回声偏低已修复并复测（2026-12-25）。没有测：VST3 版本、Freeze、缓冲 256 与 1024。LUNA 的实时导出偶尔会自己丢段，建议用离线导出或 Bounce。Audio Unit 版本是 beta。 |
+| LUNA | 3.x | Windows | VST3 | Tier 2 | 部分验证 | 预览构建上的真机记录，只测了缓冲 1024。环路周期、首回声电平、实时对离线导出都通过（2026-12-20）。没有测：其他缓冲、Freeze、保存重开。LUNA 的实时导出偶尔会自己丢段，建议用离线导出或 Bounce。 |
+| REAPER | 7 | Windows | VST3 | Tier 2 | 部分验证 | 预览构建上的真机记录。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、全速对 1x 渲染、保存重开、Rinne Input 之前放压缩器都通过（2026-12-25）。没有测：录下实时播放来量、Freeze、缓冲 256 与 1024。 |
 | Cubase Pro | 14 | Windows | VST3 | — | 待实测 | 尚未在真机上测试。 |
 | Cubase Artist | 15 | Windows | VST3 | — | 待实测 | 尚未在真机上测试。 |
 | Cubase Elements | 15 | Windows | VST3 | — | 待实测 | 尚未在真机上测试。 |
 | Nuendo | any | Windows | VST3 | — | 待实测 | 尚未在真机上测试。 |
 | Cubase Pro | 15 | macOS | VST3 / AU | — | 待实测 | 尚未在真机上测试。 |
-| REAPER | 7 | Windows | VST3 | — | 待实测 | 尚未在真机上测试。 |
 | REAPER | 7 | macOS | VST3 / AU | — | 待实测 | 尚未在真机上测试。 |
 | Ableton Live | 12 | Windows | VST3 | — | 待实测 | 尚未在真机上测试。 |
 | Ableton Live | 12 | macOS | VST3 / AU | — | 待实测 | 尚未在真机上测试。 |
@@ -90,7 +91,7 @@ One mixer channel - inserts (Cubase shown)
 | Rosetta hosts | any | macOS | VST3 / AU | 不支持 | 不支持 | 不支持：宿主必须原生运行。 |
 <!-- END gen:daw-tiers:zh -->
 
-只有 [docs/validation/](docs/validation/TEMPLATE.md) 里有书面测试记录，等级才会上调。Windows 上的 Cubase Pro 15 有两个预览构建的记录，处于 Tier 2；macOS 上的 LUNA 有第一份 Audio Unit 版本的记录，仍有一个发现未解决，修复并复测之前停在 Tier 3。其余宿主都还在等第一次测试，macOS 的 Audio Unit 版本是 beta。等级定义和各宿主的说明见 [DAW_COMPATIBILITY](docs/DAW_COMPATIBILITY.md)（英文）。
+只有 [docs/validation/](docs/validation/TEMPLATE.md) 里有书面测试记录，等级才会上调。目前的记录都来自预览构建：Windows 上的 Cubase Pro 15 与 REAPER 7、Windows 与 macOS 上的 LUNA 3（macOS 只测了 Audio Unit 版本）处于 Tier 2。其余宿主都还在等第一次测试，macOS 的 Audio Unit 版本是 beta。等级定义和各宿主的说明见 [DAW_COMPATIBILITY](docs/DAW_COMPATIBILITY.md)（英文）。
 
 ## 安装
 

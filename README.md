@@ -64,13 +64,14 @@ Rinne Output goes after the last plugin you want in the loop. Keep it above the 
 | Host | Version | Platform | Formats | Tier | Status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | Cubase Pro | 15 | Windows | VST3 | Tier 2 | Partial | Real-host records on two preview builds. All seven acceptance items passed (2026-11-03), and a Cubase insert effect inside the loop adds its delay to the loop delay (2026-11-07). Tier 1 needs the same matrix on a release build. |
-| LUNA | 3.x | macOS | VST3 / AU | Tier 3 | Partial | First real-host record, on a preview build and the Audio Unit builds only. Loop period, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen passed. One finding is open: the first echo after playback starts is 13 to 21 dB too quiet. Not run: the VST3 builds (LUNA lists only system-wide VST3 plug-ins), Bounce, uninstall and reinstall, Freeze. Stays at Tier 3 until the finding is fixed and retested. The Audio Unit build is beta. |
+| LUNA | 3.x | macOS | VST3 / AU | Tier 2 | Partial | Real-host records on two preview builds, the Audio Unit builds only. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25). Not run: the VST3 builds, Freeze, buffer sizes 256 and 1024. LUNA's real-time export sometimes drops short stretches by itself; use the offline export or Bounce. The Audio Unit build is beta. |
+| LUNA | 3.x | Windows | VST3 | Tier 2 | Partial | Real-host record on a preview build, at buffer size 1024 only. Loop period, first-echo level and real-time against offline export passed (2026-12-20). Not run: other buffer sizes, Freeze, save and reopen. LUNA's real-time export sometimes drops short stretches by itself; use the offline export or Bounce. |
+| REAPER | 7 | Windows | VST3 | Tier 2 | Partial | Real-host record on a preview build. Loop period, first-echo level, buffer sizes 64, 512 and 2048, full-speed against 1x render, save and reopen, and a compressor before Rinne Input passed (2026-12-25). Not run: live playback recorded and measured, Freeze, buffer sizes 256 and 1024. |
 | Cubase Pro | 14 | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
 | Cubase Artist | 15 | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
 | Cubase Elements | 15 | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
 | Nuendo | any | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
 | Cubase Pro | 15 | macOS | VST3 / AU | — | Awaiting test | Not tested on a real host yet. |
-| REAPER | 7 | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
 | REAPER | 7 | macOS | VST3 / AU | — | Awaiting test | Not tested on a real host yet. |
 | Ableton Live | 12 | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
 | Ableton Live | 12 | macOS | VST3 / AU | — | Awaiting test | Not tested on a real host yet. |
@@ -90,7 +91,7 @@ Rinne Output goes after the last plugin you want in the loop. Keep it above the 
 | Rosetta hosts | any | macOS | VST3 / AU | Out of scope | Out of scope | Not supported: the host has to run natively. |
 <!-- END gen:daw-tiers:en -->
 
-Tiers go up only with a written test record in [docs/validation/](docs/validation/TEMPLATE.md). Cubase Pro 15 on Windows has records from two preview builds and stands at Tier 2; LUNA on macOS has a first record for the Audio Unit builds with one finding still open and stays at Tier 3 until it is fixed and retested. Every other host is still waiting for its first test, and the macOS Audio Unit builds are beta. Definitions and per-host notes: [DAW_COMPATIBILITY](docs/DAW_COMPATIBILITY.md).
+Tiers go up only with a written test record in [docs/validation/](docs/validation/TEMPLATE.md). So far all records are from preview builds: Cubase Pro 15 and REAPER 7 on Windows, and LUNA 3 on Windows and on macOS (the Audio Unit builds only) stand at Tier 2. Every other host is still waiting for its first test, and the macOS Audio Unit builds are beta. Definitions and per-host notes: [DAW_COMPATIBILITY](docs/DAW_COMPATIBILITY.md).
 
 ## Install
 

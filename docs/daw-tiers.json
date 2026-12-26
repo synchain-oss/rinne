@@ -49,10 +49,60 @@
       "versions": "3.x",
       "os": "macos",
       "formats": ["VST3", "AU"],
-      "tier": 3,
-      "targetTier": 2,
+      "tier": 2,
+      "targetTier": 1,
       "status": "partial",
-      "evidence": ["ci:build-mac", "validation:docs/validation/2026-11-07-luna-3-macos.md"],
+      "evidence": [
+        "ci:build-mac",
+        "validation:docs/validation/2026-11-07-luna-3-macos.md",
+        "validation:docs/validation/2026-12-25-luna-3-macos.md"
+      ],
+      "checks": {
+        "realtime": true,
+        "offline": true,
+        "freeze": false,
+        "reopen": true,
+        "buffers": false,
+        "asioGuard": false,
+        "loopPeriod": true
+      },
+      "notes": {
+        "en": "Real-host records on two preview builds, the Audio Unit builds only. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25). Not run: the VST3 builds, Freeze, buffer sizes 256 and 1024. LUNA's real-time export sometimes drops short stretches by itself; use the offline export or Bounce. The Audio Unit build is beta.",
+        "zh": "两个预览构建上的真机记录，只测了 Audio Unit 版本。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、实时对离线导出、保存重开都通过；2026-11-07 发现的首回声偏低已修复并复测（2026-12-25）。没有测：VST3 版本、Freeze、缓冲 256 与 1024。LUNA 的实时导出偶尔会自己丢段，建议用离线导出或 Bounce。Audio Unit 版本是 beta。"
+      }
+    },
+    {
+      "host": "LUNA",
+      "versions": "3.x",
+      "os": "windows",
+      "formats": ["VST3"],
+      "tier": 2,
+      "targetTier": 1,
+      "status": "partial",
+      "evidence": ["ci:build-win", "validation:docs/validation/2026-12-20-luna-3-win.md"],
+      "checks": {
+        "realtime": true,
+        "offline": true,
+        "freeze": false,
+        "reopen": false,
+        "buffers": false,
+        "asioGuard": false,
+        "loopPeriod": true
+      },
+      "notes": {
+        "en": "Real-host record on a preview build, at buffer size 1024 only. Loop period, first-echo level and real-time against offline export passed (2026-12-20). Not run: other buffer sizes, Freeze, save and reopen. LUNA's real-time export sometimes drops short stretches by itself; use the offline export or Bounce.",
+        "zh": "预览构建上的真机记录，只测了缓冲 1024。环路周期、首回声电平、实时对离线导出都通过（2026-12-20）。没有测：其他缓冲、Freeze、保存重开。LUNA 的实时导出偶尔会自己丢段，建议用离线导出或 Bounce。"
+      }
+    },
+    {
+      "host": "REAPER",
+      "versions": "7",
+      "os": "windows",
+      "formats": ["VST3"],
+      "tier": 2,
+      "targetTier": 1,
+      "status": "partial",
+      "evidence": ["ci:build-win", "validation:docs/validation/2026-12-25-reaper-7-win.md"],
       "checks": {
         "realtime": false,
         "offline": true,
@@ -63,8 +113,8 @@
         "loopPeriod": true
       },
       "notes": {
-        "en": "First real-host record, on a preview build and the Audio Unit builds only. Loop period, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen passed. One finding is open: the first echo after playback starts is 13 to 21 dB too quiet. Not run: the VST3 builds (LUNA lists only system-wide VST3 plug-ins), Bounce, uninstall and reinstall, Freeze. Stays at Tier 3 until the finding is fixed and retested. The Audio Unit build is beta.",
-        "zh": "第一份真机记录，预览构建，只测了 Audio Unit 版本。环路周期、64 / 512 / 2048 三档缓冲、实时对离线导出、保存重开都通过。有一个发现未解决：开播后第一个回声比应有电平低 13 到 21 dB。没有测：VST3 版本（LUNA 只列系统级的 VST3）、Bounce、卸载重装、Freeze。发现修复并复测之前停在 Tier 3。Audio Unit 版本是 beta。"
+        "en": "Real-host record on a preview build. Loop period, first-echo level, buffer sizes 64, 512 and 2048, full-speed against 1x render, save and reopen, and a compressor before Rinne Input passed (2026-12-25). Not run: live playback recorded and measured, Freeze, buffer sizes 256 and 1024.",
+        "zh": "预览构建上的真机记录。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、全速对 1x 渲染、保存重开、Rinne Input 之前放压缩器都通过（2026-12-25）。没有测：录下实时播放来量、Freeze、缓冲 256 与 1024。"
       }
     },
     {
@@ -164,29 +214,6 @@
       "versions": "15",
       "os": "macos",
       "formats": ["VST3", "AU"],
-      "tier": null,
-      "targetTier": 3,
-      "status": "awaiting-test",
-      "evidence": [],
-      "checks": {
-        "realtime": false,
-        "offline": false,
-        "freeze": false,
-        "reopen": false,
-        "buffers": false,
-        "asioGuard": false,
-        "loopPeriod": false
-      },
-      "notes": {
-        "en": "Not tested on a real host yet.",
-        "zh": "尚未在真机上测试。"
-      }
-    },
-    {
-      "host": "REAPER",
-      "versions": "7",
-      "os": "windows",
-      "formats": ["VST3"],
       "tier": null,
       "targetTier": 3,
       "status": "awaiting-test",
