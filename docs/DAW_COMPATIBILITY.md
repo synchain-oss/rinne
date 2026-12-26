@@ -64,7 +64,7 @@ The table is generated from `docs/daw-tiers.json`; do not edit it by hand.
 
 Target: Tier 1. Current: Tier 2.
 
-- Put Rinne Input in the first insert slot and Rinne Output above the fader divider of the same channel (the last pre-fader slot is simplest).
+- Put Rinne Input in the first insert slot (or right before the first plug-in you want in the loop) and Rinne Output above the fader divider of the same channel (the last pre-fader slot is simplest).
 - ASIO-Guard can raise the minimum loop delay D; the Min mark in Rinne Input shows the value in force.
 - [Record of 2026-11-03](validation/2026-11-03-cubase-pro-15-win.md), preview build 0.9.0-preview.1 (commit 968685ef): all seven acceptance items passed. Every echo interval equalled D at buffer sizes 64 to 2048 and with ASIO-Guard Off, Normal and High, and the realtime and the offline export agreed (residual peak −162.56 dBFS).
 - [Record of 2026-11-07](validation/2026-11-07-cubase-pro-15-win.md), preview build 0.9.0-preview.2 (commit 51bec023): a Cubase insert effect between the two ends (MonoDelay, 10 ms) is inside the loop, and its delay adds to D.

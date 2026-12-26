@@ -23,7 +23,7 @@ Windows x64 VST3 · macOS arm64 VST3/AU
 ## What it does
 
 <!-- entity:begin -->
-Synchain Rinne is an open-source (GPL-3.0-or-later) pair of audio plugins, Rinne Input and Rinne Output, that turns the stretch of one mixer channel's insert chain between them into a feedback loop. Rinne Input goes in the first insert slot and holds every control. Rinne Output goes after the last plugin you want in the loop, above the fader divider, and only handles pairing. What the plugins between them output is sent back into Rinne Input after a loop delay D that you set (never shorter than the host's maximum block size), plus the latency of any plugins inside the loop. The loop delay does not change with buffer size or export mode; this was measured in Cubase Pro 15 on Windows and, for the Audio Unit build, in LUNA on macOS (test records in docs/validation). Feedback starts at zero, the limiter and runaway protection are on by default, and Panic cuts the return. Windows 10/11 (x64): VST3. macOS 11 or later (Apple Silicon): VST3 and Audio Unit (beta). Pre-release: Cubase Pro 15 on Windows has passed the acceptance matrix on a preview build, LUNA on macOS has a first partial test record with one finding still open, and every other host is untested. Rinne itself makes no network connections and needs no account.
+Synchain Rinne is an open-source (GPL-3.0-or-later) pair of audio plugins, Rinne Input and Rinne Output, that turns the stretch of one mixer channel's insert chain between them into a feedback loop. Rinne Input goes before the first plugin you want in the loop (simplest: the first insert slot) and holds every control. Rinne Output goes after the last plugin you want in the loop, above the fader divider, and only handles pairing. What the plugins between them output is sent back into Rinne Input after a loop delay D that you set (never shorter than the host's maximum block size), plus the latency of any plugins inside the loop. The loop delay does not change with buffer size or export mode; this was measured in Cubase Pro 15 on Windows and, for the Audio Unit build, in LUNA on macOS (test records in docs/validation). Feedback starts at zero, the limiter and runaway protection are on by default, and Panic cuts the return. Windows 10/11 (x64): VST3. macOS 11 or later (Apple Silicon): VST3 and Audio Unit (beta). Pre-release: Cubase Pro 15 on Windows has passed the acceptance matrix on a preview build, LUNA on macOS has a first partial test record with one finding still open, and every other host is untested. Rinne itself makes no network connections and needs no account.
 <!-- entity:end -->
 
 A delay, a distortion, an EQ or a reverb inside the loop is heard again on every trip. The loop delay is a fixed number of samples, and both plugins report no plugin latency to the host. A safety chain on the return path limits and cleans the signal.
@@ -48,9 +48,11 @@ One mixer channel - inserts (Cubase shown)
 ```
 <!-- END gen:placement:en -->
 
-Not the same as SCVB: in Rinne, Input goes FIRST and Output goes LAST.
+Not the same as SCVB: in Rinne, Input comes before Output in the insert chain.
 
 Rinne Output goes after the last plugin you want in the loop. Keep it above the fader divider in the insert chain (simplest: the last pre-fader slot). Every plugin between the two is in the loop, including the host's own insert effects; its latency adds to *D*. The fader, pan and sends are not.
+
+Plugins may also sit before Rinne Input. They process the dry signal once and stay outside the loop, for example a compressor on a vocal. A compressor or gate that should hold the feedback down goes between the two.
 
 ## Requirements
 
@@ -111,7 +113,7 @@ If macOS says it cannot verify the plugin, do not click "Move to Trash". LUNA li
 
 ## Quick start
 
-1. Put Rinne Input in the first insert slot of a channel and Rinne Output after the last plugin you want in the loop.
+1. Put Rinne Input before the first plugin you want in the loop (simplest: the first insert slot of the channel) and Rinne Output after the last one.
 2. Check that the lamp says Connected on both. They pair when their groups (A–H) match; a new plugin picks a group for itself.
 3. Turn your monitors down. Feedback starts at 0.
 4. Raise Feedback slowly and listen. Set the loop delay *D* and the Mix.
@@ -120,7 +122,7 @@ If macOS says it cannot verify the plugin, do not click "Move to Trash". LUNA li
 Read these before you start:
 
 <!-- BEGIN gen:hard-rules:en -->
-1. **Placement**: Put Rinne Input on the first insert slot of the channel. Put Rinne Output after the last plug-in you want in the loop and above the fader divider (simplest: the last pre-fader slot; if your host has no pre-fader section, the last insert slot). Every plug-in between them — including the host’s own insert effects — is inside the loop, and its own latency adds to the loop delay D; plug-ins after Output, the fader, pan and sends are not.
+1. **Placement**: Put Rinne Input before the first plug-in you want in the loop (simplest: the first insert slot). Put Rinne Output after the last plug-in you want in the loop and above the fader divider (simplest: the last pre-fader slot; if your host has no pre-fader section, the last insert slot). Every plug-in between them — including the host’s own insert effects — is inside the loop, and its own latency adds to the loop delay D; plug-ins before Input (they process the dry signal once), plug-ins after Output, the fader, pan and sends are not.
 2. **Start from 0**: A new instance starts at 0% feedback, and the return fades in from 0 when a project or preset loads. Turn your monitors down, then raise feedback slowly from 0: the more return, the easier the loop self-oscillates. With Mix at 50% or more and nothing attenuating in the loop, feedback above 100% always self-oscillates; gain-adding plug-ins in the loop (EQ boosts, compressor make-up, saturation) can make it happen lower. The limiter and runaway protection are on by default, but they can’t protect you from sustained loud levels.
 3. **Cut it first**: If you hear howling or anything odd, press Panic first: it cuts only the return, and the dry signal keeps playing; restore it with Restore return in the notice bar. With the window closed, the fastest way is to bypass Rinne Input in the host. The fader isn’t in the loop — pulling it down only hides the sound while the loop keeps growing, and stopping playback or muting won’t stop self-oscillation either.
 4. **One pair per group**: A group (A–H) holds one Rinne Input and one Rinne Output, and they connect only when their groups match. Duplicating a track copies its group too: the copy shows Conflict — click Move to free group on the copy’s Rinne Input, then Re-pair on the copy’s Rinne Output.

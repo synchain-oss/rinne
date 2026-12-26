@@ -31,7 +31,7 @@ the rationale is in [ADR-0003](adr/0003-safety-model.md). Weakening any invarian
  配置  唯一真源是 Input 的 state；Output 只有组与配对
 ```
 
-Rinne Input 在第一格，混合干声与回送；Rinne Output 在环内最后一格，把走到这里的信号写进环。两者只通过共享内存交换
+Rinne Input 在环路开头（通常是插入链第一格），混合干声与回送；Rinne Output 在环内最后一格，把走到这里的信号写进环。两者只通过共享内存交换
 样本和少量状态，不经过宿主。后面几节按这张图从外到内展开。
 
 ## 1. 分层
