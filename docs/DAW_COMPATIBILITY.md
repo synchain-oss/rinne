@@ -80,7 +80,7 @@ Target: Tier 1. Current: Tier 2, for the Audio Unit builds only.
 - The Audio Unit build is beta. [First record](validation/2026-11-07-luna-3-macos.md), 2026-11-07, preview build 0.9.0-preview.2 (commit 51bec023), LUNA 3.1.0.4581 on macOS 15.6.1: loop period, buffer sizes 64, 512 and 2048, realtime against offline export, and save and reopen passed.
 - [Second record](validation/2026-12-25-luna-3-macos.md), 2026-12-25, preview build 0.9.0-preview.4 (commit 09edda3a), LUNA 3.1.4.4731, scripted: the finding of the first record (the first echo after playback starts was 13 to 21 dB too quiet) is fixed; the first echo is now at the expected level at buffer sizes 64, 512 and 2048. The offline export, the real-time export and a track Bounce are sample-identical.
 - LUNA's real-time export sometimes drops short stretches of audio by itself, also with no plug-in inserted (seen on Windows; the cause is not known). Use the offline export or Bounce.
-- Not run: the VST3 builds, Freeze, and buffer sizes 256 and 1024. After an uninstall and a reinstall in the same run, LUNA did not list the Audio Units again within five minutes of a restart; it is not clear why.
+- Not run: the VST3 builds, Freeze, and buffer sizes 256 and 1024. After an uninstall and a reinstall in the same run, macOS listed the Audio Units again at once but LUNA did not; the cause is not known, and the check will be repeated.
 
 ### LUNA 3.x (Windows, VST3)
 
