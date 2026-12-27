@@ -86,7 +86,9 @@ export function selfTest() {
     t("package.json 不带 prettier 字段", false, at("web/package.json", '{ "name": "prettier" }'));
     t("package.yaml 不带 prettier 字段", false, at("web/package.yaml", "name: prettier\n"));
     t("名字相近的文件", false, at("docs/prettierrc.md"));
-    t("钉版文件不是配置", false, at(".clang-format-version"));
+    // 仓根的钉版文件与忽略清单不是这里要拦的配置
+    for (const p of [".clang-format-version", ".prettier-version", ".prettierignore"])
+        t(`仓根的 ${p} 照旧允许`, false, at(p));
     // 真跑 git：入库之后才被 .gitignore 命中的文件
     const repo = tempRepo();
     try {
