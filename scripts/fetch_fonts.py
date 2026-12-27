@@ -28,6 +28,8 @@ Rinne Sans 另把竖向度量改成改名前那款字体的值（见 VERTICAL_ME
     python scripts/fetch_fonts.py --help
 --source-dir 指向已下载好的源文件目录（文件名同下面的 SOURCES），仍然校验 sha256。
 需要 fontTools 与 brotli；--print-charset 与 --help 不需要。
+下次改字体时：用 requirements-tools.txt 钉的 fontTools 把四个文件全部重新生成（眼下的 Noto Sans SC 出自较旧的版本，用钉的
+版本重跑字节不同），同时加一条「用钉版工具重新生成与入库逐字节一致」的检查。
 """
 
 import hashlib
