@@ -37,7 +37,9 @@ export function git(args, { cwd = ROOT, input, env, allowFail = false, raw = fal
     });
     if (r.status === 0) return r.stdout;
     if (allowFail) return null;
-    throw new Error(`git ${args[0]} 失败（退出码 ${r.status}）：${String(r.stderr || "").trim()}`);
+    // 开头可以带 -c 键=值，报错只写子命令
+    const sub = args.find((a, i) => a !== "-c" && args[i - 1] !== "-c");
+    throw new Error(`git ${sub} 失败（退出码 ${r.status}）：${String(r.stderr || "").trim()}`);
 }
 
 export const trackedFiles = (root = ROOT) => git(["ls-files", "-z"], { cwd: root }).split("\0").filter(Boolean);

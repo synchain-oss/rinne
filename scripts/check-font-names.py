@@ -219,6 +219,14 @@ def find_problems(fonts_dir, reuse, nnbsp_expected=None, reserved=None):
     return problems
 
 
+def ref_id_problem(what, nid):
+    """字体其他表引用的 name 编号应当是字体自用的（256 起）。更小的是 1、2、17 这类通用记录，删掉它会先撞上别的判据，
+    「缺被引用的记录」的坏样例就证明不了什么。返回说明，编号合适时返回 None。"""
+    if nid >= 256:
+        return None
+    return "坏样例的前提不再成立：%s 引用的 nameID 是 %d，小于 256；换一条引用字体自用编号的记录" % (what, nid)
+
+
 def self_test():
     """每条判据都做一份被改坏的拷贝，必须变红；原件必须干净。"""
     import shutil
@@ -284,16 +292,21 @@ def self_test():
         if expected not in mutated("RinneSans.woff2", edit):
             fails.append("应报出字重轴契约错误：" + expected)
 
-    def drop_ref(table, pick):
+    def drop_ref(what, table, pick):
         """删掉某个表引用的那条 name 记录；返回 (改法, 期望的报错)。编号从字体里取，上游换版本改了编号也照样测得到。"""
         with TTFont(os.path.join(fonts_dir, "RinneSans.woff2")) as font:
             nid = pick(font[table])
+        problem = ref_id_problem(what, nid)
+        if problem:
+            fails.append(problem)
         return drop_name(nid), "RinneSans.woff2：name 表缺仍被引用的记录：nameID %s" % [nid]
 
+    if ref_id_problem("x", 256) or not ref_id_problem("x", 255):
+        fails.append("被引用的 nameID 应当从 256 起才合适")
     ref_cases = [
-        drop_ref("fvar", lambda t: t.axes[0].axisNameID),
-        drop_ref("fvar", lambda t: t.instances[0].subfamilyNameID),
-        drop_ref("STAT", lambda t: t.table.DesignAxisRecord.Axis[0].AxisNameID),
+        drop_ref("字重轴的名字", "fvar", lambda t: t.axes[0].axisNameID),
+        drop_ref("命名实例的名字", "fvar", lambda t: t.instances[0].subfamilyNameID),
+        drop_ref("STAT 的轴名", "STAT", lambda t: t.table.DesignAxisRecord.Axis[0].AxisNameID),
     ]
     for edit, expected in ref_cases:
         if expected not in mutated("RinneSans.woff2", edit):
