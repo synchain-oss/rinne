@@ -5,7 +5,10 @@
 // 所以 juce::URL 本身不判：用户点击后用 launchInDefaultBrowser 把链接交给系统浏览器是唯一的正当用法，
 // 同一行再取数照样判红。web/ 里不得加载外部 http(s) 资源，
 // 也不得在 WebView 里直接打开外链（外链一律经桥交给 C++ 打开浏览器）。JUCE 资源提供器的地址
-// juce.backend 是本地的，放行。判据只看代码：C/C++ 去掉注释，HTML 去掉 <!-- -->，CSS 与 JS 去掉块注释。
+// juce.backend 是本地的，放行。
+// 判据对整份文件匹配，调用与地址分写在几行也认，报命中开头那一行。判据只看代码：C/C++ 去掉注释，HTML 去掉 <!-- -->，
+// CSS 与 JS 去掉块注释；JS 里自成一行、或紧跟在 ( = , 后面的行注释另去掉后再匹配一遍；
+// 夹在别处的行注释（例如 from 之后、location 与点号之间）仍会挡住跨行的写法。
 
 import fs from "node:fs";
 import path from "node:path";
@@ -64,7 +67,8 @@ const WEB = [
     [
         "JS 页面跳转",
         new RegExp(
-            `\\blocation(?:\\.href)?\\s*=\\s*["'\`]${EXT}|\\blocation\\.(?:assign|replace)\\s*\\(\\s*["'\`]${EXT}`,
+            `\\blocation(?:\\s*\\.\\s*href)?\\s*=\\s*["'\`]${EXT}|` +
+                `\\blocation\\s*\\.\\s*(?:assign|replace)\\s*\\(\\s*["'\`]${EXT}`,
         ),
     ],
     ["WebSocket", /\bnew\s+WebSocket\b/],
@@ -107,6 +111,10 @@ const stripWeb = (t) =>
         .replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, " "))
         .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
 
+/** JS 里自成一行、或紧跟在 ( = , 后面的行注释换成等长空格，行号与位置不变。只作补充匹配：原文照样匹配一遍。 */
+const blankLineComments = (t) =>
+    t.replace(/([(=,]|^)([ \t]*)(\/\/[^\n]*)/gm, (_, a, b, c) => a + b + " ".repeat(c.length));
+
 /** files: [{ path, text }]。返回「路径:行 类别」形式的命中列表。 */
 export function checkOffline(files) {
     const hits = [];
@@ -114,9 +122,18 @@ export function checkOffline(files) {
         const native = SRC_FILE.test(f.path);
         const rules = native ? NATIVE : WEB_FILE.test(f.path) ? WEB : null;
         if (!rules) continue;
-        (native ? stripC(f.text) : stripWeb(f.text)).split(/\r?\n/).forEach((line, i) => {
-            for (const [label, re] of rules) if (re.test(line)) hits.push(`${f.path}:${i + 1} ${label}`);
-        });
+        const code = native ? stripC(f.text) : stripWeb(f.text);
+        const texts = native ? [code] : [code, blankLineComments(code)];
+        const found = new Map(); // 同一行同一条判据只报一次
+        for (const [label, re] of rules) {
+            const all = new RegExp(re.source, `${re.flags.replace("g", "")}g`);
+            for (const m of texts.flatMap((t) => [...t.matchAll(all)])) {
+                const line = code.slice(0, m.index).split("\n").length;
+                found.set(`${line} ${label}`, line);
+            }
+        }
+        const sorted = [...found].sort((a, b) => a[1] - b[1]);
+        hits.push(...sorted.map(([hit]) => `${f.path}:${hit}`));
     }
     return hits;
 }
@@ -188,9 +205,55 @@ export function selfTest() {
         ["XHR 本地请求", false, web("xhr.open('GET', 'https://juce.backend/state.json');", "web/shared/x.js")],
         ["meta 自动跳转", true, web('<meta http-equiv="refresh" content="0;url=https://synchain.ca">')],
         ["WebSocket", true, web("const ws = new WebSocket(url);", "web/shared/x.js")],
+        // 调用与地址分写在几行
+        ["跨行：WebView 打开外部页面", true, cpp('browser.goToURL (\n    "https://example.com/ui");')],
+        ["跨行：WebView 打开本地资源提供器", false, cpp('browser.goToURL (\n    "https://juce.backend/index.html");')],
+        [
+            "跨行：前一句打开本地页面，后一句只是字符串里的地址",
+            false,
+            cpp('browser.goToURL (home);\nauto site = "https://synchain.ca";'),
+        ],
+        ["跨行：JS fetch 外部", true, web('fetch(\n    "https://api.example.com/v1",\n);', "web/shared/x.js")],
+        [
+            "跨行：location.assign 外部地址",
+            true,
+            web('location.assign(\n    "https://x.example",\n);', "web/shared/x.js"),
+        ],
+        [
+            "跨行：点号换到下一行的跳转",
+            true,
+            web('window.location\n    .replace("https://x.example");', "web/shared/x.js"),
+        ],
+        [
+            "跨行：调用与地址之间夹着行注释",
+            true,
+            web('fetch( // 说明\n    // 再一行\n    "https://api.example.com/v1",\n);', "web/shared/x.js"),
+        ],
+        [
+            "模板里不带引号的协议相对地址不当行注释",
+            true,
+            web("el.innerHTML = `<script src=//cdn.example.com/x.js></script>`;", "web/shared/x.js"),
+        ],
+        ["跨行：外部脚本", true, web('<script\n    src="https://cdn.example.com/x.js"\n></script>')],
+        [
+            "跨行：JS fetch 本地",
+            false,
+            web(
+                'fetch(\n    "https://juce.backend/state.json",\n);\nconst s = "https://synchain.ca";',
+                "web/shared/x.js",
+            ),
+        ],
     ].map(([label, bad, files]) => {
         const hits = checkOffline(files);
         return { label, bad, passed: bad ? hits.length > 0 : hits.length === 0 };
+    });
+    const at = checkOffline(
+        web('const a = 1;\nfetch(\n    "https://x.example");\nfetch("https://y.example");', "web/x.js"),
+    );
+    cases.push({
+        label: "报命中开头那一行，每处各报一次",
+        bad: true,
+        passed: at.map((h) => h.split(" ")[0]).join() === "web/x.js:2,web/x.js:4",
     });
     return caseResult(cases);
 }

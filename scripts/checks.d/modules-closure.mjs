@@ -18,8 +18,9 @@ import { NOTICE_SECTIONS, NOTICES, parseNotices } from "./licenses-closure.mjs";
 
 const CMAKE_FILE = /(?:^|\/)CMakeLists\.txt$|\.cmake$/;
 const KEY = /^(?:juce::juce_\w+|nuget:[A-Za-z][\w.-]*|fetch:[\w.+-]+)$/;
-// juce::juce_x 或裸的 juce_x；前面是路径、变量或别的标识符的一部分时不算，后面跟括号的是命令
-const JUCE_TARGET = /(?<![\w:$/{.-])(?:juce::)?(juce_[a-z0-9_]+)\b(?!\s*\()/g;
+// juce::juce_x 或裸的 juce_x；前面是路径、变量或别的标识符的一部分时不算，后面跟括号的是命令。单个冒号后面的算：
+// 生成器表达式里的目标写成 $<LINK_ONLY:juce::juce_x>
+const JUCE_TARGET = /(?<![\w$/{.-]|::)(?:juce::)?(juce_[a-z0-9_]+)\b(?!\s*\()/g;
 
 /** 一个 CMake 文件引入的第三方来源（THIRD_PARTY_BY_MODULE 的键）。 */
 export function cmakeRefs(text) {
@@ -167,6 +168,10 @@ export function selfTest() {
             true,
             { registry: { ...REGISTRY, "juce::juce_dsp": juce() }, ...link("juce::juce_dsp") },
         ],
+        ["生成器表达式里的 JUCE 目标", true, link("$<LINK_ONLY:juce::juce_audio_formats>")],
+        ["带条件的生成器表达式里的裸目标", true, link("$<$<PLATFORM_ID:Windows>:juce_audio_formats>")],
+        ["生成器表达式里已登记的目标", false, link("$<LINK_ONLY:juce::juce_core>")],
+        ["别的命名空间里同名的目标", false, link("other::juce_audio_formats")],
         ["依赖表里没有的 JUCE 模块", true, link("juce::juce_foo")],
         ["JUCE 版本与依赖表不一致", true, { juceVersion: "8.0.11" }],
         [

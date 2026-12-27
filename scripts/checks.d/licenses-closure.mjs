@@ -6,9 +6,11 @@
 //      （只用于构建、又不带声明的行除外：它们不随二进制分发，仓里也没有文件引用那份全文）；
 //   3. 表里点名的声明文件都存在；third_party/notices/ 下每个文件（来源表 README.md 除外）都被某一行点名；
 //   4. LICENSES/ 下每份全文都被本仓许可或表里某一行引用；
-//   5. 每份声明的许可按 REUSE 的规则取整份 REUSE.toml 里最后一个命中的块：这个块必须在 third-party-notices
-//      小节里、写明 precedence = "override"（否则 REUSE 会改用原文里的版权行），许可必须等于这份声明该有的标识。行里只有一个标识时它的每份声明都是这个标识；有多个标识时，
-//      声明文件与标识按顺序一一对应（VST3 SDK 那一行：GPLv3 那份在前，BSD 那份在后），个数对不上判红；
+//   5. 每份声明的许可按 REUSE 的规则取整份 REUSE.toml 里最后一个命中的块：
+//      - 这个块必须在 third-party-notices 小节里、写明 precedence = "override"（否则 REUSE 会改用原文里的版权行），
+//        许可必须等于这份声明该有的标识；
+//      - 行里只有一个标识时它的每份声明都是这个标识；有多个标识时，声明文件与标识按顺序一一对应
+//        （VST3 SDK 那一行：GPLv3 那份在前，BSD 那份在后），个数对不上判红；
 //   6. NOTICES、REUSE.toml 与许可文件名里不得出现把 JUCE 写成「或更高版本」的标识（JUCE 是 AGPLv3 only）。
 // 表格解析同时导出给 modules-closure 用。
 

@@ -5,7 +5,7 @@
 // 等级与状态的取值、显示文案由生成块模块 gen-docs.d/daw-tiers.mjs 登记一份（本检查和它共用，不各抄一份）。
 //
 // 等级的含义：Tier 1 完整验证（真机上过完整验收矩阵）；Tier 2 部分验证（只验证了列出的项目）；Tier 3 未在真机验证
-// （只有 CI 证据）；out-of-scope 不提供该格式或明确不支持。数字越小等级越高。
+// （只有 CI 证据）或真机验证未结；out-of-scope 不提供该格式或明确不支持。数字越小等级越高。
 //
 // 判据：
 //   tiers-shape         顶层有 platforms 与 hosts；每条 host 有 host / versions / os / formats / tier / targetTier /

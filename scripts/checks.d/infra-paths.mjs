@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // 基础设施清单（lib/infra-paths.mjs）的锚点：清单必须覆盖它自己和合并判据的每一类实现，又不能大到把普通
-// 文档与源码也算进去；CLAUDE.md 必须指向这份清单，而不是另抄一份。评审 bot 能读取并重新配置自己的文件
-// （.pr_agent.toml、AGENTS.md）一律不许入库，除非在 ALLOWED_BOT_CONFIG 里逐条登记豁免。
+// 文档与源码也算进去；带通配符的每条 glob 另有编出来的探测路径，收窄到只剩眼下那几个文件也会变红。
+// CLAUDE.md 必须指向这份清单，而不是另抄一份。评审 bot 能读取并重新配置自己的文件（.pr_agent.toml、AGENTS.md）
+// 一律不许入库，除非在 ALLOWED_BOT_CONFIG 里逐条登记豁免。
 
 import fs from "node:fs";
 import path from "node:path";
@@ -53,6 +54,10 @@ export const ANCHORS = [
     ".gitattributes",
     ".gitleaks.toml",
     "requirements-tools.txt",
+    "tests/CMakeLists.txt",
+    "tests/sanitizer-canary/run.sh",
+    ".juce-commit",
+    ".sccache-sha256",
     ".node-version",
     ".gitleaks-version",
     "REUSE.toml",
@@ -68,6 +73,25 @@ export const ANCHORS = [
     "CLAUDE.MD",
     "SCRIPTS/LIB/infra-paths.mjs",
 ];
+/**
+ * 带通配符的 glob 各自的探测路径：编出来的名字，仓里没有这些文件。glob 收窄成一层目录、某个扩展名或几个具体文件时，
+ * 锚点可能仍然全过，这里会变红。清单里每条带通配符的 glob 都要在这里登记，写法逐字相同。
+ */
+export const PROBES = {
+    ".github/**": [".github/probe", ".github/a/b/probe.txt"],
+    "scripts/maintainer/**": ["scripts/maintainer/probe", "scripts/maintainer/a/b/probe.txt"],
+    "scripts/hooks/**": ["scripts/hooks/probe", "scripts/hooks/a/b/probe.txt"],
+    "scripts/gates.d/**": ["scripts/gates.d/probe", "scripts/gates.d/a/b/probe.txt"],
+    "scripts/lib/**": ["scripts/lib/probe", "scripts/lib/a/b/probe.txt"],
+    "scripts/checks.d/**": ["scripts/checks.d/probe", "scripts/checks.d/a/b/probe.txt"],
+    "scripts/check-*": ["scripts/check-probe", "scripts/check-a-b.txt"],
+    "tests/sanitizer-canary/**": ["tests/sanitizer-canary/probe", "tests/sanitizer-canary/a/b/probe.txt"],
+    "scripts/package*": ["scripts/package-probe", "scripts/packageprobe.txt"],
+    "scripts/ci/**": ["scripts/ci/probe", "scripts/ci/a/b/probe.txt"],
+    "**/.pr_agent.toml": ["a/.pr_agent.toml", "a/b/c/.pr_agent.toml"],
+    "**/AGENTS.md": ["a/AGENTS.md", "a/b/c/AGENTS.md"],
+    ".*-version": [".probe-version", ".a-b-version"],
+};
 /** 不该算基础设施的路径：清单写得太宽（例如一条 **）时这里会变红。 */
 export const NOT_INFRA = [
     "README.md",
@@ -78,9 +102,21 @@ export const NOT_INFRA = [
     "tests/core/test_ring.cpp",
 ];
 
-/** isInfra 是判定函数，claude 是 CLAUDE.md 全文。返回错误列表。 */
-export function checkInfra({ isInfra, claude, botFiles = [], allowedBotConfig = ALLOWED_BOT_CONFIG }) {
+/** isInfra 是判定函数，globs 是它用的清单，claude 是 CLAUDE.md 全文。返回错误列表。 */
+export function checkInfra({
+    isInfra,
+    claude,
+    globs = INFRA_PATHS,
+    botFiles = [],
+    allowedBotConfig = ALLOWED_BOT_CONFIG,
+}) {
     const errors = [];
+    for (const [g, paths] of Object.entries(PROBES)) {
+        for (const p of paths) if (!isInfra(p)) errors.push(`基础设施清单没有覆盖 ${p}：${g} 被删掉或收窄了`);
+    }
+    for (const g of globs) {
+        if (g.includes("*") && !Object.hasOwn(PROBES, g)) errors.push(`${g} 带通配符，要在 PROBES 里登记探测路径`);
+    }
     for (const p of ANCHORS) if (!isInfra(p)) errors.push(`基础设施清单没有覆盖 ${p}`);
     for (const p of NOT_INFRA) if (isInfra(p)) errors.push(`基础设施清单把 ${p} 也算了进去，写得太宽`);
     if (!claude.includes(SELF)) errors.push(`CLAUDE.md 没有指向 ${SELF}`);
@@ -142,6 +178,18 @@ export function selfTest() {
         const errors = checkInfra(args);
         return { label, bad, passed: bad ? errors.length > 0 : errors.length === 0 };
     });
+    // 逐条动清单：删掉、换成它现有的锚点、把跨目录的 ** 收成一层，都要变红。只看覆盖，不看有没有登记探测路径
+    const covered = (globs) => checkInfra({ isInfra: infraMatcher(globs), claude }).length === 0;
+    const red = (label, globs) => cases.push({ label, bad: true, passed: !covered(globs) });
+    for (const g of INFRA_PATHS) {
+        const swapAll = (list) => INFRA_PATHS.flatMap((x) => (x === g ? list : [x]));
+        red(`清单删掉 ${g}`, swapAll([]));
+        if (!g.includes("*")) continue;
+        red(`${g} 收窄到只剩锚点`, swapAll(ANCHORS.filter(infraMatcher([g]))));
+        if (g.includes("**")) red(`${g} 收成一层目录`, swapAll([g.replace("**", "*")]));
+    }
+    const added = checkInfra({ ...base, globs: [...INFRA_PATHS, "scripts/new/**"] });
+    cases.push({ label: "新加的通配 glob 没登记探测路径", bad: true, passed: added.length > 0 });
     return caseResult(cases);
 }
 
