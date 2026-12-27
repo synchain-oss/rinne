@@ -1,15 +1,15 @@
 {
   "actions": {
-    "Synchain-oss/ci-workflows/.github/workflows/deepseek-review.yml@746e86640f44c5b0d352b2b27e6f29931e315f45": {
-      "version": "v2.2.0",
+    "Synchain-oss/ci-workflows/.github/workflows/deepseek-review.yml@c28af56ef0570f9ef1cc6beecc9d5bdf9a330c87": {
+      "version": "v2.3.0",
       "using": "",
       "nested": [
         "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
         "anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23"
       ]
     },
-    "Synchain-oss/ci-workflows/.github/workflows/pr-agent.yml@746e86640f44c5b0d352b2b27e6f29931e315f45": {
-      "version": "v2.2.0",
+    "Synchain-oss/ci-workflows/.github/workflows/pr-agent.yml@c28af56ef0570f9ef1cc6beecc9d5bdf9a330c87": {
+      "version": "v2.3.0",
       "using": "",
       "nested": []
     },
