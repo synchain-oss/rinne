@@ -47,7 +47,8 @@ export function checkFormatConfig({ paths, read, ignored = [] }) {
 /** 入库却命中仓根 .gitignore 的文件；没有 .gitignore 时为空。 */
 export function ignoredTracked(root, opts = {}) {
     if (!fs.existsSync(path.join(root, ".gitignore"))) return [];
-    const args = ["ls-files", "-z", "--cached", "--ignored", "--exclude-from=.gitignore"];
+    // prettier 匹配忽略规则时不分大小写；git 默认跟着文件系统走，这里固定成一样
+    const args = ["-c", "core.ignorecase=true", "ls-files", "-z", "--cached", "--ignored", "--exclude-from=.gitignore"];
     return git(args, { cwd: root, ...opts })
         .split("\0")
         .filter(Boolean);
@@ -98,6 +99,9 @@ export function selfTest() {
         t(".gitignore 没有命中入库的文件", false, run());
         repo.write(".gitignore", "build/\nweb/\n");
         t(".gitignore 命中入库的文件", true, run());
+        repo.git(["config", "core.ignorecase", "false"]);
+        repo.write(".gitignore", "WEB/\n");
+        t(".gitignore 只差大小写也算命中", true, run());
     } finally {
         repo.cleanup();
     }

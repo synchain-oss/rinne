@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // 基础设施清单（lib/infra-paths.mjs）的锚点：清单必须覆盖它自己和合并判据的每一类实现，又不能大到把普通
-// 文档与源码也算进去；带通配符的每条 glob 另有编出来的探测路径，收窄到只剩眼下那几个文件也会变红；CLAUDE.md 必须指向这份清单，而不是另抄一份。评审 bot 能读取并重新配置自己的文件
-// （.pr_agent.toml、AGENTS.md）一律不许入库，除非在 ALLOWED_BOT_CONFIG 里逐条登记豁免。
+// 文档与源码也算进去；带通配符的每条 glob 另有编出来的探测路径，收窄到只剩眼下那几个文件也会变红。
+// CLAUDE.md 必须指向这份清单，而不是另抄一份。评审 bot 能读取并重新配置自己的文件（.pr_agent.toml、AGENTS.md）
+// 一律不许入库，除非在 ALLOWED_BOT_CONFIG 里逐条登记豁免。
 
 import fs from "node:fs";
 import path from "node:path";

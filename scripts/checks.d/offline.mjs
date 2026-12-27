@@ -5,7 +5,9 @@
 // 所以 juce::URL 本身不判：用户点击后用 launchInDefaultBrowser 把链接交给系统浏览器是唯一的正当用法，
 // 同一行再取数照样判红。web/ 里不得加载外部 http(s) 资源，
 // 也不得在 WebView 里直接打开外链（外链一律经桥交给 C++ 打开浏览器）。JUCE 资源提供器的地址
-// juce.backend 是本地的，放行。判据对整份文件匹配，调用与地址分写在几行也认，报命中开头那一行。判据只看代码：C/C++ 去掉注释，HTML 去掉 <!-- -->，CSS 与 JS 去掉块注释。
+// juce.backend 是本地的，放行。
+// 判据对整份文件匹配，调用与地址分写在几行也认，报命中开头那一行。判据只看代码：C/C++ 去掉注释，HTML 去掉 <!-- -->，
+// CSS 与 JS 去掉块注释；JS 的行注释夹在调用与地址之间也认得出（原文与去掉行注释的各匹配一遍）。
 
 import fs from "node:fs";
 import path from "node:path";
@@ -108,6 +110,10 @@ const stripWeb = (t) =>
         .replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, " "))
         .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
 
+/** JS 里自成一行、或紧跟在 ( = , 后面的行注释换成等长空格，行号与位置不变。只作补充匹配：原文照样匹配一遍。 */
+const blankLineComments = (t) =>
+    t.replace(/([(=,]|^)([ \t]*)(\/\/[^\n]*)/gm, (_, a, b, c) => a + b + " ".repeat(c.length));
+
 /** files: [{ path, text }]。返回「路径:行 类别」形式的命中列表。 */
 export function checkOffline(files) {
     const hits = [];
@@ -116,9 +122,11 @@ export function checkOffline(files) {
         const rules = native ? NATIVE : WEB_FILE.test(f.path) ? WEB : null;
         if (!rules) continue;
         const code = native ? stripC(f.text) : stripWeb(f.text);
+        const texts = native ? [code] : [code, blankLineComments(code)];
         const found = new Map(); // 同一行同一条判据只报一次
         for (const [label, re] of rules) {
-            for (const m of code.matchAll(new RegExp(re.source, `${re.flags}g`))) {
+            const all = new RegExp(re.source, `${re.flags.replace("g", "")}g`);
+            for (const m of texts.flatMap((t) => [...t.matchAll(all)])) {
                 const line = code.slice(0, m.index).split("\n").length;
                 found.set(`${line} ${label}`, line);
             }
@@ -214,6 +222,16 @@ export function selfTest() {
             "跨行：点号换到下一行的跳转",
             true,
             web('window.location\n    .replace("https://x.example");', "web/shared/x.js"),
+        ],
+        [
+            "跨行：调用与地址之间夹着行注释",
+            true,
+            web('fetch( // 说明\n    // 再一行\n    "https://api.example.com/v1",\n);', "web/shared/x.js"),
+        ],
+        [
+            "模板里不带引号的协议相对地址不当行注释",
+            true,
+            web("el.innerHTML = `<script src=//cdn.example.com/x.js></script>`;", "web/shared/x.js"),
         ],
         ["跨行：外部脚本", true, web('<script\n    src="https://cdn.example.com/x.js"\n></script>')],
         [
