@@ -190,17 +190,19 @@ LUNA 与 VST3 版本：LUNA 只列系统级文件夹 `/Library/Audio/Plug-Ins/VS
 ## Upgrade
 
 **EN** Install the new version over the old one, both plug-ins together. A project saved with a newer version is
-refused by an older one, and its bytes are kept untouched.
+refused by an older one, and its bytes are kept untouched. On macOS, if you installed with `--system`, upgrade with
+`--system` too; without it a second copy goes to your user Library.
 
-**中文** 直接用新版覆盖旧版，两个插件一起升级。用新版保存的工程，旧版会拒绝载入，并保持原字节不动。
+**中文** 直接用新版覆盖旧版，两个插件一起升级。用新版保存的工程，旧版会拒绝载入，并保持原字节不动。在 macOS 上，
+当初用 `--system` 装的，升级也要带 `--system`；不带的话，会在用户资源库里再装一份。
 
 ## Uninstall
 
 **EN** Windows: delete the two `.vst3` folders you copied. macOS: run `uninstall-macos.sh` from the extracted `Rinne` folder the
-same way as `install-macos.sh`.
+same way as `install-macos.sh`; add `--system` if you installed with it.
 
 **中文** Windows：删除你复制过去的两个 `.vst3` 文件夹。macOS：用与 `install-macos.sh` 相同的方式运行解压出的 `Rinne` 文件夹里的
-`uninstall-macos.sh`。
+`uninstall-macos.sh`；当初用 `--system` 装的，卸载也要带 `--system`。
 
 ## Build from source (short)
 

@@ -15,7 +15,7 @@
         "validation:docs/validation/2026-12-29-reaper-7-macos.md"
       ],
       "pending": [],
-      "note": "Cubase Pro 15 on Windows, buffers 64 to 2048 and ASIO-Guard Off / Normal / High: every echo interval equals D, deviation 0 samples; the Audio Unit pair in LUNA 3 on macOS and the pair in REAPER 7 (VST3 on Windows, VST3 and Audio Unit on macOS) show the same at buffer sizes 64, 512 and 2048"
+      "note": "Cubase Pro 15 on Windows, buffers 64 to 2048 and ASIO-Guard Off / Normal / High: every echo interval equals D, deviation 0 samples; the Audio Unit pair in LUNA 3 on macOS and the pair in REAPER 7 (VST3 on Windows, VST3 and Audio Unit on macOS) show the same at buffer sizes 64, 512 and 2048; the REAPER records back the buffer-size part only, not the export mode"
     },
     {
       "id": "render-matches-playback",

@@ -4,7 +4,7 @@
 
 - **Host / OS**: REAPER 7.86, macOS 15.6.1, Apple M1 (arm64); VST3 and Audio Unit builds.
 - **Build**: 0.9.0-preview.5, commit `7b0cacc9` (a preview build, not a release build).
-- **Verdict**: partial; every item that was run passed, with the same loop period and first-echo level in both formats. Every echo interval equals D (deviation 0 samples) at buffer sizes 64, 512 and 2048 at 48 kHz, and at 44.1 and 96 kHz; the first echo is at the expected level (−6.02 dB relative to the impulse). A full-speed offline render and a 1x offline render are sample-identical, and so are renders before and after save and reopen. With feedback at 0 the pair passes stereo and mono audio through unchanged. Neither plug-in reports latency. A compressor placed **before** Rinne Input (ReaComp, with and without about 10 ms of look-ahead) does not change the loop time. A pair inserted while the audio device is closed connects, and an export right after that contains the echoes. An Audio Unit Input paired with a VST3 Output works too. One passthrough export (44.1 kHz stereo) came out completely silent, dry signal included, and stayed silent with every plug-in disabled; the repeat passed, and a project without Rinne hit the same thing in this run, so it is not counted against Rinne. Scripts drove the host; nobody listened. **Not tested**: live playback was not recorded and measured, the online render (the one that runs the plug-ins in real-time mode), Freeze, buffer sizes 256 and 1024.
+- **Verdict**: partial; every item that was run passed, one of them only on the repeat (see below), with the same loop period and first-echo level in both formats. Every echo interval equals D (deviation 0 samples) at buffer sizes 64, 512 and 2048 at 48 kHz, and at 44.1 and 96 kHz; the first echo is at the expected level (−6.02 dB relative to the impulse). A full-speed offline render and a 1x offline render are sample-identical, and so are renders before and after save and reopen. With feedback at 0 the pair passes stereo and mono audio through unchanged. Neither plug-in reports latency. A compressor placed **before** Rinne Input (ReaComp, with and without about 10 ms of look-ahead) does not change the loop time. A pair inserted while the audio device is closed connects, and an export right after that contains the echoes. An Audio Unit Input paired with a VST3 Output works too. One passthrough export (44.1 kHz stereo) came out completely silent, dry signal included, and stayed silent with every plug-in disabled; the repeat passed, and a project without Rinne hit the same thing in this run, so it is not counted against Rinne; the cause is not known. Scripts drove the host; nobody listened. **Not tested**: live playback was not recorded and measured, the online render (the one that runs the plug-ins in real-time mode), Freeze, buffer sizes 256 and 1024.
 
 ## 环境
 
@@ -72,7 +72,7 @@ Audio Unit 的 Rinne Input 配 VST3 的 Rinne Output（48 kHz，缓冲 512）：
 - 上报延迟：两个插件都是 0。
 - 稳定性：两个插件的窗口各开关 20 次，没有越来越慢；各连加连删 25 次，没有崩溃。
 - 同一趟里，两个 Audio Unit 都通过了系统的 `auval`，两种格式都通过了 pluginval 强度 5。
-- 有一次导出整段没有声音，连原声都没有（44.1 kHz 立体声直通，VST3）。把工程里的插件全部停用再导，仍然没有声音；重做一次就正常，上面写的是重做的结果。同一趟里，工程中没有 Rinne 的一项测试也遇到过一次，所以不算在 Rinne 头上。
+- 有一次导出整段没有声音，连原声都没有（44.1 kHz 立体声直通，VST3）。把工程里的插件全部停用再导，仍然没有声音；重做一次就正常，上面写的是重做的结果。同一趟里，工程中没有 Rinne 的一项测试也遇到过一次，所以不算在 Rinne 头上。原因没有查明。
 
 ## 不涵盖
 

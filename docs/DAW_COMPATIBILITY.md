@@ -24,7 +24,7 @@ The acceptance matrix has seven items: realtime playback, offline export, Freeze
 | Host | Version | Platform | Formats | Tier | Status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | Cubase Pro | 15 | Windows | VST3 | Tier 2 | Partial | Real-host records on two preview builds. All seven acceptance items passed (2026-11-03), and a Cubase insert effect inside the loop adds its delay to the loop delay (2026-11-07). Tier 1 needs the same matrix on a release build. |
-| LUNA | 3.x | macOS | AU | Tier 2 | Partial | Audio Unit builds only; the VST3 builds have no tier here yet. Real-host records on three preview builds. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen (2026-11-07) passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25, 2026-12-29). Not run: Freeze, buffer sizes 256 and 1024. The Audio Unit build is beta. VST3 builds: they open once LUNA has been reopened after the scan (2026-12-29), but no audio has been measured with them. |
+| LUNA | 3.x | macOS | AU | Tier 2 | Partial | Audio Unit builds only; the VST3 builds have no tier here yet. Real-host records on three preview builds. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen (2026-11-07) passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25, 2026-12-29). Realtime playback is judged from the real-time export; live playback was not recorded and measured. Not run: Freeze, buffer sizes 256 and 1024. The Audio Unit build is beta. VST3 builds: they open once LUNA has been reopened after the scan (2026-12-29), but no audio has been measured with them. |
 | LUNA | 3.x | Windows | VST3 | Tier 2 | Partial | Real-host record on a preview build, at buffer size 1024 only. Loop period and first-echo level passed, and the real-time and offline exports that were compared were sample-identical (2026-12-20). Not run: live playback recorded and measured, other buffer sizes, Freeze, save and reopen. Other real-time exports dropped short stretches, also with no plug-in inserted, for an unknown reason; use the offline export or Bounce. |
 | REAPER | 7 | Windows | VST3 | Tier 2 | Partial | Real-host record on a preview build. Loop period, first-echo level, buffer sizes 64, 512 and 2048, full-speed against 1x offline render, save and reopen, and a compressor before Rinne Input passed (2026-12-25). Not run: live playback recorded and measured, the online render, Freeze, buffer sizes 256 and 1024. |
 | Cubase Pro | 14 | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
@@ -82,7 +82,7 @@ Target: Tier 1. Current: Tier 2 for the Audio Unit builds; the VST3 builds have 
 - The real-time export dropouts seen in LUNA on Windows (next section) did not show up in this run.
 - [Third record](validation/2026-12-29-luna-3-macos.md), 2026-12-29, preview build 0.9.0-preview.5 (commit 7b0cacc9), LUNA 3.1.4.4731, scripted with a person present: the Audio Unit results are the same as in the second record. The VST3 builds did not load in the LUNA session in which they were scanned; after LUNA was reopened the plug-in window opened. No audio has been measured with them yet.
 - After an uninstall and a reinstall, LUNA marks the plug-ins, the Audio Units too, as new. Scan the new plug-ins in its plug-in settings to get them back.
-- Not run: pairing and echoes with the VST3 builds, Freeze, and buffer sizes 256 and 1024.
+- Realtime playback is judged from the real-time export. Not run: live playback recorded and measured, pairing and echoes with the VST3 builds, Freeze, and buffer sizes 256 and 1024.
 
 ### LUNA 3.x (Windows, VST3)
 
@@ -107,6 +107,7 @@ Target: Tier 1. Current: Tier 2.
 Target: Tier 1. Current: Tier 2.
 
 - [Record of 2026-12-29](validation/2026-12-29-reaper-7-macos.md), preview build 0.9.0-preview.5 (commit 7b0cacc9), REAPER 7.86 on macOS 15.6.1, scripted: both formats passed the same checks as on Windows, with the same loop period and first-echo level. An Audio Unit Rinne Input also works with a VST3 Rinne Output.
+- One passthrough export came out completely silent, dry signal included, and stayed silent with every plug-in disabled; the repeat passed. A project without Rinne hit the same thing once in this run, so it is not counted as a finding on Rinne. The cause is not known.
 - Not run: the same items as on Windows. The Audio Unit build is beta.
 
 ### Bitwig
