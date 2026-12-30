@@ -109,9 +109,9 @@ All notable user-facing changes to Rinne are recorded here. The format follows
   found is fixed, and two later records confirm it. On Windows, LUNA's real-time export sometimes dropped short
   stretches of audio, also with no plug-in inserted; the user guide recommends its offline export or Bounce. The
   statements that the loop delay does not change with buffer size or export mode, and that an export matches playback,
-  now point to the Cubase records and the LUNA records on macOS; the REAPER records back the buffer-size part only.
-  LUNA on macOS lists VST3 plug-ins only from the system folder, not from the user Library
-  where the installer puts them by default: to use the VST3 builds there, run `uninstall-macos.sh` and then
+  now point to the Cubase record of 2026-11-03 and the LUNA records on macOS; the REAPER records back the buffer-size
+  part only. LUNA on macOS lists VST3 plug-ins only from the system folder, not from the user Library where the
+  installer puts them by default: to use the VST3 builds there, run `uninstall-macos.sh` and then
   `install-macos.sh --system`, reopen LUNA, scan the plug-ins, then quit and reopen LUNA once more. LUNA finds the
   Audio Unit builds in either folder (KNOWN_ISSUES KI-14, INSTALL).
 - A play start with nothing to fade no longer holds back the first echo. When nothing of the old return is left at the
