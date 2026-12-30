@@ -129,7 +129,9 @@ needs none of this. For the VST3 builds:
 3. When the STATUS column reads "scanned" for both plug-ins, quit and reopen LUNA once more. In our test the VST3 builds
    did not load before that.
 
-After a reinstall LUNA may list the plug-ins as new, the Audio Units too: scan the new plug-ins again.
+After a reinstall LUNA may list the plug-ins as new, the Audio Units too: scan the new plug-ins again. If you installed
+with `--system`, upgrade and uninstall with `--system` too; without it, an upgrade puts a second copy in your user
+Library.
 
 <!-- END install:mac:en -->
 
@@ -183,7 +185,8 @@ LUNA 与 VST3 版本：LUNA 只列系统级文件夹 `/Library/Audio/Plug-Ins/VS
 2. 退出并重开 LUNA。在它设置里的 PLUG-INS 一页，打开 VST3 一栏的 ENABLE，再点 SCAN 一栏的 NEW PLUG-INS。
 3. 等两个插件的 STATUS 都变成「scanned」，再退出并重开一次 LUNA。不重开的话，实测 VST3 版本加载不了。
 
-重装以后，LUNA 可能把插件标为新插件，Audio Unit 也一样：再扫描一次新插件。
+重装以后，LUNA 可能把插件标为新插件，Audio Unit 也一样：再扫描一次新插件。当初用 `--system` 装的，升级和卸载也要带
+`--system`；升级时不带的话，会在用户资源库里再装一份。
 
 <!-- END install:mac:zh -->
 
