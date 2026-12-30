@@ -4,7 +4,7 @@
 
 Rinne builds for Windows (x64, VST3) and macOS (Apple Silicon, VST3 and Audio Unit). This page says what has been checked in which host, and how far. It is deliberately conservative: a host only moves up a tier when a written test record in [docs/validation/](validation/TEMPLATE.md) backs it, and a host nobody has opened is listed as waiting for its first test, not as working.
 
-Three hosts have written real-host records so far, all on preview builds and all at Tier 2. Cubase Pro 15 on Windows passed all seven acceptance items; Tier 1 waits for the same matrix on a release build. LUNA 3 has records on macOS (the Audio Unit builds only) and on Windows, and REAPER 7 has one on Windows; each covers part of the matrix. Every other host is still waiting for its first test. The macOS Audio Unit builds are beta.
+Three hosts have written real-host records so far, all on preview builds and all at Tier 2. Cubase Pro 15 on Windows passed all seven acceptance items; Tier 1 waits for the same matrix on a release build. LUNA 3 has records on macOS (audio measured with the Audio Unit builds only) and on Windows, and REAPER 7 has one on Windows and one on macOS; each covers part of the matrix. Every other host is still waiting for its first test. The macOS Audio Unit builds are beta.
 
 ## Tier definitions
 
@@ -24,7 +24,7 @@ The acceptance matrix has seven items: realtime playback, offline export, Freeze
 | Host | Version | Platform | Formats | Tier | Status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | Cubase Pro | 15 | Windows | VST3 | Tier 2 | Partial | Real-host records on two preview builds. All seven acceptance items passed (2026-11-03), and a Cubase insert effect inside the loop adds its delay to the loop delay (2026-11-07). Tier 1 needs the same matrix on a release build. |
-| LUNA | 3.x | macOS | VST3 / AU | Tier 2 | Partial | Real-host records on two preview builds, the Audio Unit builds only. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen (2026-11-07) passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25). Not run: the VST3 builds, Freeze, buffer sizes 256 and 1024. The Audio Unit build is beta. |
+| LUNA | 3.x | macOS | VST3 / AU | Tier 2 | Partial | Tier 2 rests on the Audio Unit builds only, on three preview builds. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen (2026-11-07) passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25, 2026-12-29). The VST3 builds open once LUNA has been reopened after the scan (2026-12-29), but no audio has been measured with them. Not run: Freeze, buffer sizes 256 and 1024. The Audio Unit build is beta. |
 | LUNA | 3.x | Windows | VST3 | Tier 2 | Partial | Real-host record on a preview build, at buffer size 1024 only. Loop period, first-echo level and real-time against offline export passed (2026-12-20). Not run: live playback recorded and measured, other buffer sizes, Freeze, save and reopen. The real-time export sometimes dropped short stretches, also with no plug-in inserted; use the offline export or Bounce. |
 | REAPER | 7 | Windows | VST3 | Tier 2 | Partial | Real-host record on a preview build. Loop period, first-echo level, buffer sizes 64, 512 and 2048, full-speed against 1x offline render, save and reopen, and a compressor before Rinne Input passed (2026-12-25). Not run: live playback recorded and measured, the online render, Freeze, buffer sizes 256 and 1024. |
 | Cubase Pro | 14 | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
@@ -32,7 +32,7 @@ The acceptance matrix has seven items: realtime playback, offline export, Freeze
 | Cubase Elements | 15 | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
 | Nuendo | any | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
 | Cubase Pro | 15 | macOS | VST3 / AU | — | Awaiting test | Not tested on a real host yet. |
-| REAPER | 7 | macOS | VST3 / AU | — | Awaiting test | Not tested on a real host yet. |
+| REAPER | 7 | macOS | VST3 / AU | Tier 2 | Partial | Real-host record on a preview build, both the VST3 and the Audio Unit builds. Loop period, first-echo level, buffer sizes 64, 512 and 2048, full-speed against 1x offline render, save and reopen, and a compressor before Rinne Input passed (2026-12-29). Not run: live playback recorded and measured, the online render, Freeze, buffer sizes 256 and 1024. The Audio Unit build is beta. |
 | Ableton Live | 12 | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
 | Ableton Live | 12 | macOS | VST3 / AU | — | Awaiting test | Not tested on a real host yet. |
 | Studio One | any | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
@@ -76,11 +76,13 @@ Target: Tier 1. Current: Tier 2.
 
 Target: Tier 1. Current: Tier 2, for the Audio Unit builds only.
 
-- On macOS, LUNA lists VST3 plug-ins only from the system folder `/Library/Audio/Plug-Ins/VST3`, not from the one in your user Library, and VST3 scanning is off by default (switch it on). The installer's default puts the plug-ins in your user Library, so for the VST3 build run `uninstall-macos.sh` first (so the same plug-in is not registered in two places), then `bash install-macos.sh --system`, which asks for an administrator password. A newly installed VST3 plug-in appears only after you quit and reopen LUNA and scan in its plug-in settings. The Audio Unit build is found in either place and does not need `--system`. Steps: [INSTALL](INSTALL.md#macos).
+- On macOS, LUNA lists VST3 plug-ins only from the system folder `/Library/Audio/Plug-Ins/VST3`, not from the one in your user Library, and VST3 scanning is off by default (switch it on). The installer's default puts the plug-ins in your user Library, so for the VST3 build run `uninstall-macos.sh` first (so the same plug-in is not registered in two places), then `bash install-macos.sh --system`, which asks for an administrator password. A newly installed VST3 plug-in appears only after you quit and reopen LUNA and scan in its plug-in settings; then quit and reopen LUNA once more, because until then the VST3 builds did not load. The Audio Unit build is found in either place and does not need `--system`. Steps: [INSTALL](INSTALL.md#macos).
 - The Audio Unit build is beta. [First record](validation/2026-11-07-luna-3-macos.md), 2026-11-07, preview build 0.9.0-preview.2 (commit 51bec023), LUNA 3.1.0.4581 on macOS 15.6.1: loop period, buffer sizes 64, 512 and 2048, realtime against offline export, and save and reopen passed.
 - [Second record](validation/2026-12-25-luna-3-macos.md), 2026-12-25, preview build 0.9.0-preview.4 (commit 09edda3a), LUNA 3.1.4.4731, scripted: the finding of the first record (the first echo after playback starts was 13 to 21 dB too quiet) is fixed; the first echo is now at the expected level at buffer sizes 64, 512 and 2048. The offline export, the real-time export and a track Bounce are sample-identical.
 - The real-time export dropouts seen in LUNA on Windows (next section) did not show up in this run.
-- Not run: the VST3 builds, Freeze, and buffer sizes 256 and 1024. After an uninstall and a reinstall in the same run, macOS listed the Audio Units again after about 20 seconds but LUNA did not; the cause is not known, and the check will be repeated.
+- [Third record](validation/2026-12-29-luna-3-macos.md), 2026-12-29, preview build 0.9.0-preview.5 (commit 7b0cacc9), LUNA 3.1.4.4731, scripted with a person present: the Audio Unit results are the same as in the second record. The VST3 builds did not load in the LUNA session in which they were scanned; after LUNA was reopened the plug-in window opened. No audio has been measured with them yet.
+- After an uninstall and a reinstall, LUNA marks the plug-ins, the Audio Units too, as new. Scan the new plug-ins in its plug-in settings to get them back.
+- Not run: pairing and echoes with the VST3 builds, Freeze, and buffer sizes 256 and 1024.
 
 ### LUNA 3.x (Windows, VST3)
 
@@ -100,7 +102,12 @@ Target: Tier 1. Current: Tier 2.
 - Not run: live playback recorded and measured, the online render (the one that runs the plug-ins in real-time mode), Freeze, and buffer sizes 256 and 1024.
 - The smoke tool in this repository (see [the REAPER notes](testing/REAPER.md)) is separate; it counts as development testing only and does not feed conclusions about any host.
 
-REAPER on macOS is waiting for its first record.
+### REAPER 7 (macOS, VST3 and Audio Unit)
+
+Target: Tier 1. Current: Tier 2.
+
+- [Record of 2026-12-29](validation/2026-12-29-reaper-7-macos.md), preview build 0.9.0-preview.5 (commit 7b0cacc9), REAPER 7.86 on macOS 15.6.1, scripted: both formats passed the same checks as on Windows, with the same numbers. An Audio Unit Rinne Input also works with a VST3 Rinne Output.
+- Not run: the same items as on Windows. The Audio Unit build is beta.
 
 ### Bitwig
 

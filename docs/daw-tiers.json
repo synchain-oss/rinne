@@ -55,7 +55,8 @@
       "evidence": [
         "ci:build-mac",
         "validation:docs/validation/2026-11-07-luna-3-macos.md",
-        "validation:docs/validation/2026-12-25-luna-3-macos.md"
+        "validation:docs/validation/2026-12-25-luna-3-macos.md",
+        "validation:docs/validation/2026-12-29-luna-3-macos.md"
       ],
       "checks": {
         "realtime": true,
@@ -67,8 +68,8 @@
         "loopPeriod": true
       },
       "notes": {
-        "en": "Real-host records on two preview builds, the Audio Unit builds only. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen (2026-11-07) passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25). Not run: the VST3 builds, Freeze, buffer sizes 256 and 1024. The Audio Unit build is beta.",
-        "zh": "两个预览构建上的真机记录，只测了 Audio Unit 版本。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、实时对离线导出、保存重开（2026-11-07）都通过；2026-11-07 发现的首回声偏低已修复并复测（2026-12-25）。没有测：VST3 版本、Freeze、缓冲 256 与 1024。Audio Unit 版本是 beta。"
+        "en": "Tier 2 rests on the Audio Unit builds only, on three preview builds. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen (2026-11-07) passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25, 2026-12-29). The VST3 builds open once LUNA has been reopened after the scan (2026-12-29), but no audio has been measured with them. Not run: Freeze, buffer sizes 256 and 1024. The Audio Unit build is beta.",
+        "zh": "Tier 2 只凭 Audio Unit 版本在三个预览构建上的真机记录。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、实时对离线导出、保存重开（2026-11-07）都通过；2026-11-07 发现的首回声偏低已修复并复测（2026-12-25、2026-12-29）。VST3 版本在扫描后重开 LUNA 能打开（2026-12-29），但还没有用它量过声音。没有测：Freeze、缓冲 256 与 1024。Audio Unit 版本是 beta。"
       }
     },
     {
@@ -237,22 +238,22 @@
       "versions": "7",
       "os": "macos",
       "formats": ["VST3", "AU"],
-      "tier": null,
-      "targetTier": 3,
-      "status": "awaiting-test",
-      "evidence": [],
+      "tier": 2,
+      "targetTier": 1,
+      "status": "partial",
+      "evidence": ["ci:build-mac", "validation:docs/validation/2026-12-29-reaper-7-macos.md"],
       "checks": {
         "realtime": false,
-        "offline": false,
+        "offline": true,
         "freeze": false,
-        "reopen": false,
+        "reopen": true,
         "buffers": false,
         "asioGuard": false,
-        "loopPeriod": false
+        "loopPeriod": true
       },
       "notes": {
-        "en": "Not tested on a real host yet.",
-        "zh": "尚未在真机上测试。"
+        "en": "Real-host record on a preview build, both the VST3 and the Audio Unit builds. Loop period, first-echo level, buffer sizes 64, 512 and 2048, full-speed against 1x offline render, save and reopen, and a compressor before Rinne Input passed (2026-12-29). Not run: live playback recorded and measured, the online render, Freeze, buffer sizes 256 and 1024. The Audio Unit build is beta.",
+        "zh": "预览构建上的真机记录，VST3 与 Audio Unit 版本都测了。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、全速对 1x 离线渲染、保存重开、Rinne Input 之前放压缩器都通过（2026-12-29）。没有测：录下实时播放来量、在线渲染、Freeze、缓冲 256 与 1024。Audio Unit 版本是 beta。"
       }
     },
     {

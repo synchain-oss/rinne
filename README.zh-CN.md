@@ -23,7 +23,7 @@ Rinne 读作 "RIN-neh"（两个音节），取自日文「輪廻」，与中文�
 ## 它做什么
 
 <!-- entity:begin -->
-回环（Synchain Rinne）是一对开源（GPL-3.0-or-later）音频插件——Rinne Input 与 Rinne Output——把一条混音通道插入链上两者之间的那一段变成反馈环路。Rinne Input 放在你想纳入环路的第一个插件之前（最简单：插入链第一格），承载全部调节；Rinne Output 放在你想纳入环路的最后一个插件之后、推子分隔线之上，只负责配对。两者之间的插件输出，会在你设定的环路延迟 D 之后送回 Rinne Input（D 不小于宿主的最大块长），环内插件自身的延迟另计。环路延迟不随缓冲大小和导出方式变化，这已在 Windows 上的 Cubase Pro 15 实测，Audio Unit 版本也在 macOS 上的 LUNA 实测（测试记录见 docs/validation）。反馈量从 0 开始，限制器与失控保护默认开启，紧急切断（Panic）随时切断回送。Windows 10/11（x64）上为 VST3 格式；macOS 11 及以上（Apple Silicon）上为 VST3 与 Audio Unit 格式（Audio Unit 为 beta）。目前为预发布：Windows 上的 Cubase Pro 15 在预览构建上通过了验收矩阵；Windows 与 macOS 上的 LUNA 3（macOS 只测了 Audio Unit 版本）、Windows 上的 REAPER 7 在预览构建上有部分测试记录；其他宿主尚未测试。Rinne 本身不发起任何网络连接，无需账号。
+回环（Synchain Rinne）是一对开源（GPL-3.0-or-later）音频插件——Rinne Input 与 Rinne Output——把一条混音通道插入链上两者之间的那一段变成反馈环路。Rinne Input 放在你想纳入环路的第一个插件之前（最简单：插入链第一格），承载全部调节；Rinne Output 放在你想纳入环路的最后一个插件之后、推子分隔线之上，只负责配对。两者之间的插件输出，会在你设定的环路延迟 D 之后送回 Rinne Input（D 不小于宿主的最大块长），环内插件自身的延迟另计。环路延迟不随缓冲大小和导出方式变化，这已在 Windows 上的 Cubase Pro 15 实测，Audio Unit 版本也在 macOS 上的 LUNA 实测（测试记录见 docs/validation）。反馈量从 0 开始，限制器与失控保护默认开启，紧急切断（Panic）随时切断回送。Windows 10/11（x64）上为 VST3 格式；macOS 11 及以上（Apple Silicon）上为 VST3 与 Audio Unit 格式（Audio Unit 为 beta）。目前为预发布：Windows 上的 Cubase Pro 15 在预览构建上通过了验收矩阵；Windows 与 macOS 上的 REAPER 7 和 LUNA 3（macOS 上的 LUNA 只测了 Audio Unit 版本）在预览构建上有部分测试记录；其他宿主尚未测试。Rinne 本身不发起任何网络连接，无需账号。
 <!-- entity:end -->
 
 环路里的延迟、失真、均衡或混响，每一圈都会再被听到一次。环路延迟是固定的样本数，两个插件也都不向宿主上报插件延迟。回送路径上有一条安全链，对信号限幅、清理。
@@ -66,7 +66,7 @@ Rinne Input 之前也可以放插件：它们只处理一次原声，不在环�
 | 宿主 | 版本 | 平台 | 格式 | 等级 | 状态 | 备注 |
 | --- | --- | --- | --- | --- | --- | --- |
 | Cubase Pro | 15 | Windows | VST3 | Tier 2 | 部分验证 | 两个预览构建上的真机记录。七项验收全部通过（2026-11-03），环内的 Cubase 自带插入效果器把它的延迟叠加到环路延迟上（2026-11-07）。升到 Tier 1 要在发布构建上重做同一套矩阵。 |
-| LUNA | 3.x | macOS | VST3 / AU | Tier 2 | 部分验证 | 两个预览构建上的真机记录，只测了 Audio Unit 版本。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、实时对离线导出、保存重开（2026-11-07）都通过；2026-11-07 发现的首回声偏低已修复并复测（2026-12-25）。没有测：VST3 版本、Freeze、缓冲 256 与 1024。Audio Unit 版本是 beta。 |
+| LUNA | 3.x | macOS | VST3 / AU | Tier 2 | 部分验证 | Tier 2 只凭 Audio Unit 版本在三个预览构建上的真机记录。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、实时对离线导出、保存重开（2026-11-07）都通过；2026-11-07 发现的首回声偏低已修复并复测（2026-12-25、2026-12-29）。VST3 版本在扫描后重开 LUNA 能打开（2026-12-29），但还没有用它量过声音。没有测：Freeze、缓冲 256 与 1024。Audio Unit 版本是 beta。 |
 | LUNA | 3.x | Windows | VST3 | Tier 2 | 部分验证 | 预览构建上的真机记录，只测了缓冲 1024。环路周期、首回声电平、实时对离线导出都通过（2026-12-20）。没有测：录下实时播放来量、其他缓冲、Freeze、保存重开。实时导出有时会丢段，不插插件也会，建议用离线导出或 Bounce。 |
 | REAPER | 7 | Windows | VST3 | Tier 2 | 部分验证 | 预览构建上的真机记录。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、全速对 1x 离线渲染、保存重开、Rinne Input 之前放压缩器都通过（2026-12-25）。没有测：录下实时播放来量、在线渲染、Freeze、缓冲 256 与 1024。 |
 | Cubase Pro | 14 | Windows | VST3 | — | 待实测 | 尚未在真机上测试。 |
@@ -74,7 +74,7 @@ Rinne Input 之前也可以放插件：它们只处理一次原声，不在环�
 | Cubase Elements | 15 | Windows | VST3 | — | 待实测 | 尚未在真机上测试。 |
 | Nuendo | any | Windows | VST3 | — | 待实测 | 尚未在真机上测试。 |
 | Cubase Pro | 15 | macOS | VST3 / AU | — | 待实测 | 尚未在真机上测试。 |
-| REAPER | 7 | macOS | VST3 / AU | — | 待实测 | 尚未在真机上测试。 |
+| REAPER | 7 | macOS | VST3 / AU | Tier 2 | 部分验证 | 预览构建上的真机记录，VST3 与 Audio Unit 版本都测了。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、全速对 1x 离线渲染、保存重开、Rinne Input 之前放压缩器都通过（2026-12-29）。没有测：录下实时播放来量、在线渲染、Freeze、缓冲 256 与 1024。Audio Unit 版本是 beta。 |
 | Ableton Live | 12 | Windows | VST3 | — | 待实测 | 尚未在真机上测试。 |
 | Ableton Live | 12 | macOS | VST3 / AU | — | 待实测 | 尚未在真机上测试。 |
 | Studio One | any | Windows | VST3 | — | 待实测 | 尚未在真机上测试。 |
@@ -93,7 +93,7 @@ Rinne Input 之前也可以放插件：它们只处理一次原声，不在环�
 | Rosetta hosts | any | macOS | VST3 / AU | 不支持 | 不支持 | 不支持：宿主必须原生运行。 |
 <!-- END gen:daw-tiers:zh -->
 
-只有 [docs/validation/](docs/validation/TEMPLATE.md) 里有书面测试记录，等级才会上调。目前的记录都来自预览构建：Windows 上的 Cubase Pro 15 与 REAPER 7、Windows 与 macOS 上的 LUNA 3（macOS 只测了 Audio Unit 版本）处于 Tier 2。其余宿主都还在等第一次测试，macOS 的 Audio Unit 版本是 beta。等级定义和各宿主的说明见 [DAW_COMPATIBILITY](docs/DAW_COMPATIBILITY.md)（英文）。
+只有 [docs/validation/](docs/validation/TEMPLATE.md) 里有书面测试记录，等级才会上调。目前的记录都来自预览构建：Windows 上的 Cubase Pro 15、Windows 与 macOS 上的 REAPER 7 和 LUNA 3（macOS 上的 LUNA 只测了 Audio Unit 版本）处于 Tier 2。其余宿主都还在等第一次测试，macOS 的 Audio Unit 版本是 beta。等级定义和各宿主的说明见 [DAW_COMPATIBILITY](docs/DAW_COMPATIBILITY.md)（英文）。
 
 ## 安装
 

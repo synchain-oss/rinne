@@ -114,7 +114,8 @@ If macOS says it cannot verify the plug-in, do not click "Move to Trash": click 
 
 LUNA and the VST3 builds: LUNA lists VST3 plug-ins only from the system folder `/Library/Audio/Plug-Ins/VST3`, not from
 your user Library, where step 4 puts them. Run the uninstaller first, so the same plug-in is not registered in two
-places, then install system-wide; the installer asks for an administrator password. The Audio Unit builds are found
+places, then install system-wide; the installer asks for an administrator password. Reopen LUNA, scan in its plug-in
+settings, then quit and reopen LUNA once more: the VST3 builds did not load before that. The Audio Unit builds are found
 in either place, so using only those in LUNA needs none of this.
 
 ```sh
@@ -162,7 +163,8 @@ Intel Mac 与 GarageBand。
 如果 macOS 提示无法验证插件，不要点「移到废纸篓」：点「完成」，执行第 4 步后重试。
 
 LUNA 与 VST3 版本：LUNA 只列系统级文件夹 `/Library/Audio/Plug-Ins/VST3` 里的 VST3 插件，不列用户资源库里的（第 4 步装到的就是用户
-资源库）。先运行卸载脚本，免得同一个插件在两处各登记一次，再装到系统级；安装脚本会要管理员密码。Audio Unit 版本在两处都能被
+资源库）。先运行卸载脚本，免得同一个插件在两处各登记一次，再装到系统级；安装脚本会要管理员密码。装好后重开 LUNA，到它的插件设置里
+扫描，扫描完再退出并重开一次：不重开的话，实测 VST3 版本加载不了。Audio Unit 版本在两处都能被
 找到，所以在 LUNA 里只用 Audio Unit 版本的话，这些都不需要。
 
 ```sh

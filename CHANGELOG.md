@@ -104,9 +104,9 @@ All notable user-facing changes to Rinne are recorded here. The format follows
   now treated as 0: the dry signal is unchanged and the return is 0 (it used to give the return its maximum gain).
 - Host compatibility now rests on written real-host records. Cubase Pro 15 on Windows has records from two preview
   builds (all seven acceptance items passed; a Cubase insert effect between the two ends is inside the loop and adds
-  its delay to D). LUNA 3 has partial records on macOS (the Audio Unit builds) and on Windows, and REAPER 7 on Windows.
-  All four rows move to Tier 2. The quiet first echo that the first LUNA record found is fixed, and the second record
-  confirms it. On Windows, LUNA's real-time export sometimes dropped short stretches of audio, also with no plug-in
+  its delay to D). LUNA 3 has partial records on macOS (the Audio Unit builds) and on Windows, and REAPER 7 on Windows
+  and on macOS (VST3 and Audio Unit). All five rows move to Tier 2. The quiet first echo that the first LUNA record
+  found is fixed, and two later records confirm it. On Windows, LUNA's real-time export sometimes dropped short stretches of audio, also with no plug-in
   inserted; the user guide recommends its offline export or Bounce. The statements that the loop delay does not change
   with buffer size or export mode, and that an export matches playback, now point to these records. LUNA lists VST3
   plug-ins only from the system folder, not from the user Library where the installer puts them by default: to use the
