@@ -370,3 +370,12 @@ Output 看不到 Input 的环路开关，「环路关闭」不会触发这句；
 | `out.hint.unpaired`（改） | Output 页脚提示，没配上时 | 先把 Rinne Input 插在本轨要进环路的插件之前 | First insert Rinne Input before the loop’s plug-ins | Insérez Rinne Input avant les plug-ins de la boucle | 说位置，不说格号；一行放得下 |
 | `tour.in.step1.body`（改） | Input 导览第 1 步 | 只改第一句 | 只改第二句 | Placée avant le premier plug-in de la boucle (le plus simple : premier slot d’insert), elle relit ce qu’envoie la fin de la boucle et le mélange au signal sec. | 与规则页第 1 条同一说法 |
 | `rules.r1.body`（改） | 规则页第 1 条 | 见 USER_GUIDE.zh-CN | 见 hard-rules.i18n.json | 见 hard-rules.i18n.json | 首句改位置，末句补「Input 之前的插件」 |
+
+## 追加：插入链示意图的「推子」与滤波关闭时的取值（改动的 fr，待抽检）
+
+Mac 上看三语截图时提出。中文界面的示意图写着英文「FADER」，同一屏的提示写的是「推子」；法语界面里两个滤波旋钮关闭时写着英文「Off」，同一页的限制器写的是「Désactivé」。fr 登记在 `web/i18n/fr-review/input.json`（状态「待抽检」），抽检通过后从那里删掉。
+
+| key | 位置 | 中文 | English | Français | 说明 |
+|---|---|---|---|---|---|
+| `common.chain.fader`（改） | 插入链示意图，推子竖线下 | 推子 | 不变（Fader） | 不变（Fader） | 与「推子前」「推子分隔线」同词 |
+| `in.tone.off`（改） | Input 回送音色，低切、高切关闭时的取值 | 不变（关） | 不变（Off） | Désactivé | 与 `in.lim.offNote` 同词；coupe-bas、coupe-haut 都是阳性 |

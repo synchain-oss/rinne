@@ -53,7 +53,7 @@ export default {
         // 链图、页脚与缩放
         "common.chain.in": "IN",
         "common.chain.out": "OUT",
-        "common.chain.fader": "FADER",
+        "common.chain.fader": "推子",
         "common.footer.version": "v{v}",
         "common.footer.aboutTip": "关于与许可",
         "common.footer.helpTip": "重看使用规则与引导",
