@@ -571,7 +571,7 @@ export default {
         "in.tone.eyebrowTip": "Retour uniquement ; le signal sec n’est pas affecté",
         "in.tone.lowcut": "Coupe-bas",
         "in.tone.highcut": "Coupe-haut",
-        "in.tone.off": "Off",
+        "in.tone.off": "Désactivé",
         "in.tone.polarity": "Ø Inv. polarité",
         // in.safety
         "in.safety.eyebrow": "Sécurité",

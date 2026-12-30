@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// 插入链示意：一排 6 个槽，第 1 槽写 IN，推子竖线前最后一槽（虚线）写 OUT，竖线写 FADER。
+// 插入链示意：一排 6 个槽，第 1 槽写 IN，推子竖线前最后一槽（虚线）写 OUT，竖线下写「推子」。
 // 告诉用户 Rinne Input 放链首、Rinne Output 放推子前的最后一格。
 //
 // 状态：
@@ -16,6 +16,8 @@ import { el, svg } from "./dom.js";
 export const CHAIN_SLOTS = Object.freeze([0, 21, 42, 63, 84, 114]);
 /** 推子竖线的 x。 */
 export const CHAIN_FADER_X = 108;
+/** 推子竖线的下端 y。标签写在它下面，两者之间至少留 1 px（smoke-fit-shared-page 三语都量）。 */
+const FADER_END = 17;
 
 const IN_SLOT = 0;
 const OUT_SLOT = 4;
@@ -74,14 +76,16 @@ export function createChainDiagram(o = {}) {
                     );
                 }
             });
-            kids.push(svg("line", { class: "rn-chain__fader", x1: CHAIN_FADER_X, y1: 0, x2: CHAIN_FADER_X, y2: 21 }));
+            kids.push(
+                svg("line", { class: "rn-chain__fader", x1: CHAIN_FADER_X, y1: 0, x2: CHAIN_FADER_X, y2: FADER_END }),
+            );
             kids.push(
                 svg(
                     "text",
                     {
                         class: "rn-chain__faderLabel",
                         x: CHAIN_FADER_X,
-                        y: height === 25 ? 25 : 30,
+                        y: height === 25 ? 26 : 30,
                         "text-anchor": "middle",
                     },
                     t("common.chain.fader"),

@@ -131,6 +131,9 @@ All notable user-facing changes to Rinne are recorded here. The format follows
   really is muted, the line now names the causes Rinne Output can see: Panic, a safety cut, or Rinne Input bypassed by
   the host.
 - While both ends are in place and only waiting for audio, the footer no longer asks you to insert the other end.
+- In the small insert-chain picture, the fader line no longer runs into the label below it. In the Chinese interface
+  the label is now in Chinese instead of "FADER", and in the French interface the two return filters read "Désactivé"
+  instead of "Off" when they are off.
 - The return no longer drops out and fades back in when nothing about the loop's segment changed: when a smart default
   claim is confirmed (for example by the first project save), when one end is re-prepared at the same sample rate, or
   when both ends resume after being stopped. The stream carries on sample for sample; after a long stop only the
