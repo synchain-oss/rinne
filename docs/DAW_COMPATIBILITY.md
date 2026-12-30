@@ -24,8 +24,8 @@ The acceptance matrix has seven items: realtime playback, offline export, Freeze
 | Host | Version | Platform | Formats | Tier | Status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | Cubase Pro | 15 | Windows | VST3 | Tier 2 | Partial | Real-host records on two preview builds. All seven acceptance items passed (2026-11-03), and a Cubase insert effect inside the loop adds its delay to the loop delay (2026-11-07). Tier 1 needs the same matrix on a release build. |
-| LUNA | 3.x | macOS | VST3 / AU | Tier 2 | Partial | Tier 2 rests on the Audio Unit builds only, on three preview builds. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen (2026-11-07) passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25, 2026-12-29). The VST3 builds open once LUNA has been reopened after the scan (2026-12-29), but no audio has been measured with them. Not run: Freeze, buffer sizes 256 and 1024. The Audio Unit build is beta. |
-| LUNA | 3.x | Windows | VST3 | Tier 2 | Partial | Real-host record on a preview build, at buffer size 1024 only. Loop period, first-echo level and real-time against offline export passed (2026-12-20). Not run: live playback recorded and measured, other buffer sizes, Freeze, save and reopen. The real-time export sometimes dropped short stretches, also with no plug-in inserted; use the offline export or Bounce. |
+| LUNA | 3.x | macOS | AU | Tier 2 | Partial | Audio Unit builds only; the VST3 builds have no tier here yet. Real-host records on three preview builds. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen (2026-11-07) passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25, 2026-12-29). Not run: Freeze, buffer sizes 256 and 1024. The Audio Unit build is beta. VST3 builds: they open once LUNA has been reopened after the scan (2026-12-29), but no audio has been measured with them. |
+| LUNA | 3.x | Windows | VST3 | Tier 2 | Partial | Real-host record on a preview build, at buffer size 1024 only. Loop period and first-echo level passed, and the real-time and offline exports that were compared were sample-identical (2026-12-20). Not run: live playback recorded and measured, other buffer sizes, Freeze, save and reopen. Other real-time exports dropped short stretches, also with no plug-in inserted, for an unknown reason; use the offline export or Bounce. |
 | REAPER | 7 | Windows | VST3 | Tier 2 | Partial | Real-host record on a preview build. Loop period, first-echo level, buffer sizes 64, 512 and 2048, full-speed against 1x offline render, save and reopen, and a compressor before Rinne Input passed (2026-12-25). Not run: live playback recorded and measured, the online render, Freeze, buffer sizes 256 and 1024. |
 | Cubase Pro | 14 | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
 | Cubase Artist | 15 | Windows | VST3 | — | Awaiting test | Not tested on a real host yet. |
@@ -57,7 +57,7 @@ The table is generated from `docs/daw-tiers.json`; do not edit it by hand.
 
 - **CI evidence** means the continuous-integration jobs passed on the build: the Windows job builds, runs the tests and pluginval at strictness 5 without a GUI; the macOS job also runs auval on both Audio Units, checks the bundle identity and instantiates the Audio Units in an out-of-process host. None of this loads Rinne into a DAW, so none of it says anything about how a DAW treats the pair.
 - **A validation record** is a dated file in `docs/validation/` made from the template, with the host, system, build commit and the result of each acceptance item. Only these records can lift a host to Tier 1 or Tier 2.
-- **A record can come from a scripted run**: a script operates the real host, with the packaged build, and the files it exports are measured. The record then says so. Nothing in such a run was judged by ear or by eye.
+- **A record can come from a scripted run**: a script operates the real host, with the packaged build, and the files it exports are measured. The record then says so. The measured items in such a run are not judged by ear or by eye; where a person also listened or looked, the record marks it.
 - **Development testing** in a host (probe runs, runs of the smoke tool in this repository) informs the design but is not an acceptance record and does not move a tier.
 
 ## Per-host notes
@@ -74,7 +74,7 @@ Target: Tier 1. Current: Tier 2.
 
 ### LUNA 3.x (macOS, VST3 and Audio Unit)
 
-Target: Tier 1. Current: Tier 2, for the Audio Unit builds only.
+Target: Tier 1. Current: Tier 2 for the Audio Unit builds; the VST3 builds have no tier yet.
 
 - On macOS, LUNA lists VST3 plug-ins only from the system folder `/Library/Audio/Plug-Ins/VST3`, not from the one in your user Library, and VST3 scanning is off by default (switch it on). The installer's default puts the plug-ins in your user Library, so for the VST3 build run `uninstall-macos.sh` first (so the same plug-in is not registered in two places), then `bash install-macos.sh --system`, which asks for an administrator password. A newly installed VST3 plug-in appears only after you quit and reopen LUNA and scan in its plug-in settings; then quit and reopen LUNA once more, because until then the VST3 builds did not load. The Audio Unit build is found in either place and does not need `--system`. Steps: [INSTALL](INSTALL.md#macos).
 - The Audio Unit build is beta. [First record](validation/2026-11-07-luna-3-macos.md), 2026-11-07, preview build 0.9.0-preview.2 (commit 51bec023), LUNA 3.1.0.4581 on macOS 15.6.1: loop period, buffer sizes 64, 512 and 2048, realtime against offline export, and save and reopen passed.
@@ -106,7 +106,7 @@ Target: Tier 1. Current: Tier 2.
 
 Target: Tier 1. Current: Tier 2.
 
-- [Record of 2026-12-29](validation/2026-12-29-reaper-7-macos.md), preview build 0.9.0-preview.5 (commit 7b0cacc9), REAPER 7.86 on macOS 15.6.1, scripted: both formats passed the same checks as on Windows, with the same numbers. An Audio Unit Rinne Input also works with a VST3 Rinne Output.
+- [Record of 2026-12-29](validation/2026-12-29-reaper-7-macos.md), preview build 0.9.0-preview.5 (commit 7b0cacc9), REAPER 7.86 on macOS 15.6.1, scripted: both formats passed the same checks as on Windows, with the same loop period and first-echo level. An Audio Unit Rinne Input also works with a VST3 Rinne Output.
 - Not run: the same items as on Windows. The Audio Unit build is beta.
 
 ### Bitwig

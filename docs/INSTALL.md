@@ -113,15 +113,23 @@ Unlock first, then open your DAW. Requirements: macOS 11 or later on an Apple Si
 If macOS says it cannot verify the plug-in, do not click "Move to Trash": click "Done", run step 4 and try again.
 
 LUNA and the VST3 builds: LUNA lists VST3 plug-ins only from the system folder `/Library/Audio/Plug-Ins/VST3`, not from
-your user Library, where step 4 puts them. Run the uninstaller first, so the same plug-in is not registered in two
-places, then install system-wide; the installer asks for an administrator password. Reopen LUNA, scan in its plug-in
-settings, then quit and reopen LUNA once more: the VST3 builds did not load before that. The Audio Unit builds are found
-in either place, so using only those in LUNA needs none of this.
+your user Library, where step 4 puts them. The Audio Unit builds are found in either place, so using only those in LUNA
+needs none of this. For the VST3 builds:
 
-```sh
-bash ~/Downloads/Rinne/uninstall-macos.sh
-bash ~/Downloads/Rinne/install-macos.sh --system
-```
+1. Uninstall, so the same plug-in is not registered in two places, then install system-wide. The installer asks for an
+   administrator password.
+
+   ```sh
+   bash ~/Downloads/Rinne/uninstall-macos.sh
+   bash ~/Downloads/Rinne/install-macos.sh --system
+   ```
+
+2. Quit and reopen LUNA. On the PLUG-INS page of its settings, turn on ENABLE under VST3, then click NEW PLUG-INS under
+   SCAN.
+3. When the STATUS column reads "scanned" for both plug-ins, quit and reopen LUNA once more. In our test the VST3 builds
+   did not load before that.
+
+After a reinstall LUNA may list the plug-ins as new, the Audio Units too: scan the new plug-ins again.
 
 <!-- END install:mac:en -->
 
@@ -163,14 +171,19 @@ Intel Mac 与 GarageBand。
 如果 macOS 提示无法验证插件，不要点「移到废纸篓」：点「完成」，执行第 4 步后重试。
 
 LUNA 与 VST3 版本：LUNA 只列系统级文件夹 `/Library/Audio/Plug-Ins/VST3` 里的 VST3 插件，不列用户资源库里的（第 4 步装到的就是用户
-资源库）。先运行卸载脚本，免得同一个插件在两处各登记一次，再装到系统级；安装脚本会要管理员密码。装好后重开 LUNA，到它的插件设置里
-扫描，扫描完再退出并重开一次：不重开的话，实测 VST3 版本加载不了。Audio Unit 版本在两处都能被
-找到，所以在 LUNA 里只用 Audio Unit 版本的话，这些都不需要。
+资源库）。Audio Unit 版本在两处都能被找到，所以在 LUNA 里只用 Audio Unit 版本的话，这些都不需要。要用 VST3 版本：
 
-```sh
-bash ~/Downloads/Rinne/uninstall-macos.sh
-bash ~/Downloads/Rinne/install-macos.sh --system
-```
+1. 先卸载，免得同一个插件在两处各登记一次，再装到系统级。安装脚本会要管理员密码。
+
+   ```sh
+   bash ~/Downloads/Rinne/uninstall-macos.sh
+   bash ~/Downloads/Rinne/install-macos.sh --system
+   ```
+
+2. 退出并重开 LUNA。在它设置里的 PLUG-INS 一页，打开 VST3 一栏的 ENABLE，再点 SCAN 一栏的 NEW PLUG-INS。
+3. 等两个插件的 STATUS 都变成「scanned」，再退出并重开一次 LUNA。不重开的话，实测 VST3 版本加载不了。
+
+重装以后，LUNA 可能把插件标为新插件，Audio Unit 也一样：再扫描一次新插件。
 
 <!-- END install:mac:zh -->
 

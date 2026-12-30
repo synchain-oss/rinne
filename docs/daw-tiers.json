@@ -48,7 +48,7 @@
       "host": "LUNA",
       "versions": "3.x",
       "os": "macos",
-      "formats": ["VST3", "AU"],
+      "formats": ["AU"],
       "tier": 2,
       "targetTier": 1,
       "status": "partial",
@@ -68,8 +68,8 @@
         "loopPeriod": true
       },
       "notes": {
-        "en": "Tier 2 rests on the Audio Unit builds only, on three preview builds. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen (2026-11-07) passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25, 2026-12-29). The VST3 builds open once LUNA has been reopened after the scan (2026-12-29), but no audio has been measured with them. Not run: Freeze, buffer sizes 256 and 1024. The Audio Unit build is beta.",
-        "zh": "Tier 2 只凭 Audio Unit 版本在三个预览构建上的真机记录。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、实时对离线导出、保存重开（2026-11-07）都通过；2026-11-07 发现的首回声偏低已修复并复测（2026-12-25、2026-12-29）。VST3 版本在扫描后重开 LUNA 能打开（2026-12-29），但还没有用它量过声音。没有测：Freeze、缓冲 256 与 1024。Audio Unit 版本是 beta。"
+        "en": "Audio Unit builds only; the VST3 builds have no tier here yet. Real-host records on three preview builds. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen (2026-11-07) passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25, 2026-12-29). Not run: Freeze, buffer sizes 256 and 1024. The Audio Unit build is beta. VST3 builds: they open once LUNA has been reopened after the scan (2026-12-29), but no audio has been measured with them.",
+        "zh": "只指 Audio Unit 版本，VST3 版本在这里还没有等级。三个预览构建上的真机记录。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、实时对离线导出、保存重开（2026-11-07）都通过；2026-11-07 发现的首回声偏低已修复并复测（2026-12-25、2026-12-29）。没有测：Freeze、缓冲 256 与 1024。Audio Unit 版本是 beta。VST3 版本：扫描后重开 LUNA 能打开（2026-12-29），但还没有用它量过声音。"
       }
     },
     {
@@ -91,8 +91,8 @@
         "loopPeriod": true
       },
       "notes": {
-        "en": "Real-host record on a preview build, at buffer size 1024 only. Loop period, first-echo level and real-time against offline export passed (2026-12-20). Not run: live playback recorded and measured, other buffer sizes, Freeze, save and reopen. The real-time export sometimes dropped short stretches, also with no plug-in inserted; use the offline export or Bounce.",
-        "zh": "预览构建上的真机记录，只测了缓冲 1024。环路周期、首回声电平、实时对离线导出都通过（2026-12-20）。没有测：录下实时播放来量、其他缓冲、Freeze、保存重开。实时导出有时会丢段，不插插件也会，建议用离线导出或 Bounce。"
+        "en": "Real-host record on a preview build, at buffer size 1024 only. Loop period and first-echo level passed, and the real-time and offline exports that were compared were sample-identical (2026-12-20). Not run: live playback recorded and measured, other buffer sizes, Freeze, save and reopen. Other real-time exports dropped short stretches, also with no plug-in inserted, for an unknown reason; use the offline export or Bounce.",
+        "zh": "预览构建上的真机记录，只测了缓冲 1024。环路周期、首回声电平都通过，拿来对拍的实时导出与离线导出逐样本相同（2026-12-20）。没有测：录下实时播放来量、其他缓冲、Freeze、保存重开。另一些实时导出丢了段，不插插件也会，原因不明，建议用离线导出或 Bounce。"
       }
     },
     {
