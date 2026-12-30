@@ -6,7 +6,8 @@
 //   ② 夹具登记的「最坏串」（最长的消息、带占位符的最长取值、各状态的标签）确实上屏了，防止量了个空；
 //   ③ 界面上不得出现裸词条键、没替换的占位符、null / undefined（文字与 title、aria-label 都查）；
 //   ④ 插入链示意图：推子竖线与下面的标签不相碰，至少隔 1 px；
-//   ⑤ 坏样例：夹具的 ?defect=overflow / clip / rawkey / placeholder 必须被上面各项抓出来（量尺本身可信）。
+//   ⑤ 坏样例：夹具的 ?defect=overflow / longmsg / clip / rawkey / placeholder，以及本文件直接改页面做出的
+//     「最坏串没上屏」「竖线离标签太近」，必须被上面各项抓出来（量尺本身可信）。
 // 浏览器缺失时整套跳过（退出码 2），不是通过。本机同时只能有一个浏览器冒烟。
 //
 // 用法：node web-preview/tests/smoke-fit-shared-page.mjs [仓库根]
@@ -134,7 +135,7 @@ try {
                 `坏样例 ${d.defect}（${d.role}/${d.scene.id}）不应出现 ${d.never.join("、")}，实得 ${JSON.stringify([...got])}`,
             );
     }
-    // 推子竖线拉长到压住标签：每张图都必须量得出
+    // 把每张图的推子竖线拉长到离标签只剩 0.5 px：没有碰上，但不足 1 px，每张图都必须判为太近
     for (const lang of LANGS) {
         await openScene(
             page,
@@ -144,16 +145,16 @@ try {
             lang,
             SCENES.find((x) => x.id === "chain"),
         );
+        const before = await page.eval(FADER_GAPS);
         await page.eval(
-            `document.querySelectorAll(".rn-chain").forEach((c) => {
-                const y = Number(c.querySelector(".rn-chain__faderLabel").getAttribute("y"));
-                c.querySelector(".rn-chain__fader").setAttribute("y2", String(y - 4));
-            })`,
+            `((gaps) => document.querySelectorAll(".rn-chain__fader").forEach((line, i) =>
+                line.setAttribute("y2", String(Number(line.getAttribute("y2")) + gaps[i] - 0.5)),
+            ))(${JSON.stringify(before)})`,
         );
         const gaps = await page.eval(FADER_GAPS);
         run.check(
-            gaps.length > 0 && gaps.every((v) => v < FADER_GAP_MIN),
-            `坏样例 竖线压住标签（${lang}）：应量出间距不足，实得 ${JSON.stringify(gaps)}`,
+            gaps.length > 0 && gaps.every((v) => v > 0 && v < FADER_GAP_MIN),
+            `坏样例 竖线离标签 0.5 px（${lang}）：应量出间距不足，实得 ${JSON.stringify(gaps)}`,
         );
     }
     // 裸键、没替换的占位符：必须被扫出来
