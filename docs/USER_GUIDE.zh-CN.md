@@ -110,7 +110,7 @@ Rinne Output 没有旋钮。它显示组、配对指示灯、轨道名，以及�
 
 ## 环路延迟 D
 
-D 是固定的样本数。环路延迟不随缓冲大小和导出方式变化（已在 Windows 上的 Cubase Pro 15 和 macOS 上 LUNA 的 Audio Unit 版本实测，见[宿主兼容性](DAW_COMPATIBILITY.md)），两个插件也都不向宿主上报延迟，所以宿主不会对环路做补偿。
+D 是固定的样本数。环路延迟不随缓冲大小和导出方式变化（已在 Windows 上的 Cubase Pro 15 和 macOS 上 LUNA 的 Audio Unit 版本实测；Windows 与 macOS 上的 REAPER 7 只测了缓冲大小；见[宿主兼容性](DAW_COMPATIBILITY.md)），两个插件也都不向宿主上报延迟，所以宿主不会对环路做补偿。
 
 - **最小值。** D 不能低于「宿主声明的最大块长」和「本会话见过的最大块长」中较大的一个。「最小」标记会显示它；它随缓冲设置变化，Cubase 的 ASIO-Guard 会抬高它。设得更小时，Rinne 按最小值运行，并显示「实际」。
 - **总延迟。** 环路时间是 D 加上环路里每个插件的延迟（界面上写作「总延迟 = D + 环内插件延迟」）。
@@ -161,7 +161,13 @@ Rinne Input 插在第一格，或你想放进环路的第一个插件之前。Ri
 
 ### LUNA
 
-LUNA 默认没有启用 VST3 扫描，想用 VST3 版本要先把它打开。LUNA 只列系统级文件夹里的 VST3，所以要用 `install-macos.sh --system` 安装（按默认方式装过的，先运行 `uninstall-macos.sh`），步骤见 [INSTALL](INSTALL.md#macos)。也可以用 Audio Unit 版本（beta），它不需要 `--system`。LUNA 有第一份 Audio Unit 版本的部分测试记录，仍有一个发现未解决：见[宿主兼容性](DAW_COMPATIBILITY.md)。
+LUNA 默认没有启用 VST3 扫描，想用 VST3 版本要先把它打开。在 macOS 上，LUNA 只列系统级文件夹里的 VST3，所以要用 `install-macos.sh --system` 安装（按默认方式装过的，先运行 `uninstall-macos.sh`），再退出并重开 LUNA，到它的插件设置里扫描，扫描完再退出并重开一次（不重开的话，实测 VST3 版本加载不了）；安装步骤见 [INSTALL](INSTALL.md#macos)。也可以用 Audio Unit 版本（beta），它不需要 `--system`。更新或重装以后，LUNA 可能把插件标为新插件：到它的插件设置里扫描一次新插件。LUNA 在 macOS（Audio Unit 版本）和 Windows 上都有部分测试记录：见[宿主兼容性](DAW_COMPATIBILITY.md)。
+
+我们在 Windows 上测到，LUNA 的实时导出有时会丢掉几小段声音，不插插件也会，原因还不清楚。请用离线导出或 Bounce。
+
+### REAPER
+
+REAPER 7 在 Windows（VST3）和 macOS（VST3 与 Audio Unit）上都有部分测试记录：见[宿主兼容性](DAW_COMPATIBILITY.md)。
 
 ### 其他宿主
 
