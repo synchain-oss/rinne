@@ -68,8 +68,8 @@
         "loopPeriod": true
       },
       "notes": {
-        "en": "Audio Unit builds only; the VST3 builds have no tier here yet. Real-host records on three preview builds. Loop period, first-echo level, buffer sizes 64, 512 and 2048, real-time against offline export, and save and reopen (2026-11-07) passed; the quiet first echo found on 2026-11-07 is fixed and retested (2026-12-25, 2026-12-29). Realtime playback is judged from the real-time export; live playback was not recorded and measured. Not run: Freeze, buffer sizes 256 and 1024. The Audio Unit build is beta. VST3 builds: they open once LUNA has been reopened after the scan (2026-12-29), but no audio has been measured with them.",
-        "zh": "只指 Audio Unit 版本，VST3 版本在这里还没有等级。三个预览构建上的真机记录。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、实时对离线导出、保存重开（2026-11-07）都通过；2026-11-07 发现的首回声偏低已修复并复测（2026-12-25、2026-12-29）。实时播放按实时导出的结果判，没有把实时播放录下来量。没有测：Freeze、缓冲 256 与 1024。Audio Unit 版本是 beta。VST3 版本：扫描后重开 LUNA 能打开（2026-12-29），但还没有用它量过声音。"
+        "en": "Audio Unit builds only; the VST3 builds have no tier here yet. Real-host records on three preview builds. Loop period, first-echo level, buffer sizes 64, 512 and 2048, and real-time against offline export passed (2026-12-25, 2026-12-29); the first echo was too quiet on 2026-11-07 and has been fixed since. Save and reopen passed on 2026-11-07. Realtime playback is judged from the real-time export; live playback was not recorded and measured. Not run: Freeze, buffer sizes 256 and 1024. The Audio Unit build is beta. VST3 builds: they open once LUNA has been reopened after the scan (2026-12-29), but no audio has been measured with them.",
+        "zh": "只指 Audio Unit 版本，VST3 版本在这里还没有等级。三个预览构建上的真机记录。环路周期、首回声电平、64 / 512 / 2048 三档缓冲、实时对离线导出都通过（2026-12-25、2026-12-29）；2026-11-07 时首回声偏低，之后已修复。保存重开在 2026-11-07 通过。实时播放按实时导出的结果判，没有把实时播放录下来量。没有测：Freeze、缓冲 256 与 1024。Audio Unit 版本是 beta。VST3 版本：扫描后重开 LUNA 能打开（2026-12-29），但还没有用它量过声音。"
       }
     },
     {
