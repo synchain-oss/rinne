@@ -52,7 +52,7 @@ const RULE_TEXT = {
     fr: [
         {
             lead: "Placement",
-            body: "Placez Rinne Input avant le premier plug-in voulu dans la boucle (le plus simple : premier slot d’insert). Placez Rinne Output après le dernier plug-in voulu dans la boucle et au-dessus de la séparation du fader (le plus simple : dernier slot pré-fader ; si votre hôte n’a pas de section pré-fader, dernier slot d’insert). Tout plug-in situé entre les deux — y compris les effets d’insert propres à l’hôte — est dans la boucle, et sa propre latence s’ajoute au délai de boucle D ; les plug-ins avant Input (ils ne traitent le signal sec qu’une fois), les plug-ins après Output, le fader, le panoramique et les envois n’y sont pas.",
+            body: "Placez Rinne Input avant le premier plug-in à inclure dans la boucle (le plus simple : premier slot d’insert). Placez Rinne Output après le dernier plug-in à inclure dans la boucle et au-dessus de la séparation du fader (le plus simple : dernier slot pré-fader ; si votre hôte n’a pas de section pré-fader, dernier slot d’insert). Tout plug-in situé entre les deux — y compris les effets d’insert propres à l’hôte — est dans la boucle, et sa propre latence s’ajoute au délai de boucle D ; les plug-ins avant Input (ils ne traitent le signal sec qu’une fois), les plug-ins après Output, le fader, le panoramique et les envois n’y sont pas.",
         },
         {
             lead: "Partir de 0",

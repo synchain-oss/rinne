@@ -509,8 +509,8 @@ export default {
             "Glisser pour régler · Maj pour affiner · double-clic pour réinitialiser · Ctrl+clic (Cmd sur Mac) pour saisir",
         "in.fb.amberTip":
             "Plus il y a de retour, plus l’auto-oscillation vient facilement : avec le mix à 50 % ou plus et sans atténuation dans la boucle, elle est certaine au-delà de 100 % ; un gain dans la boucle peut la provoquer plus bas.",
-        "in.fb.chip.selfOsc": "Auto-osc.",
-        "in.fb.chip.fadeIn": "Fondu entr.",
+        "in.fb.chip.selfOsc": "Zone d’auto-osc.",
+        "in.fb.chip.fadeIn": "Fondu d’entrée",
         "in.fb.chip.cut": "Coupé",
         "in.fb.capNote": "Réglage {s} %, effectif 100 %",
         "in.fb.capTip": "Limiteur désactivé : réinjection plafonnée à 100 %",
@@ -605,13 +605,13 @@ export default {
         // in.lamp
         "in.lamp.dc": "DC",
         "in.lamp.nan": "NaN",
-        "in.lamp.run": "Emball.",
+        "in.lamp.run": "Emballement",
         "in.lamp.ok": "OK",
         "in.lamp.dc.blocked": "Bloqué",
         "in.lamp.nan.zeroed": "Mis à 0 ×{n}",
         "in.lamp.nan.latched": "Verrouillé",
-        "in.lamp.run.limiting": "Limitation",
-        "in.lamp.run.reduced": "Réduit de {x} dB",
+        "in.lamp.run.limiting": "Limitation continue",
+        "in.lamp.run.reduced": "Réduction auto. de {x} dB",
         "in.lamp.run.cut": "Coupé",
         "in.lamp.dc.tip":
             "Le décalage DC dans la boucle est filtré en permanence ; allumé, il signale qu’un décalage important vient d’être supprimé, généralement par un plug-in de distorsion ou de saturation dans la boucle.",
@@ -631,7 +631,7 @@ export default {
         "in.meter.retTip":
             "Niveau du retour avant gain : il bouge même à 0 % de réinjection, ce qui permet de vérifier que la boucle est fermée.",
         "in.meter.muted": "Muet",
-        "in.meter.fadeIn": "Fondu entr.",
+        "in.meter.fadeIn": "Fondu d’entrée",
         "in.meter.clearTip": "Cliquez pour effacer le maintien de crête",
         // in.num
         "in.num.range": "Hors plage : {min}–{max}",
@@ -676,7 +676,7 @@ export default {
         "band.in.outputBypassed": "Rinne Output contourné par l’hôte : retour muet.",
         "band.in.loopOff": "Boucle désactivée : retour non ajouté à la sortie.",
         "band.in.hostIdle": "L’hôte a suspendu le traitement : retour en pause.",
-        "band.in.waitingAudio": "En attente d’audio : lancez la lecture ou l’export.",
+        "band.in.waitingAudio": "En attente de l’audio de l’hôte : lancez la lecture ou l’export.",
         "band.in.validator": "Outil de validation : boucle désactivée, sec seul.",
         "band.in.nextStep": "Ensuite : insérez Rinne Output (dernier slot pré-fader), groupe {g}.",
         "band.in.switchHint": "Groupe {g} sans Output ; le {y} en a un.",
