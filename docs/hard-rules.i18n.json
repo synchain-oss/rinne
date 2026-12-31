@@ -62,9 +62,9 @@
     }
   ],
   "frReview": {
-    "status": "pending",
-    "reviewedBy": "",
-    "reviewedZhSha256": "",
-    "approvalUrl": ""
+    "status": "reviewed",
+    "reviewedBy": "DLsnows",
+    "reviewedZhSha256": "9a84aa8f2e38559947b0739557b24344b8f19b4a7fdde212df37254a0ba30803",
+    "approvalUrl": "https://github.com/synchain-oss/rinne/pull/143#issuecomment-8242337089"
   }
 }
