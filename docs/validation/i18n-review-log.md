@@ -401,4 +401,6 @@ Mac 上看三语截图时提出。中文界面的示意图写着英文「FADER�
 | `about.adv.placeHintTip` | 在窗口顶部常驻显示这个插件该放在哪的提示；点提示上的「知道了」会把它关掉，这里可以再打开。这是本机设置，所有 Output 共用。 | Garde en haut de la fenêtre le rappel de l’emplacement de ce plug-in. « Compris » sur le rappel le masque ; réactivez-le ici. Réglage propre à cet ordinateur, commun à tous les Output. | Affiche en permanence, en haut de la fenêtre, le rappel de l’emplacement de ce plug-in. Le bouton « Compris » du rappel le masque ; réactivez-le ici. Réglage propre à cet ordinateur, commun à tous les Output. | 补上「常驻」，句子理顺；引用的按钮名不变 |
 | `rules.r1.body` | 规则页第 1 条，两处 | plug-in voulu dans la boucle | plug-in à inclure dans la boucle | 与 `out.place` 同一个说法；规则含义不变，`rulesVersion` 不变 |
 
-改完的界面词条都在宽度预算内（`check-text-fit`，含 4 % 余量）。设计稿里对应的 fr 一并改过。
+导览的 `tour.in.step2.body` 与 `tour.out.step1.body` 说的是同一个位置，其中的「plug-in voulu dans la boucle」跟着改成「plug-in à inclure dans la boucle」。这两条在第一次抽检时已通过，这次只统一这个说法，不在第二次抽检的清单里。
+
+改过的词条里，有宽度预算的都在预算内（`check-text-fit`，含 4 % 余量）；`about.adv.placeHintTip` 是悬停提示，没有宽度预算。设计稿里对应的 fr 一并改过。
