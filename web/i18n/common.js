@@ -273,7 +273,7 @@ export default {
         "common.ch.mono": "Mono",
         "common.ch.mismatchTip": "Nombre de canaux différent\u00a0: Input {a}, Output {b}.",
         // 配对状态 pill（Input / Output 共用的 12 条；searching、bypassed 两条在各页词典里）
-        "common.pair.validator": "Mode validation",
+        "common.pair.validator": "Mode de validation",
         "common.pair.ipcUnavailable": "Connexion impossible",
         "common.pair.abiMismatch": "Version incompatible",
         "common.pair.srMismatch": "Échantillonnage différent",
@@ -363,6 +363,6 @@ export default {
             "Le mode Tail est enregistré avec le projet pour cette instance\u00a0; l’interrupteur du journal de diagnostic est un réglage propre à cet ordinateur.",
         "about.adv.placeHint": "Afficher le rappel de placement",
         "about.adv.placeHintTip":
-            "Garde en haut de la fenêtre le rappel de l’emplacement de ce plug-in. «\u00a0Compris\u00a0» sur le rappel le masque\u00a0; réactivez-le ici. Réglage propre à cet ordinateur, commun à tous les Output.",
+            "Affiche en permanence, en haut de la fenêtre, le rappel de l’emplacement de ce plug-in. Le bouton «\u00a0Compris\u00a0» du rappel le masque\u00a0; réactivez-le ici. Réglage propre à cet ordinateur, commun à tous les Output.",
     },
 };

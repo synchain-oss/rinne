@@ -138,6 +138,10 @@ All notable user-facing changes to Rinne are recorded here. The format follows
 - In the small insert-chain picture, the fader line no longer runs into the label below it. In the Chinese interface
   the label is now in Chinese instead of "FADER", and in the French interface the two return filters read "Désactivé"
   instead of "Off" when they are off.
+- Clearer French wording in the interface: abbreviations such as "Emball." and "Fondu entr." are written out, "Limitation"
+  and "Réduit de" now say that the limiting is sustained and the reduction automatic, Rinne Output no longer describes a
+  muted return with "coupé" (the word used for Panic), and the placement texts say more plainly which plug-ins go in the
+  loop.
 - The return no longer drops out and fades back in when nothing about the loop's segment changed: when a smart default
   claim is confirmed (for example by the first project save), when one end is re-prepared at the same sample rate, or
   when both ends resume after being stopped. The stream carries on sample for sample; after a long stop only the

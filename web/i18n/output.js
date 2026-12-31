@@ -126,7 +126,7 @@ export default {
         "out.brand.title": "Rinne Output",
         "out.brand.eyebrow": "Synchain · Rinne · Fin chaîne",
         "out.place":
-            "Placez-le après le dernier plug-in de la boucle, au-dessus de la séparation du fader (le plus simple : dernier slot pré-fader).",
+            "Placez-le après le dernier plug-in à inclure dans la boucle, au-dessus de la séparation du fader (le plus simple : dernier slot pré-fader).",
         "out.place.ok": "Compris",
         "out.place.dismissLabel": "Compris, masquer le rappel de placement",
         "out.place.dismissTip":
@@ -142,12 +142,12 @@ export default {
         "out.pair.bypassed": "Contourné",
         "out.pair.eyebrow": "Appairage",
         "out.pair.sub.searching":
-            "Insérez Rinne Input sur cette piste, avant les plug-ins voulus dans la boucle, et choisissez le même groupe.",
+            "Insérez Rinne Input sur cette piste, avant les plug-ins à inclure dans la boucle, et choisissez le même groupe.",
         "out.pair.sub.connected": "Le signal de fin de boucle est renvoyé vers Rinne Input, sur cette piste.",
         "out.pair.sub.connectedUnverified":
             "Connecté, mais sans noms de piste de l’hôte, Rinne ne peut pas vérifier que les deux extrémités sont sur la même piste ; sans incidence.",
         "out.pair.sub.inputMuted":
-            "Rinne Input a coupé le retour (coupure d’urgence, sécurité déclenchée ou contournement par l’hôte).",
+            "Rinne Input a rendu le retour muet (coupure d’urgence, sécurité déclenchée ou contournement par l’hôte).",
         "out.pair.sub.stale": "Rinne Input ne répond pas ; ce plug-in continue d’émettre.",
         "out.pair.sub.bypassed": "L’hôte a contourné ce plug-in : il émet du silence, le retour est donc muet.",
         "out.pair.sub.notice": "Voir l’avis ci-dessous.",
@@ -156,8 +156,8 @@ export default {
         "out.pair.noName": "(sans nom de piste)",
         // 发送状态行
         "out.send.ok": "Envoi · {ch} · {sr} kHz",
-        "out.send.bypassed": "Contourné : écrit du silence",
-        "out.send.idle": "Hôte inactif : en pause",
+        "out.send.bypassed": "Contourné : écriture de silence",
+        "out.send.idle": "Traitement arrêté par l’hôte : écriture en pause",
         "out.send.none": "Hors boucle",
         // 页脚提示与消息位空闲灰字
         "out.hint.idle":
@@ -178,7 +178,7 @@ export default {
         "band.out.crossProcess": "Autre processus : le délai peut varier.",
         "band.out.crossTrack": "Noms de piste différents : le délai peut varier.",
         "band.out.outOfOrder": "Ordre inversé : déplacez ce plug-in plus bas.",
-        "band.out.waitingAudio": "En attente d’audio : lancez la lecture ou l’export.",
+        "band.out.waitingAudio": "En attente de l’audio de l’hôte : lancez la lecture ou l’export.",
         "band.out.validator": "Outil de validation : boucle désactivée.",
         "band.out.takeover": "Groupe {g} : instance inactive. Reprendre ?",
     },

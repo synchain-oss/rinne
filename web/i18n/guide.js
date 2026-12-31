@@ -52,7 +52,7 @@ const RULE_TEXT = {
     fr: [
         {
             lead: "Placement",
-            body: "Placez Rinne Input avant le premier plug-in voulu dans la boucle (le plus simple : premier slot d’insert). Placez Rinne Output après le dernier plug-in voulu dans la boucle et au-dessus de la séparation du fader (le plus simple : dernier slot pré-fader ; si votre hôte n’a pas de section pré-fader, dernier slot d’insert). Tout plug-in situé entre les deux — y compris les effets d’insert propres à l’hôte — est dans la boucle, et sa propre latence s’ajoute au délai de boucle D ; les plug-ins avant Input (ils ne traitent le signal sec qu’une fois), les plug-ins après Output, le fader, le panoramique et les envois n’y sont pas.",
+            body: "Placez Rinne Input avant le premier plug-in à inclure dans la boucle (le plus simple : premier slot d’insert). Placez Rinne Output après le dernier plug-in à inclure dans la boucle et au-dessus de la séparation du fader (le plus simple : dernier slot pré-fader ; si votre hôte n’a pas de section pré-fader, dernier slot d’insert). Tout plug-in situé entre les deux — y compris les effets d’insert propres à l’hôte — est dans la boucle, et sa propre latence s’ajoute au délai de boucle D ; les plug-ins avant Input (ils ne traitent le signal sec qu’une fois), les plug-ins après Output, le fader, le panoramique et les envois n’y sont pas.",
         },
         {
             lead: "Partir de 0",
@@ -209,7 +209,7 @@ export default {
             "Voici l’extrémité retour de la boucle. Placée avant le premier plug-in de la boucle (le plus simple : premier slot d’insert), elle relit ce qu’envoie la fin de la boucle et le mélange au signal sec. Tous les réglages sont sur cette page — prenez trente secondes pour les découvrir.",
         "tour.in.step2.title": "Groupe et appairage",
         "tour.in.step2.body":
-            "Insérez Rinne Output après le dernier plug-in voulu dans la boucle (le plus simple : dernier slot pré-fader) ; il rejoint un groupe de lui-même. Vert = connecté ; un nom de piste identique ci-dessous indique très probablement la même piste.",
+            "Insérez Rinne Output après le dernier plug-in à inclure dans la boucle (le plus simple : dernier slot pré-fader) ; il rejoint un groupe de lui-même. Vert = connecté ; un nom de piste identique ci-dessous indique très probablement la même piste.",
         "tour.in.step3.title": "Réinjection",
         "tour.in.step3.body":
             "Le gain du retour ; il démarre à 0. Baissez l’écoute et montez-le lentement : plus de retour, plus vite l’auto-oscillation. Avec le mix à 50 % ou plus et sans perte dans la boucle, elle est certaine au-delà de 100 % (l’arc ambre) ; un gain dans la boucle peut l’avancer.",
@@ -225,7 +225,7 @@ export default {
         // Output 导览 4 步
         "tour.out.step1.title": "Bienvenue dans Rinne Output",
         "tour.out.step1.body":
-            "L’extrémité envoi de la boucle. Placée après le dernier plug-in voulu dans la boucle (le plus simple : dernier slot pré-fader), elle renvoie la fin de la boucle vers Rinne Input. Elle n’a aucun bouton — tous les réglages sont dans Rinne Input.",
+            "L’extrémité envoi de la boucle. Placée après le dernier plug-in à inclure dans la boucle (le plus simple : dernier slot pré-fader), elle renvoie la fin de la boucle vers Rinne Input. Elle n’a aucun bouton — tous les réglages sont dans Rinne Input.",
         "tour.out.step2.title": "Groupe A–H",
         "tour.out.step2.body":
             "Un nouveau Rinne Output rejoint le groupe du dernier Rinne Input non appairé (marqué Auto), de préférence sur une piste de même nom. Si ce n’est pas le bon, cliquez sur un groupe pour le choisir à la main.",

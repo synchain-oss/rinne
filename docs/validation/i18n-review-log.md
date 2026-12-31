@@ -6,7 +6,7 @@
 - **Result**: 32 UI strings and the lead paragraph of the hard rules were changed (wording, terminology, grammar, decimal point); the other 303 registered strings and the four rule bodies were kept as they were. No Chinese or English text was touched.
 - **Length**: compared with the first-draft French, 29 of the 32 changed strings grew by 15 % or less (three are shorter); the three that grow more are explained below. Every string stays inside its text budget, and `check-i18n`, `check-text-fit` and the font coverage check all pass.
 - **Factory presets**: the French names of the eight presets are now identical to the English names (the maintainer's call); the preset test table follows.
-- **Status**: the cross-check above is finished and the maintainer spot-check **passed** (answers in 「维护者抽检结果」). French added or changed after that spot-check has **not** been checked yet: it is listed in the 「追加」 sections below and registered in `web/i18n/fr-review/*.json`, and `frReview.status` in `docs/hard-rules.i18n.json` is `pending` again because the first rule changed.
+- **Status**: the cross-check above is finished and the maintainer spot-check **passed** (answers in 「维护者抽检结果」). The French added or changed after it, listed in the 「追加」 sections below, went through a second spot-check on 2026-12-30: also **passed**, with 14 wording changes (see 「第二次维护者抽检」 at the end). The headings of those sections keep the wording they had when written.
 
 ## 范围与口径
 
@@ -379,3 +379,30 @@ Mac 上看三语截图时提出。中文界面的示意图写着英文「FADER�
 |---|---|---|---|---|---|
 | `common.chain.fader`（改） | 插入链示意图，推子竖线下 | 推子 | 不变（Fader） | 不变（Fader） | 与「推子前」「推子分隔线」同词 |
 | `in.tone.off`（改） | Input 回送音色，低切、高切关闭时的取值 | 不变（关） | 不变（Off） | Désactivé | 与 `in.lim.offNote` 同词；coupe-bas、coupe-haut 都是阳性 |
+
+## 第二次维护者抽检（2026-12-30）
+
+范围是上面各「追加」一节里新增或改动的 fr：`web/i18n/fr-review/` 四份文件登记的 79 条，加规则页第 1 条。维护者看过全部条目，下面 14 处建议全部采纳，其余条目照原样通过。中文和英文没有改动。
+
+| key | 中文 | 原来的 fr | 定稿 | 理由 |
+|---|---|---|---|---|
+| `in.lamp.run` | 失控 | Emball. | Emballement | 缩写不好认，写全放得下 |
+| `in.lamp.run.limiting` | 持续压限 | Limitation | Limitation continue | 原来漏了「持续」 |
+| `in.lamp.run.reduced` | 自动降低 {x} dB | Réduit de {x} dB | Réduction auto. de {x} dB | 原来漏了「自动」 |
+| `in.fb.chip.fadeIn`、`in.meter.fadeIn` | 淡入中 | Fondu entr. | Fondu d’entrée | 缩写不好认，写全放得下 |
+| `in.fb.chip.selfOsc` | 自激区 | Auto-osc. | Zone d’auto-osc. | 补上「区」，免得读成已经在自激 |
+| `out.pair.sub.inputMuted` | Rinne Input 已静音回送（紧急切断、安全保护或被宿主旁路）。 | Rinne Input a coupé le retour (coupure d’urgence, sécurité déclenchée ou contournement par l’hôte). | Rinne Input a rendu le retour muet (coupure d’urgence, sécurité déclenchée ou contournement par l’hôte). | 「coupé」与紧急切断同词，会混；静音用「muet」，与 `in.meter.muted` 同词 |
+| `out.send.idle` | 宿主未调用处理：暂停写入 | Hôte inactif : en pause | Traitement arrêté par l’hôte : écriture en pause | 原来写成「宿主不活动」；意思是宿主停了处理、写入暂停 |
+| `out.send.bypassed` | 旁路：写入静音 | Contourné : écrit du silence | Contourné : écriture de silence | 名词短语，与同一行的其他状态句式一致 |
+| `band.in.waitingAudio`、`band.out.waitingAudio` | 等待宿主送来音频：播放或导出时开始工作。 | En attente d’audio : lancez la lecture ou l’export. | En attente de l’audio de l’hôte : lancez la lecture ou l’export. | 补上「宿主」 |
+| `common.pair.validator` | 验证模式 | Mode validation | Mode de validation | 补介词 |
+| `out.place` | 放在你想放进环路的最后一个插件之后、推子分隔线之上（最简单：推子前区最后一格）。 | Placez-le après le dernier plug-in de la boucle, au-dessus de la séparation du fader (le plus simple : dernier slot pré-fader). | Placez-le après le dernier plug-in à inclure dans la boucle, au-dessus de la séparation du fader (le plus simple : dernier slot pré-fader). | 原来漏了「想放进」；文字区 332 px、10.5 px 字号下仍是两行 |
+| `out.pair.sub.searching` | 把 Rinne Input 插在本轨要进环路的插件之前，并选同一个组。 | Insérez Rinne Input sur cette piste, avant les plug-ins voulus dans la boucle, et choisissez le même groupe. | Insérez Rinne Input sur cette piste, avant les plug-ins à inclure dans la boucle, et choisissez le même groupe. | 与 `out.place` 同一个说法 |
+| `about.adv.placeHintTip` | 在窗口顶部常驻显示这个插件该放在哪的提示；点提示上的「知道了」会把它关掉，这里可以再打开。这是本机设置，所有 Output 共用。 | Garde en haut de la fenêtre le rappel de l’emplacement de ce plug-in. « Compris » sur le rappel le masque ; réactivez-le ici. Réglage propre à cet ordinateur, commun à tous les Output. | Affiche en permanence, en haut de la fenêtre, le rappel de l’emplacement de ce plug-in. Le bouton « Compris » du rappel le masque ; réactivez-le ici. Réglage propre à cet ordinateur, commun à tous les Output. | 补上「常驻」，句子理顺；引用的按钮名不变 |
+| `rules.r1.body` | 规则页第 1 条，两处 | plug-in voulu dans la boucle | plug-in à inclure dans la boucle | 与 `out.place` 同一个说法；规则含义不变，`rulesVersion` 不变 |
+
+导览的 `tour.in.step2.body` 与 `tour.out.step1.body` 说的是同一个位置，其中的「plug-in voulu dans la boucle」跟着改成「plug-in à inclure dans la boucle」。这两条在第一次抽检时已通过，这次只统一这个说法，不在第二次抽检的清单里。
+
+改过的词条里，有宽度预算的都在预算内（`check-text-fit`，含 4 % 余量）；`about.adv.placeHintTip` 是悬停提示，没有宽度预算。设计稿里对应的 fr 一并改过。
+
+抽检通过后的收尾：四份 `web/i18n/fr-review/*.json` 的 `entries` 已清空；`docs/hard-rules.i18n.json` 的 `frReview` 改回 `reviewed`，审校人、审校时中文的合并哈希和确认评论的链接都登记在里面。
